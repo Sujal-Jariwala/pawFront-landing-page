@@ -17,6 +17,14 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
+/* The site's one breakpoint, as the original's isMobile split drew it:
+   phone ≤ 768px, desktop ≥ 769px (Tailwind's md: starts at 768px, one pixel
+   off). Content-only variants are switched in CSS with these, e.g.
+   `phone:hidden!` — the `!` lets the layered utility beat a component's own
+   unlayered display rule. */
+@custom-variant phone (@media (max-width: 768px));
+@custom-variant desktop (@media (min-width: 769px));
+
 /* Astro's <Image> writes width/height attributes. Those act as presentational
    hints, so an <img> whose CSS sizes only one axis would take the other from
    the attribute instead of its aspect ratio. Resetting both to `auto` in the

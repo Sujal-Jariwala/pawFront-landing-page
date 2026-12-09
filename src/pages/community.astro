@@ -1,30 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ToTopPill from '../components/layout/ToTopPill.astro';
-import CommHero from '../components/community/CommHero.astro';
-import CommIntroducing from '../components/community/CommIntroducing.astro';
-import CommPetLovers from '../components/community/CommPetLovers.astro';
-import CommEvents from '../components/community/CommEvents.astro';
-import CommSteps from '../components/community/CommSteps.astro';
-import CommHost from '../components/community/CommHost.astro';
-import CommUnlock from '../components/community/CommUnlock.astro';
-import CommFaqs from '../components/community/CommFaqs.astro';
+import Hero from '../components/Community/Hero.astro';
+import Introducing from '../components/Community/Introducing.astro';
+import PetLovers from '../components/Community/PetLovers.astro';
+import Events from '../components/Community/Events.astro';
+import Steps from '../components/Community/Steps.astro';
+import Host from '../components/Community/Host.astro';
+import Unlock from '../components/Community/Unlock.astro';
+import Faqs from '../components/Community/Faqs.astro';
+import ToTopPill from '../components/Shared/ToTopPill.astro';
+import Reveal from '../components/Shared/Reveal.astro';
 ---
 
 <BaseLayout>
   <div class="community-page" data-community>
-    <CommHero />
-    <CommIntroducing />
-    <CommPetLovers />
-    <CommEvents />
-    <CommSteps />
-    <CommHost />
-    <CommUnlock />
-    <CommFaqs />
+    <Hero />
+    <Introducing />
+    <PetLovers />
+    <Events />
+    <Steps />
+    <Host />
+    <Unlock />
+    <Faqs />
     <ToTopPill />
+    <Reveal />
   </div>
 </BaseLayout>
-
-<script>
-  import '../scripts/pages/community/index.js';
-</script>

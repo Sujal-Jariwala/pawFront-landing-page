@@ -1,0 +1,28 @@
+---
+/**
+ * "Built For Pet Lovers" — Figma 3384:435 (desktop) / 3384:508 (mobile): a red
+ * hand-holding-phone banner with the two lines overlaid.
+ */
+import { getImage } from 'astro:assets';
+import Img from '../Shared/Img.astro';
+import desktopImage from '../../assets/images/Community/comm_pet_lovers_desktop.jpg';
+import mobileImage from '../../assets/images/Community/comm_pet_lovers_mobile.jpg';
+
+const mobile = await getImage({ src: mobileImage });
+const alt = 'Hand holding a phone showing the Pawfront Events screen';
+---
+
+<section class="comm-pet-lovers">
+  <div class="comm-pet-lovers__card">
+    <picture>
+      <source media="(max-width: 768px)" srcset={mobile.src} />
+      <Img src={desktopImage} alt={alt} class="comm-pet-lovers__image" />
+    </picture>
+    <div class="comm-pet-lovers__copy desktop:hidden!">
+      <p class="comm-pet-lovers__copy-line">Available on<br />Both Apps.</p>
+      <p class="comm-pet-lovers__copy-line">Built For Pet Lovers</p>
+    </div>
+    <p class="comm-pet-lovers__heading comm-pet-lovers__heading--left phone:hidden!">Available on<br />Both Apps.</p>
+    <p class="comm-pet-lovers__heading comm-pet-lovers__heading--right phone:hidden!">Built For<br />Pet Lovers.</p>
+  </div>
+</section>

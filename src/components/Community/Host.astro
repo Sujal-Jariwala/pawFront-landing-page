@@ -1,0 +1,51 @@
+---
+/**
+ * "Host your own pet events" — Figma 3565:20424. A full-width "reach" card
+ * with the map bleeding off its right edge and the pin standing up out of it,
+ * then four numbered cards with a phone each, cropped at the card's bottom.
+ */
+import Img from '../Shared/Img.astro';
+import RegisterButton from '../Shared/RegisterButton.astro';
+import HostStep from './HostStep.astro';
+import map from '../../assets/images/Community/comm_host_map.png';
+import pin from '../../assets/images/Community/comm_host_pin.png';
+import step1 from '../../assets/images/Community/comm_host_step1.png';
+import step2 from '../../assets/images/Community/comm_host_step2.png';
+import step3 from '../../assets/images/Community/comm_host_step3.png';
+import step4 from '../../assets/images/Community/comm_host_step4.png';
+---
+
+<section class="comm-host">
+  <div class="comm-host__header" data-motion-group>
+    <p class="comm-eyebrow" data-motion="up">For Hosts</p>
+    <h2 class="community__section-title" data-motion="mask">Host your own pet events</h2>
+    <p class="community__section-subtitle" data-motion="up">Create, run and track your event from your phone.</p>
+  </div>
+
+  <div class="comm-host__grid" data-motion-group>
+    <div class="comm-host__reach" data-motion="up">
+      <div class="comm-host__reach-card">
+        <Img src={map} alt="Map of Europe with Switzerland highlighted in red and a location pin above it" class="comm-host__map" loading="lazy" />
+        <div class="comm-host__reach-copy">
+          <h3 class="comm-host__reach-title">Reach pet lovers across Switzerland</h3>
+          <p class="comm-host__reach-body">
+            Get exceptional reach for your event with a targeted audience of pet owners and pet professionals.
+          </p>
+        </div>
+        <RegisterButton class="comm-host__cta sp__unlock-button" source="community-host" />
+      </div>
+      <!-- Outside the card so its overflow clip does not cut the pin off. -->
+      <Img src={pin} alt="" aria-hidden="true" class="comm-host__pin" loading="lazy" />
+    </div>
+
+    <HostStep number={1} screen={step1} title="Publish your event in minutes" description="Describe your event, add a banner, set the price, capacity and publish. It goes live straight away." />
+    <HostStep
+      number={2}
+      screen={step2}
+      title="Only 5% commission, waived at launch"
+      description="Run your event for free or set a ticket price. Guests pay you directly at the event, and Pawfront's 5% commission on ticket sales is waived at launch."
+    />
+    <HostStep number={3} screen={step3} title="Keep track of ticket sales" description="At paid events, swipe as each guest pays to mark their payment and record their attendance in one go." />
+    <HostStep number={4} screen={step4} title="See how your event did" description="Follow your views, shares, confirmed attendees and earnings for every event you host." />
+  </div>
+</section>

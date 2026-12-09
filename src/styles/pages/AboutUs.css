@@ -49,8 +49,7 @@
    so this page glides on exactly the same timing as the rest of the site. */
 .rv-up,
 .rv-left,
-.rv-right,
-.rv-pop {
+.rv-right {
   opacity: 0;
   transition:
     opacity   var(--dur-lg) var(--ease-out-expo),
@@ -66,18 +65,9 @@
 .rv-left  { transform: translate3d(-56px, 0, 0) scale(0.99); filter: blur(6px); }
 .rv-right { transform: translate3d(56px, 0, 0) scale(0.99); filter: blur(6px); }
 
-.rv-pop {
-  transform: scale(0.72);
-  transition:
-    opacity   var(--dur-md) var(--ease-out-quart),
-    transform var(--dur-lg) var(--ease-spring);
-  transition-delay: var(--rv-delay, 0s);
-}
-
 .rv-up.is-visible,
 .rv-left.is-visible,
-.rv-right.is-visible,
-.rv-pop.is-visible {
+.rv-right.is-visible {
   opacity: 1;
   transform: none;
   filter: blur(0);
@@ -134,41 +124,6 @@
 /* ═══════════════════════════════════════════════════
    STORY — WHY WE EXIST (yellow band)
    ═══════════════════════════════════════════════════ */
-
-.au-story {
-  background: #ffe651;
-  padding: 120px 80px 80px;
-}
-
-.au-story-inner {
-  width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 35px;
-}
-
-.au-story-quote {
-  display: block;
-  width: 123px;
-  height: 94.5px;
-}
-
-.au-story-text {
-  width: 100%;
-  font-family: var(--font-family);
-  font-size: 30px;
-  font-weight: 400;
-  line-height: 42px;
-  color: var(--black);
-}
-
-.au-story-text p {
-  line-height: inherit; /* the global `p { line-height: 1.6 }` would override inheritance */
-  margin: 0;
-}
 
 /* ═══════════════════════════════════════════════════
    VALUES — WHAT WE STAND FOR
@@ -911,10 +866,6 @@
     padding: 40px 40px 120px;
   }
 
-  .au-story {
-    padding: 80px 40px 60px;
-  }
-
   .au-values,
   .au-products,
   .au-company,
@@ -925,11 +876,6 @@
 
   .au-products-row {
     gap: 24px;
-  }
-
-  .au-story-text {
-    font-size: 24px;
-    line-height: 36px;
   }
 
   .au-company-inner {
@@ -971,24 +917,6 @@
     height: auto;
     aspect-ratio: 57 / 20;
     margin-top: 40px;
-  }
-
-  .au-story {
-    padding: 64px 16px 48px;
-  }
-
-  .au-story-inner {
-    gap: 24px;
-  }
-
-  .au-story-quote {
-    width: 90px;
-    height: 69px;
-  }
-
-  .au-story-text {
-    font-size: 20px;
-    line-height: 30px;
   }
 
   .au-values,
@@ -1131,7 +1059,6 @@
   .rv-up,
   .rv-left,
   .rv-right,
-  .rv-pop,
   .au-products-row .au-product-card {
     opacity: 1 !important;
     transform: none !important;
@@ -1621,22 +1548,6 @@
 }
 
 /* ── Outro ── */
-.about-story .outro {
-  background: var(--ink);
-  color: var(--paper);
-  padding: clamp(4rem, calc(10vw * var(--vfix)), 7rem) clamp(1.5rem, calc(6vw * var(--vfix)), 5rem);
-  text-align: center;
-}
-.about-story .outro h2 {
-  font-size: clamp(1.7rem, calc(4.6vw * var(--vfix)), 3rem);
-  font-weight: 600;
-  line-height: 1.2;
-  max-width: 22ch;
-  margin: 0 auto 2.2rem;
-  text-wrap: balance;
-}
-.about-story .outro h2 em { font-style: normal; color: var(--yellow); }
-.about-story .cta-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
 .about-story .cta {
   display: inline-block;
   font: inherit;
@@ -1650,7 +1561,6 @@
   cursor: pointer;
   text-decoration: none;
 }
-.about-story .cta.ghost { background: transparent; color: var(--yellow); }
 .about-story .cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 
 /* ── Short viewports ── */

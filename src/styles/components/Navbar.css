@@ -255,6 +255,16 @@
   color: #02a29f;
 }
 
+/* The nav items are links: keep them free of the site-wide link underline,
+   and give them the inline-block box their measurements are tuned on. */
+.nav-pill__link,
+.nav-pill__link:hover,
+.nav-link-fullscreen,
+.nav-link-fullscreen:hover {
+  display: inline-block;
+  text-decoration: none;
+}
+
 .nav-pill__link.active {
   color: #fffcfc;
   font-weight: 600;

@@ -36,10 +36,6 @@
   text-wrap: pretty;
 }
 
-.pp-highlight {
-  color: #e9ca17;
-}
-
 /* ── Base page ──────────────────────────────────────────────────────────── */
 .pet-parents-page {
   background: #ffffff;
@@ -1361,16 +1357,6 @@
   background: #fafafa;
 }
 
-.pp-faqs__num {
-  font-family: 'Poppins', sans-serif;
-  font-size: clamp(20px, calc(1.8vw * var(--vfix)), 26px);
-  font-weight: 700;
-  color: #000000;
-  flex-shrink: 0;
-  line-height: 1.4;
-  min-width: 28px;
-}
-
 .pp-faqs__qtext {
   font-family: 'Poppins', sans-serif;
   font-size: 20px;
@@ -1922,11 +1908,6 @@
     letter-spacing: -0.03em;
   }
 
-  .pp-faqs__num {
-    font-size: 18px;
-    line-height: 1.2;
-  }
-
   .pp-faqs__qtext {
     font-size: 15px;
     line-height: 1.4;
@@ -2002,10 +1983,6 @@
   .pp-faqs__question {
     padding: 14px;
     gap: 12px;
-  }
-
-  .pp-faqs__num {
-    font-size: 16px;
   }
 
   .pp-faqs__qtext {
@@ -2092,12 +2069,6 @@
   .pp-faqs__question {
     padding: var(--faq-card-pad-y) var(--faq-card-pad-x);
     gap: var(--faq-head-gap);
-  }
-
-  .pp-faqs__num {
-    font-size: var(--faq-num-size);
-    font-weight: 600;
-    min-width: var(--faq-num-width);
   }
 
   .pp-faqs__qtext {

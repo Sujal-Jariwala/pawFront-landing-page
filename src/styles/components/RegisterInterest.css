@@ -651,14 +651,6 @@
   box-shadow: 0 0 0 calc(3 * var(--ri-px)) rgba(211, 36, 60, 0.18);
 }
 
-.ri__help {
-  margin: 0;
-  padding-left: calc(4 * var(--ri-px));
-  font-size: calc(12 * var(--ri-px));
-  line-height: 1.45;
-  color: var(--ri-muted);
-}
-
 .ri__error {
   display: flex;
   align-items: center;

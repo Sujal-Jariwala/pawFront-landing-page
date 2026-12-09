@@ -1,0 +1,47 @@
+---
+/**
+ * "How to start" — Figma 3520:18437: the download screen (4099:23328), then
+ * the screens the trade picker and the tour use — Registration, Agenda, Payouts.
+ */
+import StepCard from './StepCard.astro';
+import step1 from '../../assets/images/ServiceProvider/step1_screen.png';
+import registration from '../../assets/images/ServiceProvider/partner_intro_screen.png';
+import agenda from '../../assets/images/ServiceProvider/screen_agenda.png';
+import payouts from '../../assets/images/ServiceProvider/screen_payouts.png';
+---
+
+<section class="sp__steps">
+  <div class="sp__steps-header sp__animate sp__animate--rise" data-animate>
+    <h2 class="sp__section-title">How to start</h2>
+    <p class="sp__section-subtitle">
+      Start offering your services in four steps. Set up your profile in minutes and start receiving booking requests.
+    </p>
+  </div>
+  <div class="sp__steps-grid">
+    <StepCard
+      number={1}
+      screen={step1}
+      screenAlt="Get it on Google Play, Download on the App Store"
+      title="Download the App"
+      description="Download Pawfront Provider app and create your profile."
+    />
+    <StepCard
+      number={2}
+      screen={registration}
+      title="Add Your Services"
+      description="Choose the services you offer and set your prices and working hours."
+    />
+    <StepCard
+      number={3}
+      screen={agenda}
+      title="Receive Jobs"
+      description="Accept booking requests from pet parents near you and add your own private jobs."
+    />
+    <StepCard
+      number={4}
+      screen={payouts}
+      title="Get Paid"
+      description="Pet parents pay you directly for every job you complete."
+    />
+  </div>
+</section>

@@ -77,11 +77,6 @@
   transform: translate3d(0, 42px, 0) scale(0.985);
 }
 
-.sp__animate--slide-right {
-  transform: translate3d(-56px, 0, 0) scale(0.99);
-  filter: blur(6px);
-}
-
 .sp__animate--slide-left {
   transform: translate3d(56px, 0, 0) scale(0.99);
   filter: blur(6px);
@@ -1702,16 +1697,6 @@
   background: #fafafa;
 }
 
-.sp__faq-num {
-  font-family: 'Poppins', sans-serif;
-  font-size: clamp(20px, calc(1.8vw * var(--vfix)), 26px);
-  font-weight: 700;
-  color: var(--sp-text);
-  flex-shrink: 0;
-  line-height: 1.4;
-  min-width: 28px;
-}
-
 .sp__faq-qtext {
   font-family: 'Poppins', sans-serif;
   font-size: 20px;
@@ -1969,7 +1954,6 @@
   /* Every two-column section is a centred single column here, so the sideways
      reveals no longer have a side to come from — they just push the phone off
      the edge until they land. Rise instead. */
-  .sp__animate--slide-right,
   .sp__animate--slide-left {
     transform: translate3d(0, 42px, 0) scale(0.985);
     filter: blur(8px);
@@ -2467,11 +2451,6 @@
     letter-spacing: -0.03em;
   }
 
-  .sp__faq-num {
-    font-size: 18px;
-    line-height: 1.2;
-  }
-
   .sp__faq-qtext {
     font-size: 15px;
     line-height: 1.4;
@@ -2523,10 +2502,6 @@
     gap: 12px;
   }
 
-  .sp__faq-num {
-    font-size: 16px;
-  }
-
   .sp__faq-qtext {
     font-size: 0.98rem;
     line-height: 1.45;
@@ -2541,6 +2516,19 @@
   .sp__faq-chevron {
     width: 22px;
     height: 22px;
+  }
+}
+
+/* Phones: the partner card sits below the pills and simply stays put — it
+   only slides in on desktop. (It used to carry the reveal classes on desktop
+   alone; CSS now cancels them here instead.) */
+@media (max-width: 768px) {
+  .sp__partner-card.sp__animate {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+    will-change: auto;
   }
 }
 
@@ -2608,12 +2596,6 @@
   .sp__faq-question {
     padding: var(--faq-card-pad-y) var(--faq-card-pad-x);
     gap: var(--faq-head-gap);
-  }
-
-  .sp__faq-num {
-    font-size: var(--faq-num-size);
-    font-weight: 600;
-    min-width: var(--faq-num-width);
   }
 
   .sp__faq-qtext {

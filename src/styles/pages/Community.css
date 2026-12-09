@@ -66,13 +66,6 @@
   text-align: center;
 }
 
-.community-page .comm-preview__dots {
-  background: linear-gradient(169deg, #ee2c46 20.38%, #b01227 115.2%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 /* Mobile-only decorative glow behind the header — Figma 3375:21272's
    "bg-bloom". Only ever mounted under 768px (see the isMobileHost guard in
    Community.jsx), so this is unscoped to a media query on purpose. */
@@ -541,6 +534,8 @@
   /* The site's shared 0.3s card change, on a soft ease-in-out so even a
      quick move starts and lands gently. */
   --ev-dur: 300ms;
+  /* Each card's hold before autoplay moves on (desktop 1.5s; phones below). */
+  --ev-hold: 1500ms;
   --ev-ease: cubic-bezier(0.65, 0, 0.35, 1);
   position: relative;
   padding: calc(59 * var(--u)) 0 calc(72 * var(--u));
@@ -1361,15 +1356,6 @@
   background-color: #fafafa;
 }
 
-.community__faq-number {
-  font-family: 'Poppins', sans-serif;
-  font-size: 26px;
-  font-weight: 700;
-  color: #000000;
-  flex-shrink: 0;
-  line-height: 1.4;
-}
-
 .community__faq-question {
   font-family: 'Poppins', sans-serif;
   font-size: 20px;
@@ -1996,11 +1982,6 @@
     gap: 12px;
   }
 
-  .community__faq-number {
-    font-size: 18px;
-    line-height: 1.2;
-  }
-
   .community__faq-question {
     font-size: 15px;
     line-height: 1.4;
@@ -2020,17 +2001,10 @@
   }
 
   .community__section-subtitle,
-  .community__hero-subtitle,
   .community__faq-answer,
   .sp__unlock-description {
     font-size: 0.96rem;
     line-height: 1.65;
-  }
-
-  .community__hero-title {
-    font-size: clamp(2.2rem, calc(10vw * var(--vfix)), 3rem);
-    line-height: 1.08;
-    letter-spacing: -0.04em;
   }
 }
 
@@ -2070,10 +2044,6 @@
   .community__faq-header {
     padding: 12px;
     gap: 10px;
-  }
-
-  .community__faq-number {
-    font-size: 16px;
   }
 
   .community__faq-question {
@@ -2178,12 +2148,6 @@
   .community__faq-header {
     padding: var(--faq-card-pad-y) var(--faq-card-pad-x);
     gap: var(--faq-head-gap);
-  }
-
-  .community__faq-number {
-    font-size: var(--faq-num-size);
-    font-weight: 600;
-    min-width: var(--faq-num-width);
   }
 
   .community__faq-question {
@@ -2551,5 +2515,14 @@
     filter: none;
     clip-path: none;
     transition: none;
+  }
+}
+
+/* Phones hold each event card for the shared 3s and change cards over 0.6s
+   (twice the desktop's 0.3s). */
+@media (max-width: 768px) {
+  .comm-events {
+    --ev-hold: 3000ms;
+    --ev-dur: 600ms;
   }
 }

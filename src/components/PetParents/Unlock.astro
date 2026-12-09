@@ -1,0 +1,35 @@
+---
+/**
+ * "Stay up to date with Pawfront". Desktop shows the full logo; phones —
+ * Figma 3899:419 — the cat mark beside "Pawfront" set in type. CSS shows one
+ * lockup or the other.
+ */
+import Img from '../Shared/Img.astro';
+import RegisterButton from '../Shared/RegisterButton.astro';
+import logo from '../../assets/images/Logos/Logo.svg';
+import mark from '../../assets/images/Logos/pawfront_mark.png';
+import phone from '../../assets/images/PetParents/pp_unlock_phone.png';
+---
+
+<section class="pp-unlock">
+  <div class="pp-unlock__card pp-reveal" data-reveal>
+    <div class="pp-unlock__content">
+      <Img src={logo} alt="Pawfront" class="pp-unlock__logo" />
+      <div class="pp-unlock__lockup">
+        <Img src={mark} alt="" class="pp-unlock__lockup-mark" />
+        <span class="pp-unlock__lockup-text">Pawfront</span>
+      </div>
+      <div class="pp-unlock__text">
+        <h3 class="pp-unlock__title">Stay up to date with Pawfront</h3>
+        <p class="pp-unlock__desc">
+          Register your interest and we'll send you everything you need to get started, plus the latest news and
+          offers.
+        </p>
+      </div>
+      <RegisterButton class="pp-unlock__cta" source="pet-parents-early-access" />
+    </div>
+    <div class="pp-unlock__phone" aria-hidden="true">
+      <Img src={phone} alt="" />
+    </div>
+  </div>
+</section>

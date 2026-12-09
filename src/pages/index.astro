@@ -1,34 +1,30 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ToTopPill from '../components/layout/ToTopPill.astro';
-import HeroDesktop from '../components/home/HeroDesktop.astro';
-import HeroMobile from '../components/home/HeroMobile.astro';
-import WhoLine from '../components/home/WhoLine.astro';
-import WhoWheel from '../components/home/WhoWheel.astro';
-import WhoSheet from '../components/home/WhoSheet.astro';
-import ServicesSection from '../components/home/ServicesSection.astro';
-import CommunityPreview from '../components/home/CommunityPreview.astro';
-import RolesSection from '../components/home/RolesSection.astro';
-import PartnersSection from '../components/home/PartnersSection.astro';
+import Hero from '../components/Home/Hero.astro';
+import WhoLine from '../components/Home/WhoLine.astro';
+import WhoWheel from '../components/Home/WhoWheel.astro';
+import WhoSheet from '../components/Home/WhoSheet.astro';
+import Services from '../components/Home/Services.astro';
+import CommunityPreview from '../components/Home/CommunityPreview.astro';
+import Roles from '../components/Home/Roles.astro';
+import Partners from '../components/Home/Partners.astro';
+import ToTopPill from '../components/Shared/ToTopPill.astro';
+import Reveal from '../components/Shared/Reveal.astro';
 ---
 
 <BaseLayout>
   <!-- [data-motion-phone]: the connective reveals on this page are phone-only;
        every big section owns bespoke scroll-driven motion instead. -->
   <main data-motion-phone data-home>
-    <HeroDesktop />
-    <HeroMobile />
+    <Hero />
     <WhoLine />
     <WhoWheel />
     <WhoSheet />
-    <ServicesSection />
+    <Services />
     <CommunityPreview />
-    <RolesSection />
-    <PartnersSection />
+    <Roles />
+    <Partners />
     <ToTopPill />
+    <Reveal />
   </main>
 </BaseLayout>
-
-<script>
-  import '../scripts/pages/home/index.js';
-</script>

@@ -1,32 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ToTopPill from '../components/layout/ToTopPill.astro';
-import SpHero from '../components/service-provider/SpHero.astro';
-import SpPartnerIntro from '../components/service-provider/SpPartnerIntro.astro';
-import SpAreYou from '../components/service-provider/SpAreYou.astro';
-import SpBenefits from '../components/service-provider/SpBenefits.astro';
-import SpInside from '../components/service-provider/SpInside.astro';
-import SpPricing from '../components/service-provider/SpPricing.astro';
-import SpSteps from '../components/service-provider/SpSteps.astro';
-import SpEarlyAccess from '../components/service-provider/SpEarlyAccess.astro';
-import SpFaqs from '../components/service-provider/SpFaqs.astro';
+import Hero from '../components/ServiceProvider/Hero.astro';
+import PartnerIntro from '../components/ServiceProvider/PartnerIntro.astro';
+import AreYou from '../components/ServiceProvider/AreYou.astro';
+import Benefits from '../components/ServiceProvider/Benefits.astro';
+import Inside from '../components/ServiceProvider/Inside.astro';
+import Pricing from '../components/ServiceProvider/Pricing.astro';
+import Steps from '../components/ServiceProvider/Steps.astro';
+import EarlyAccess from '../components/ServiceProvider/EarlyAccess.astro';
+import Faqs from '../components/ServiceProvider/Faqs.astro';
+import ToTopPill from '../components/Shared/ToTopPill.astro';
+import Reveal from '../components/Shared/Reveal.astro';
 ---
 
 <BaseLayout>
   <div class="service-provider-page" data-service-provider>
-    <SpHero />
-    <SpPartnerIntro />
-    <SpAreYou />
-    <SpBenefits />
-    <SpInside />
-    <SpPricing />
-    <SpSteps />
-    <SpEarlyAccess />
-    <SpFaqs />
+    <Hero />
+    <PartnerIntro />
+    <AreYou />
+    <Benefits />
+    <Inside />
+    <Pricing />
+    <Steps />
+    <EarlyAccess />
+    <Faqs />
     <ToTopPill />
+    <!-- threshold 0 + a bottom-only inset: a ratio threshold strands
+         elements taller than the viewport. -->
+    <Reveal variant="class" selector="[data-animate]" rootMargin="0px 0px -10% 0px" />
   </div>
 </BaseLayout>
-
-<script>
-  import '../scripts/pages/service-provider/index.js';
-</script>

@@ -1,26 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ToTopPill from '../components/layout/ToTopPill.astro';
-import PpHero from '../components/pet-parents/PpHero.astro';
-import PpApp from '../components/pet-parents/PpApp.astro';
-import PpFeatures from '../components/pet-parents/PpFeatures.astro';
-import PpSteps from '../components/pet-parents/PpSteps.astro';
-import PpUnlock from '../components/pet-parents/PpUnlock.astro';
-import PpFaqs from '../components/pet-parents/PpFaqs.astro';
+import Hero from '../components/PetParents/Hero.astro';
+import App from '../components/PetParents/App.astro';
+import Features from '../components/PetParents/Features.astro';
+import Steps from '../components/PetParents/Steps.astro';
+import Unlock from '../components/PetParents/Unlock.astro';
+import Faqs from '../components/PetParents/Faqs.astro';
+import ToTopPill from '../components/Shared/ToTopPill.astro';
+import Reveal from '../components/Shared/Reveal.astro';
 ---
 
 <BaseLayout>
   <div class="pet-parents-page" data-pet-parents>
-    <PpHero />
-    <PpApp />
-    <PpFeatures />
-    <PpSteps />
-    <PpUnlock />
-    <PpFaqs />
+    <Hero />
+    <App />
+    <Features />
+    <Steps />
+    <Unlock />
+    <Faqs />
     <ToTopPill />
+    <Reveal variant="class" selector="[data-reveal]" className="pp-reveal--visible" threshold={0.1} rootMargin="0px 0px -4% 0px" />
   </div>
 </BaseLayout>
-
-<script>
-  import '../scripts/pages/pet-parents/index.js';
-</script>

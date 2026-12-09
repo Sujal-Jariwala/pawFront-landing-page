@@ -1,72 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ToTopPill from '../components/layout/ToTopPill.astro';
-import HelpChips from '../components/help/HelpChips.astro';
-import HelpFaqList from '../components/help/HelpFaqList.astro';
-
-const tabs = [
-  { id: 'parents', label: 'For Pet Parents' },
-  { id: 'partner', label: 'For Pawfront Partner Users' },
-  { id: 'pro', label: 'For Pawfront Pro Users' },
-  { id: 'community', label: 'Community' },
-];
+import Header from '../components/HelpSupport/Header.astro';
+import Questions from '../components/HelpSupport/Questions.astro';
+import ToTopPill from '../components/Shared/ToTopPill.astro';
 ---
 
 <BaseLayout>
   <div class="help-support" data-help>
-    <div class="help-support__header">
-      <h1 class="help-support__title" data-motion="up">Find answers to your Queries</h1>
-
-      <div class="help-support__search-container" data-motion="up" style="--rv-delay: 90ms">
-        <div class="help-support__search-bar">
-          <svg class="help-support__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.35-4.35"></path>
-          </svg>
-          <input type="text" placeholder="Write your query here" class="help-support__search-input" data-help-search />
-        </div>
-      </div>
-    </div>
-
-    <div class="help-support__content">
-      <div class="help-support__tabs" data-motion="up" style="--rv-delay: 150ms">
-        {
-          tabs.map((tab, index) => (
-            <button class:list={['help-support__tab', { 'help-support__tab--active': index === 0 }]} data-help-tab={tab.id}>
-              {tab.label}
-            </button>
-          ))
-        }
-      </div>
-
-      <div class="help-support__chips-container">
-        <div class="help-support__available-chips" data-motion-group data-help-chips>
-          <HelpChips />
-        </div>
-      </div>
-
-      <div class="help-support__faq-list" data-help-list>
-        <HelpFaqList />
-        <div class="help-support__empty-state" data-help-empty hidden>
-          <p>No questions found. Try adjusting your search or filters.</p>
-        </div>
-      </div>
-    </div>
+    <Header />
+    <Questions />
     <ToTopPill />
-
-    <!-- Stamped into the active chip by the page script. -->
-    <template id="help-chip-close">
-      <button class="help-support__chip-close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </template>
   </div>
 </BaseLayout>
-
-
-<script>
-  import '../scripts/pages/help/index.js';
-</script>

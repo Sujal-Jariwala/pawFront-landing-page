@@ -19,6 +19,13 @@ export default defineConfig({
       // or the page is blank rather than degraded.
       target: ['safari15', 'chrome87', 'firefox78', 'edge88'],
       cssTarget: ['safari15', 'chrome87', 'firefox78', 'edge88'],
+      // Component scripts always ship as external modules, never inlined.
+      // Some components render inside a <template> (dialog screens,
+      // breakpoint variants); a module loaded by URL runs once per document
+      // however often its template is stamped, where an inline copy would
+      // run — and bind its listeners — again on every stamp. Other assets
+      // keep Vite's default 4 KB rule.
+      assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined),
     },
   },
 });

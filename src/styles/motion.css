@@ -246,9 +246,6 @@ a, button {
    Deliberately tiny: a 2px lift and 0.8% of scale, run long and on a sine
    curve so there is no hard edge at any waypoint. This should register as the
    phone breathing once, not as a bounce you can point at. */
-.mockup-bounce {
-  animation: mockup-bounce 720ms var(--ease-in-out-sine);
-}
 
 @keyframes mockup-bounce {
   0%   { transform: translate(-50%, -50%) translate3d(0, 0, 0)      scale(1); }
@@ -284,8 +281,11 @@ a, button {
   html { scroll-behavior: auto; }
 
   [data-motion],
-  .rv-up, .rv-left, .rv-right, .rv-pop,
-  .pp-reveal, .sp__animate {
+  .rv-up,
+  .rv-left,
+  .rv-right,
+  .pp-reveal,
+  .sp__animate {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;

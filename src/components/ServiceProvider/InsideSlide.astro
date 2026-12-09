@@ -1,0 +1,32 @@
+---
+/** A phone "A look inside the app" card (Figma 3592:294): copy, bullets, and the tab's screen in a phone. */
+import type { ImageMetadata } from 'astro';
+import Img from '../Shared/Img.astro';
+import FeatureCard from '../Shared/FeatureCard.astro';
+import phoneFrame from '../../assets/images/ServiceProvider/hardware_frame.png';
+
+interface Props {
+  title: string;
+  subtitle: string;
+  screen: ImageMetadata;
+  screenAlt: string;
+  active?: boolean;
+}
+
+const { title, subtitle, screen, screenAlt, active } = Astro.props;
+---
+
+<FeatureCard active={active}>
+  <div class="fcc__copy">
+    <h3 class="fcc__card-title">{title}</h3>
+    <p class="sp__inside-m-sub">{subtitle}</p>
+    <ul class="sp__inside-m-list">
+      <slot />
+    </ul>
+  </div>
+  <span class="fcc__blob" aria-hidden="true"></span>
+  <div class="fcc__phone">
+    <Img class="fcc__screen" src={screen} alt={screenAlt} />
+    <Img class="fcc__frame" src={phoneFrame} alt="" />
+  </div>
+</FeatureCard>

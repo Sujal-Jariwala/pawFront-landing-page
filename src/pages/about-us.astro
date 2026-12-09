@@ -1,28 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ToTopPill from '../components/layout/ToTopPill.astro';
-import AboutHero from '../components/about/AboutHero.astro';
-import AboutStory from '../components/about/AboutStory.astro';
-import AboutValues from '../components/about/AboutValues.astro';
-import AboutProducts from '../components/about/AboutProducts.astro';
-import AboutCompany from '../components/about/AboutCompany.astro';
-import AboutPledge from '../components/about/AboutPledge.astro';
-import AboutContact from '../components/about/AboutContact.astro';
+import Hero from '../components/AboutUs/Hero.astro';
+import Story from '../components/AboutUs/Story.astro';
+import Values from '../components/AboutUs/Values.astro';
+import Products from '../components/AboutUs/Products.astro';
+import Company from '../components/AboutUs/Company.astro';
+import Pledge from '../components/AboutUs/Pledge.astro';
+import Contact from '../components/AboutUs/Contact.astro';
+import ToTopPill from '../components/Shared/ToTopPill.astro';
+import Reveal from '../components/Shared/Reveal.astro';
 ---
 
 <BaseLayout title="PawFront">
   <main class="about-us" data-about>
-    <AboutHero />
-    <AboutStory />
-    <AboutValues />
-    <AboutProducts />
-    <AboutCompany />
-    <AboutPledge />
-    <AboutContact />
+    <Hero />
+    <Story />
+    <Values />
+    <Products />
+    <Company />
+    <Pledge />
+    <Contact />
     <ToTopPill />
+    <Reveal variant="class" selector="[data-reveal]" threshold={0.12} rootMargin="0px 0px -8% 0px" />
   </main>
 </BaseLayout>
-
-<script>
-  import '../scripts/pages/about/index.js';
-</script>
