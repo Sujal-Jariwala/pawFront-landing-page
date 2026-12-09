@@ -4,12 +4,12 @@
  * the wide desktop strip and Figma 3247:12506's 390 × 844 portrait for phones.
  * <picture> so only the matching one loads.
  */
-import { getImage } from 'astro:assets';
+import { optimizeImage } from '../../lib/optimize-image';
 import Img from '../Shared/Img.astro';
 import banner from '../../assets/images/image 552.png';
 import bannerMobile from '../../assets/images/ServiceProvider/are_you_mobile.jpg';
 
-const mobile = await getImage({ src: bannerMobile });
+const mobile = await optimizeImage(bannerMobile);
 ---
 
 <section class="sp__are-you">

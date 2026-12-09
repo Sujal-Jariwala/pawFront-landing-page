@@ -122,8 +122,11 @@ verbatim) stays the source of truth:
 
 ## Images and fonts
 
-- Every image goes through `components/Shared/Img.astro`, which wraps
-  `astro:assets`' `<Image>` and outputs resized WebP.
+- Every image is optimized at build time by Astro's `getImage()`, through one
+  helper, `lib/optimize-image.ts`: raster images (png/jpg) become WebP at
+  quality 75 (`IMAGE_QUALITY`); SVGs stay SVG, because rasterising a vector
+  blurs it on high-density screens. `components/Shared/Img.astro` renders
+  every `<img>` with it, writing the intrinsic width and height.
   - It defaults to `loading="eager"`: many images sit in pinned or transformed
     stages, where lazy loading misjudges visibility.
   - Phone-only crops use `<picture>` with a `getImage()` source.

@@ -13,10 +13,10 @@
  * RegisterInterest.css run on real insertions.
  */
 import Button from './Button.astro';
-import { getImage } from 'astro:assets';
+import { optimizeImage } from '../../lib/optimize-image';
 import pawfrontMark from '../../assets/images/Logos/pawfront_mark.png';
 
-const mark = await getImage({ src: pawfrontMark });
+const mark = await optimizeImage(pawfrontMark);
 
 const errorIcon = `<svg viewBox="0 0 16 16" aria-hidden="true" class="ri__error-icon"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M8 4.6v4.2M8 11.2v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>`;
 const goIcon = `<svg viewBox="0 0 20 20"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
