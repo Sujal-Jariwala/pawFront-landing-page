@@ -1,0 +1,299 @@
+/* ================================================================
+   MOBILE FEATURE CAROUSEL
+   Figma 3295:303 (Partner) / 3310:413 (App) / 3313:6789 (Community)
+   and 3299:387 (Pet Parents' "What You Get"), which passes its own card body
+   through `renderCard` and keeps everything else.
+
+   One strip, four skins. Every measurement below is the mock's own pixel
+   value read off a 390-wide board: a 304-wide card with 16px between cards,
+   which leaves exactly 27px of each neighbour on show. The pages set the
+   --fcc-* values and nothing else.
+   ================================================================ */
+/* The defaults sit behind :where() so they carry no specificity at all. A page
+   themes the carousel with a plain class, and CSS import order decides nothing:
+   this file lands after ServiceProvider.css in the bundle but before
+   PetParents.css and Community.css, which without :where() would leave the
+   Partner cards on the defaults while the other two pages themed fine. */
+:where(.fcc) {
+  /* Below 360px the card gives ground rather than eating its own gutter; at
+     the mock's 390 and everything above it, this is a flat 304. */
+  --fcc-card-w: min(304px, calc(100vw - 56px));
+  /* 578, down from 588 — Figma 3310:427 took 10px off the active card and
+     left the idle ones at 544, moving the mockup up to y155 so the 22px it
+     sits off the bottom is unchanged. space-between reproduces that on its
+     own; only the height is set here. */
+  --fcc-card-h: 578px;
+  --fcc-card-h-idle: 544px;
+  /* Centre-proximity sizing. Every card is laid out at the full --fcc-card-h;
+     a card sitting one slot off the middle is scaled down to --fcc-scale-min
+     and interpolates back to 1 (its true size) exactly as it snaps to the
+     centre. --fcc-dim-min is the same dial for opacity — left at 1 so the
+     size change carries the effect on its own; a page can pull it below 1 for
+     extra depth. The component writes --fcc-p (0 far … 1 centred) onto each
+     card every scroll frame and the curve below turns it into a transform. */
+  --fcc-scale-min: 0.9;
+  --fcc-dim-min: 1;
+  --fcc-card-pad: 21px;
+  --fcc-card-radius: 20px;
+  --fcc-card-bg: #ffffff;
+  --fcc-card-border: #e5e5e5;
+  --fcc-title: #262626;
+  --fcc-desc: #3e3e3e;
+  --fcc-blob: #f2f2f2;
+  /* The strip runs edge to edge while the section keeps its own gutter, so it
+     takes that gutter back off both sides. Pages with a wider gutter than the
+     mock's 20px override this. */
+  --fcc-bleed: 20px;
+  --fcc-dots-gap: 24px;
+  --fcc-gap: 16px;
+  --fcc-screen-left: 5.38%;
+  --fcc-screen-top: 2.18%;
+  --fcc-screen-w: 89.19%;
+  --fcc-screen-h: 95.59%;
+}
+
+.fcc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fcc-dots-gap);
+  align-self: stretch;
+  width: auto;
+  margin-inline: calc(-1 * var(--fcc-bleed));
+}
+
+/* The card is centred by the track's own side padding rather than by a
+   transform, so the first and last cards can reach the middle too. max() keeps
+   the padding valid if a phone is ever narrower than the capped card. */
+.fcc__track {
+  display: flex;
+  align-items: center;
+  gap: var(--fcc-gap);
+  width: 100%;
+  height: var(--fcc-card-h);
+  padding-inline: max(0px, calc((100% - var(--fcc-card-w)) / 2));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.fcc__track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scale, not height: the whole card breathes as one piece, so the mock's
+   282 x 544 idle / 304 x 588 active pair is reproduced by laying every card
+   out at the active size and scaling the idle ones down from there. Growing
+   the height instead poured the extra 34px into the space-between gap, which
+   read as the copy and the mockup drifting apart rather than as the card
+   coming forward. transform-origin is set per card in JS to the edge that
+   faces the centre of the strip, so the mock's 27px neighbour peek stays
+   pinned and only the far edge recedes. */
+.fcc__card {
+  position: relative;
+  flex: 0 0 var(--fcc-card-w);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--fcc-card-h);
+  padding: var(--fcc-card-pad);
+  border: 1px solid var(--fcc-card-border);
+  border-radius: var(--fcc-card-radius);
+  background: var(--fcc-card-bg);
+  overflow: hidden;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transform: scale(calc(var(--fcc-scale-min) + (1 - var(--fcc-scale-min)) * var(--fcc-p, 1)));
+  opacity: calc(var(--fcc-dim-min) + (1 - var(--fcc-dim-min)) * var(--fcc-p, 1));
+  transform-origin: center center;
+  /* Short and linear on purpose: --fcc-p is rewritten every animation frame
+     while the strip moves, so this only bridges the gap between one iOS
+     scroll event and the next. A longer or eased curve would restart on
+     every frame and trail the finger instead of tracking it. */
+  transition: transform 140ms linear, opacity 140ms linear;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* The centre card scales past its neighbours, so it has to paint over the
+   sliver of the next card that DOM order would otherwise stack on top of it. */
+.fcc__card--active {
+  z-index: 1;
+}
+
+.fcc__copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+/* The mock's title sits in a flat 44px row: a 34px line with 5px above and
+   below it. Padding rather than a fixed height, so a label that wraps pushes
+   the copy under it down instead of spilling over it. */
+.fcc__card-title {
+  margin: 0;
+  padding: 5px 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 34px;
+  color: var(--fcc-title);
+}
+
+.fcc__card-desc {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--fcc-desc);
+}
+
+/* The card's colour wash — a flat 369px circle poking out of the bottom-left
+   corner and clipped by the card. Drawn in CSS rather than shipped as the
+   Figma export, which is one <circle> with a solid fill and nothing else. Its
+   size and offset are taken off the card width, not given as percentages of
+   the containing block, so the 1px border doesn't shift them and they still
+   scale if the card is capped on a narrow phone. The 345px top is the mock's,
+   measured from the card top and identical on the active and idle sizes. */
+.fcc__blob {
+  position: absolute;
+  left: calc(var(--fcc-card-w) * -33 / 304);
+  top: 345px;
+  width: calc(var(--fcc-card-w) * 369 / 304);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fcc-blob);
+  pointer-events: none;
+}
+
+/* Mockup wrapper: the mock's 198 x 401 inside the 304 card, pinned to the
+   bottom padding by the card's space-between. The ratio and the screen insets
+   are the ones the page's own phone mockups already use, because they are
+   tuned to this project's frame PNG rather than to Figma's export. */
+.fcc__phone {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  align-self: center;
+  /* 198 of the card's 304, taken off the card width rather than as a
+     percentage of the content box — the two pages' cards pad by different
+     amounts, and the mockup is the same size in both mocks. */
+  width: calc(var(--fcc-card-w) * 198 / 304);
+  aspect-ratio: 1736 / 3528;
+  filter: drop-shadow(0 20px 20px rgba(0, 0, 0, 0.15));
+}
+
+.fcc__screen {
+  position: absolute;
+  left: var(--fcc-screen-left);
+  top: var(--fcc-screen-top);
+  width: var(--fcc-screen-w);
+  height: var(--fcc-screen-h);
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 0;
+}
+
+.fcc__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Dots — the mock's 40 x 11 strip: three 10px circles on a 14px pitch. */
+.fcc__dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fcc__dot {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #d9d9d9;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+/* A 10px target is well under the 24px minimum, so each dot carries an
+   invisible one around itself. */
+.fcc__dot::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
+.fcc__dot--active,
+.fcc__dot--active:hover {
+  position: relative;
+  overflow: hidden;
+  width: 24px;
+  background: #d9d9d9;
+}
+
+/* The active dot is the countdown, as on the Community events: it fills left
+   to right over the hold and the carousel moves on when it is full. Paused
+   while the strip is off screen or under a finger (.fcc--playing). */
+.fcc__dot-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #262626;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: fcc-dot-fill var(--fcc-hold, 1500ms) linear forwards;
+  animation-play-state: paused;
+}
+
+.fcc--playing .fcc__dot-fill {
+  animation-play-state: running;
+}
+
+/* Not autoplaying: the active dot is simply full. */
+.fcc__dot-fill--full {
+  animation: none;
+  transform: scaleX(1);
+}
+
+@keyframes fcc-dot-fill {
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fcc__card {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+
+  .fcc__dot,
+  .fcc__dot-fill {
+    transition: none;
+  }
+
+  /* No countdown, so no autoplay: the active dot is simply full. */
+  .fcc__dot-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  .fcc__track {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,10 @@
+/* Fills the mockup card and sits behind the phone (the phone wrapper is
+   positioned, so it stacks above this untouched). */
+.dot-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}

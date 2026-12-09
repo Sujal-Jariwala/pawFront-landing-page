@@ -1,0 +1,53 @@
+---
+/**
+ * One card of the desktop services deck. The rAF loop in
+ * scripts/pages/home/services-deck.js writes each slide's position; the
+ * inline z-index only sets stacking (later cards ride over earlier ones).
+ */
+import type { ImageMetadata } from 'astro';
+import Img from '../ui/Img.astro';
+import ScrollCue from '../ui/ScrollCue.astro';
+import arrow from '../../assets/images/Services Mobile/arrow.svg';
+
+interface Props {
+  index: number;
+  title: string;
+  body: string;
+  image: ImageMetadata;
+  mobileImage: ImageMetadata;
+  color: string;
+  scrim: string;
+}
+
+const { index, title, body, image, mobileImage, color, scrim } = Astro.props;
+const position = index === 0 ? 'services-card__slide--active' : 'services-card__slide--after';
+---
+
+<div class={`services-card__slide ${position}`} style={`z-index: ${index + 1}`} data-service-slide>
+  <!-- Desktop treatment: full-bleed photo with text overlay -->
+  <div class="services-card__desktop">
+    <Img src={image} alt={title} class="services-card__bg" draggable="false" />
+    <div class="services-card__scrim" style={`background: ${scrim}`}></div>
+    <div class="services-card__overlay">
+      <h3 class="services-card__title">{title}</h3>
+      <p class="services-card__body">{body}</p>
+    </div>
+  </div>
+
+  <!-- Compact treatment: photo panel over a panel in the card's colour -->
+  <div class="services-card__mobile">
+    <div class="services-card__mobile-image">
+      <Img src={mobileImage} alt={title} draggable="false" />
+    </div>
+    <div class="services-card__mobile-panel" style={`background: ${color}`}>
+      <div class="services-card__mobile-content">
+        <h3 class="services-card__mobile-title">{title}</h3>
+        <p class="services-card__mobile-body">{body}</p>
+      </div>
+      <button class="services-card__mobile-arrow" aria-label={`View ${title} details`} data-href="/pet-parents">
+        <Img src={arrow} alt="" />
+      </button>
+      <ScrollCue variant="card" />
+    </div>
+  </div>
+</div>

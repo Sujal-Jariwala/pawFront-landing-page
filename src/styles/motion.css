@@ -1,0 +1,304 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOTION SYSTEM
+   One shared set of easing curves, durations and reveal primitives so every
+   page moves with the same hand. Pages had drifted into three separate
+   conventions (.rv-* on About Us, .pp-reveal on Pet Parents, .sp__animate on
+   Service Provider) with three different curves; each of those now consumes
+   the tokens below, edited in place in its own stylesheet.
+
+   New markup should use the `data-motion` primitive here plus the useReveal
+   hook rather than inventing a fourth convention. The attribute is namespaced
+   `data-motion` (not `data-reveal`) because Pet Parents and About Us already
+   use `data-reveal` as a bare marker for their class-driven systems.
+
+   Only compositor-friendly properties are animated (transform / opacity /
+   filter), so reveals stay at 60fps even while a scroll-scrub rAF loop is
+   running elsewhere on the page.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Easing — expo-out is the "premium" curve: fast commitment, long glide.
+     Nothing in the system uses `ease` or `linear` for entrances. */
+  --ease-out-expo:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-quart:  cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Sine in-out — the gentlest curve here. Nothing accelerates hard at either
+     end, which is what a movement should use when it must be felt but not
+     noticed. */
+  --ease-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-spring:     cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Exit curves — the mirror of the -out family above. An entrance decelerates
+     into place; an exit borrowing that same curve lurches away on the first
+     frame and then crawls, which is the tell of a leaving element that was
+     never given its own timing. These start restrained and gather speed, so
+     departure reads as departure rather than as the element being yanked. */
+  --ease-in-quint:   cubic-bezier(0.64, 0, 0.78, 0);
+  --ease-in-quart:   cubic-bezier(0.5, 0, 0.75, 0);
+
+  /* Durations — reveals run long on purpose. A 900ms glide reads as
+     considered; the same motion at 400ms reads as a jump. */
+  --dur-xs:   180ms;
+  --dur-sm:   320ms;
+  --dur-md:   520ms;
+  --dur-lg:   820ms;
+  --dur-xl:  1100ms;
+
+  /* Stagger step between siblings in a group reveal. */
+  --stagger: 90ms;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps sub-pixel text crisp while transforms are mid-flight. */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ═══════════════════════════════════════════════════
+   UNIVERSAL REVEAL PRIMITIVE
+   Markup opts in with data-motion="<variant>"; the hook
+   toggles [data-motion-in]. Because the hook *toggles*
+   rather than unobserves, every reveal also plays in
+   reverse on the way out.
+   ═══════════════════════════════════════════════════ */
+
+/* The `html` prefix on these selectors is deliberate, not decorative. Page
+   stylesheets are imported after this file, so a bare [data-motion] (0,1,0)
+   loses to any single-class page rule carrying a `transition` shorthand — the
+   reveal would then snap instead of glide. `html [data-motion]` scores (0,1,1)
+   and wins, while still losing to a two-class rule like `.card:hover`, which is
+   exactly the priority we want: reveals beat layout defaults, hover beats
+   reveals. */
+html [data-motion] {
+  opacity: 0;
+  transition:
+    opacity   var(--dur-lg) var(--ease-out-expo),
+    transform var(--dur-xl) var(--ease-out-expo),
+    filter    var(--dur-lg) var(--ease-out-expo),
+    clip-path var(--dur-xl) var(--ease-out-expo);
+  /* Per-element offset; the hook writes --rv-i for auto-stagger. */
+  transition-delay: calc(var(--rv-delay, 0ms) + var(--rv-i, 0) * var(--stagger));
+  will-change: opacity, transform;
+}
+
+/* Variants — default is a soft rise with a touch of scale + defocus, which
+   is what gives the "settling into place" quality rather than a flat slide. */
+html [data-motion=""],
+html [data-motion="up"]    { transform: translate3d(0, 42px, 0) scale(0.985); filter: blur(8px); }
+html [data-motion="down"]  { transform: translate3d(0, -42px, 0) scale(0.985); filter: blur(8px); }
+html [data-motion="left"]  { transform: translate3d(-56px, 0, 0) scale(0.99); filter: blur(6px); }
+html [data-motion="right"] { transform: translate3d(56px, 0, 0) scale(0.99); filter: blur(6px); }
+html [data-motion="scale"] { transform: scale(0.9); filter: blur(10px); }
+html [data-motion="fade"]  { transform: none; filter: blur(4px); }
+
+/* Pop uses the spring curve — reserved for small, playful elements
+   (chips, badges, icons), never for large blocks. */
+html [data-motion="pop"] {
+  transform: scale(0.72);
+  transition:
+    opacity   var(--dur-md) var(--ease-out-quart),
+    transform var(--dur-lg) var(--ease-spring);
+  transition-delay: calc(var(--rv-delay, 0ms) + var(--rv-i, 0) * var(--stagger));
+}
+
+/* Mask reveal — text wipes up from behind its own baseline. Used for
+   headings, where a plain fade looks cheap. */
+html [data-motion="mask"] {
+  transform: translate3d(0, 100%, 0);
+  clip-path: inset(0 0 100% 0);
+  filter: none;
+}
+
+/* Tilt — a shallow 3D settle. The tile arrives leaning back and rights
+   itself, which reads as a physical object coming to rest rather than as a
+   rectangle sliding up. For cards and image blocks only: across a full-width
+   run of type the perspective is wide enough to skew the line mid-flight.
+
+   The landed state restates the whole function list instead of leaning on
+   `transform: none` below, because interpolating a perspective/rotate list
+   toward the identity matrix decomposes it and the arc is what is left
+   behind. */
+html [data-motion="tilt"] {
+  transform: perspective(900px) rotateX(9deg) translate3d(0, 34px, 0) scale(0.97);
+  filter: blur(5px);
+}
+
+html [data-motion="tilt"][data-motion-in] {
+  transform: perspective(900px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+}
+
+/* Sweep — a curtain drawn off a wide image, left to right. Opacity is held at
+   1 deliberately: the effect *is* the edge travelling across the picture, and
+   fading at the same time turns that edge to mush. Fully clipped is already
+   invisible, so nothing shows before it runs. No transform at all either — an
+   over-scaled full-bleed image is the classic way to push a horizontal
+   scrollbar onto a phone, and there is nothing here a transform would add. */
+html [data-motion="sweep"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  clip-path: inset(0 100% 0 0);
+}
+
+html [data-motion-in] {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  clip-path: inset(-20% -20% -20% -20%);
+}
+
+/* Phone-only reveals. A subtree under [data-motion-phone] animates on a phone
+   and is inert above the breakpoint — and inert has to mean the hidden state
+   is actively cancelled, not merely left unobserved. An element parked at
+   opacity 0 with nothing left to un-park it is missing content, not a
+   disabled animation; that is the same failure the reduced-motion block at
+   the foot of this file exists to prevent.
+
+   Specificity (0,2,1) clears every variant above and the page stylesheets
+   imported after this one, so no page can accidentally re-hide a block it
+   only meant to style. */
+@media (min-width: 769px) {
+  html [data-motion-phone] [data-motion] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    clip-path: none;
+    transition: none;
+  }
+}
+
+/* Once an element has landed, take it off the compositor: the hint so a long
+   page isn't holding dozens of promoted layers, and with it the residual
+   identity transform and blur(0). Those two are not cosmetic leftovers — a
+   perspective matrix or any filter keeps the element on its own layer, where
+   text rasterises without subpixel antialiasing and reads a shade lighter
+   than the same text that never moved. Clearing them is what makes a reveal
+   land on exactly the pixels the page would have drawn without one.
+
+   clip-path is deliberately left alone: `none` does not interpolate with an
+   inset(), so dropping it here would make the mask and sweep variants snap
+   shut on the way out instead of playing in reverse.
+
+   Specificity (0,2,1) to clear the variants above; placed after them so the
+   tie with [data-motion="tilt"][data-motion-in] resolves this way. */
+html [data-motion][data-motion-settled] {
+  will-change: auto;
+  transform: none;
+  filter: none;
+}
+
+/* Note: the per-page reveal conventions (.rv-* on About Us, .pp-reveal on Pet
+   Parents, .sp__animate on Service Provider) are NOT redefined here. Each page's
+   stylesheet is imported after this file, so an equal-specificity rule here
+   would be silently overridden. Those classes were instead edited in place to
+   consume the tokens above — one definition each, no cascade fight. */
+
+/* ═══════════════════════════════════════════════════
+   INTERACTION POLISH
+   Shared hover/press feel for anything clickable that
+   isn't already covered by the .btn system in index.css.
+   ═══════════════════════════════════════════════════ */
+
+a, button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ═══════════════════════════════════════════════════
+   ROUTE TRANSITION
+   Applied by App to the routed view on every navigation.
+   ═══════════════════════════════════════════════════ */
+
+/* Deliberately opacity-only. `transform` and `filter` on an ancestor create a
+   containing block for fixed/absolute descendants and a stacking context —
+   which would disturb the Home page's sticky scroll-scrub sections for the
+   life of the animation. Opacity creates neither, so it is the one property
+   safe to run across an entire routed view. The per-section reveals below
+   supply the movement; this just cross-dissolves the page. */
+.route-view {
+  /* Keeps the #root flex column intact now that routed pages are nested a
+     level deeper — `main { flex: 1 }` still needs a growing parent. */
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  animation: route-in var(--dur-md) var(--ease-out-quart);
+}
+
+@keyframes route-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════
+   MOCKUP BOUNCE
+   Replayed by useReplayAnimation whenever a phone
+   mockup swaps screens (Pet Parents' Pawfront App and
+   Community's Introducing sections), landing with the
+   yellow ripple the dot canvas fires on the same beat.
+   ═══════════════════════════════════════════════════ */
+
+/* The centering `translate(-50%, -50%)` is baked into every keyframe because
+   both wrappers are absolutely centred by transform — animating a bare scale
+   here would drop that offset and throw the phone to the card's corner.
+
+   Deliberately tiny: a 2px lift and 0.8% of scale, run long and on a sine
+   curve so there is no hard edge at any waypoint. This should register as the
+   phone breathing once, not as a bounce you can point at. */
+.mockup-bounce {
+  animation: mockup-bounce 720ms var(--ease-in-out-sine);
+}
+
+@keyframes mockup-bounce {
+  0%   { transform: translate(-50%, -50%) translate3d(0, 0, 0)      scale(1); }
+  40%  { transform: translate(-50%, -50%) translate3d(0, -2px, 0)   scale(1.008); }
+  72%  { transform: translate(-50%, -50%) translate3d(0, 0.5px, 0)  scale(0.9985); }
+  100% { transform: translate(-50%, -50%) translate3d(0, 0, 0)      scale(1); }
+}
+
+/* Same breath for a mockup that sits in normal flow instead of being centred
+   by transform — Service Provider's .sp__partner-phone is a flex child, so
+   borrowing the centred keyframes above would throw it to the card's corner
+   for the length of the run. Timing and curve are deliberately identical: the
+   two sections should read as the same gesture. */
+.mockup-bounce-flow {
+  animation: mockup-bounce-flow 720ms var(--ease-in-out-sine);
+}
+
+@keyframes mockup-bounce-flow {
+  0%   { transform: translate3d(0, 0, 0)      scale(1); }
+  40%  { transform: translate3d(0, -2px, 0)   scale(1.008); }
+  72%  { transform: translate3d(0, 0.5px, 0)  scale(0.9985); }
+  100% { transform: translate3d(0, 0, 0)      scale(1); }
+}
+
+/* ═══════════════════════════════════════════════════
+   REDUCED MOTION
+   Everything lands in its final state instantly. The
+   hook also short-circuits, so nothing is left at
+   opacity 0.
+   ═══════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  [data-motion],
+  .rv-up, .rv-left, .rv-right, .rv-pop,
+  .pp-reveal, .sp__animate {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .route-view { animation: none; }
+
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

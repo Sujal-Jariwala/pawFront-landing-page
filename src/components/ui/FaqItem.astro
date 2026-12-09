@@ -1,0 +1,23 @@
+---
+/**
+ * One accordion question. Pages share the markup and differ only in their
+ * BEM prefix (`sp__faq-`, `pp-faqs__` …): item, question, qtext, chevron,
+ * answer-wrap and answer all hang off it. scripts/components/accordion.js
+ * keeps one open at a time.
+ */
+interface Props {
+  prefix: string;
+  question: string;
+  index: number;
+}
+const { prefix, question, index } = Astro.props;
+---
+
+<div class={`${prefix}item`} style={`--index: ${index}`} data-accordion-item>
+  <button type="button" class={`${prefix}question`} aria-expanded="false" data-accordion-toggle>
+    <span class={`${prefix}qtext`}>{question}</span><svg class={`${prefix}chevron`} viewBox="0 0 24 24" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+  </button>
+  <div class={`${prefix}answer-wrap`} data-accordion-panel>
+    <p class={`${prefix}answer`}><slot /></p>
+  </div>
+</div>

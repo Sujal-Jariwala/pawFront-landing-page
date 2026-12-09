@@ -1,0 +1,30 @@
+---
+/**
+ * A desktop intro card. The reveal lives on the wrapper, whose class never
+ * changes; the button underneath carries the active state.
+ */
+interface Props {
+  id: string;
+  title: string;
+  description: string;
+  index: number;
+  active?: boolean;
+  comingSoon?: boolean;
+}
+const { id, title, description, index, active = false, comingSoon = false } = Astro.props;
+---
+
+<div class:list={['pp-intro__slot pp-reveal', { 'pp-intro__slot--soon': comingSoon }]} data-reveal style={`--reveal-delay: ${index * 70}ms`}>
+  <button
+    type="button"
+    class:list={['pp-intro__card', { 'pp-intro__card--soon': comingSoon, 'pp-intro__card--active': active }]}
+    aria-pressed={active ? 'true' : 'false'}
+    data-intro={id}
+  >
+    <span class="pp-intro__card-text">
+      <span class="pp-intro__card-title">{title}</span>
+      <span class="pp-intro__card-desc">{description}</span>
+    </span>
+    {comingSoon && <span class="pp-intro__soon">Coming Soon!</span>}
+  </button>
+</div>

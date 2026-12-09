@@ -1,0 +1,103 @@
+---
+/**
+ * "Find pet events you'll both love." — the community corkboard. Each card
+ * hangs from a pin with spring physics (community-pins.js). Below 760px the
+ * corkboard steps aside for the phone stage (Figma 2290:11597): a banner
+ * and a plain stack of three cards. `--home` scopes this page's rules so they
+ * don't leak onto the Community page.
+ */
+import Img from '../ui/Img.astro';
+import NavButton from '../ui/NavButton.astro';
+import bannerBg from '../../assets/images/homepage/bg.png';
+import bannerText from '../../assets/images/image 551.svg';
+import mobileBannerBg from '../../assets/images/Events Mobile/community_banner_bg.png';
+import mobileLockup from '../../assets/images/Events Mobile/community_lockup.svg';
+---
+
+<section class="comm-preview comm-preview--home">
+  <div class="comm-preview__header" data-motion-group>
+    <p class="comm-preview__tag" data-motion="fade">For Pet Lovers</p>
+    <!-- Phones carry their own heading (Figma 3162:246); CSS shows one. -->
+    <h2 class="comm-preview__title" data-motion="mask">
+      <span class="comm-preview__title-desk">Find pet events you'll both love.</span>
+      <span class="comm-preview__title-phone">Find Events you’ll both love</span>
+    </h2>
+  </div>
+
+  <div class="comm-preview__stage">
+    <!-- The cards live inside the banner so their percentage offsets resolve
+         against it — that is what pins them to its bottom edge. -->
+    <div class="comm-preview__banner">
+      <Img src={bannerBg} alt="" class="comm-preview__banner-bg" aria-hidden="true" />
+      <Img src={bannerText} alt="Pawfront Community" class="comm-preview__banner-text" />
+
+      <div class="comm-preview__cards" data-comm-cards>
+        <div class="comm-preview__card-slot comm-preview__card-slot--1">
+          <div class="comm-preview__pin" aria-hidden="true"></div>
+          <div class="comm-preview__card comm-preview__card--1" data-pin-rest="-8" data-pin-stiffness="7" data-pin-damping="0.9" data-pin-scroll="1.3">
+            <h3 class="comm-preview__card-title">Plan your next day out</h3>
+            <p class="comm-preview__card-body">Browse pet events in your area and book your place in a tap</p>
+          </div>
+        </div>
+        <div class="comm-preview__card-slot comm-preview__card-slot--2">
+          <div class="comm-preview__pin" aria-hidden="true"></div>
+          <div class="comm-preview__card comm-preview__card--2" data-pin-rest="0" data-pin-stiffness="12" data-pin-damping="1.3" data-pin-scroll="1">
+            <h3 class="comm-preview__card-title">Bring people together</h3>
+            <p class="comm-preview__card-body">
+              Organise your own pet event, big or small, free or ticketed, for your local pet community.
+            </p>
+          </div>
+        </div>
+        <div class="comm-preview__card-slot comm-preview__card-slot--3">
+          <div class="comm-preview__pin" aria-hidden="true"></div>
+          <div class="comm-preview__card comm-preview__card--3" data-pin-rest="7" data-pin-stiffness="18" data-pin-damping="1.7" data-pin-scroll="0.75">
+            <h3 class="comm-preview__card-title">Make friends along the way</h3>
+            <p class="comm-preview__card-body">
+              Meet pet lovers in your neighbourhood and grow your network, while your pets make friends of their own.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comm-preview__bottom">
+      <div class="comm-preview__cta-col">
+        <NavButton href="/community" class="comm-preview__cta">Explore Pawfront Community</NavButton>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone stage. The curtain is drawn off the banner rather than sliding it
+       in: the only wide picture on the phone page. -->
+  <div class="comm-mobile">
+    <div class="comm-mobile__banner" data-motion="sweep">
+      <Img src={mobileBannerBg} alt="" aria-hidden="true" class="comm-mobile__banner-bg" />
+      <Img src={mobileLockup} alt="Pawfront Community" class="comm-mobile__banner-lockup" />
+    </div>
+
+    <div class="comm-mobile__cards">
+      <div class="comm-mobile__card comm-mobile__card--1" data-motion="tilt" style="--rv-i: 0">
+        <div class="comm-mobile__card-text">
+          <h3 class="comm-mobile__card-title">Plan your next day out</h3>
+          <p class="comm-mobile__card-body">Browse pet events in your area and book your place in a tap</p>
+        </div>
+      </div>
+      <div class="comm-mobile__card comm-mobile__card--2" data-motion="tilt" style="--rv-i: 1">
+        <div class="comm-mobile__card-text">
+          <h3 class="comm-mobile__card-title">Bring people together</h3>
+          <p class="comm-mobile__card-body">
+            Plan and host your own pet gathering, from casual park meetups to organized adoption days.
+          </p>
+        </div>
+      </div>
+      <div class="comm-mobile__card comm-mobile__card--3" data-motion="tilt" style="--rv-i: 2">
+        <div class="comm-mobile__card-text">
+          <h3 class="comm-mobile__card-title">Make friends along the way</h3>
+          <p class="comm-mobile__card-body">
+            Meet pet lovers in your neighbourhood and grow your network, while your pets make friends of their own.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

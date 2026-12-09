@@ -1,0 +1,18 @@
+---
+/** A screen inside the Pet Parents phone frame. */
+import type { ImageMetadata } from 'astro';
+import Img from '../ui/Img.astro';
+import phoneFrame from '../../assets/images/PetParents/pp_phone_frame.png';
+
+interface Props {
+  screen: ImageMetadata;
+}
+const { screen } = Astro.props;
+---
+
+<div class="pp-phone">
+  <div class="pp-phone__screen-wrap">
+    <Img class="pp-phone__screen" src={screen} alt="" />
+  </div>
+  <Img class="pp-phone__frame" src={phoneFrame} alt="" />
+</div>

@@ -1,0 +1,11 @@
+---
+/** One card of a FeatureCardCarousel. The first card starts active. */
+interface Props {
+  active?: boolean;
+}
+const { active = false } = Astro.props;
+---
+
+<article class:list={['fcc__card', { 'fcc__card--active': active }]}>
+  <slot />
+</article>

@@ -1,0 +1,73 @@
+---
+/** Desktop hero — Figma 2146:23136: heading, subtitle, "Launching Soon" above the button. */
+import Img from '../ui/Img.astro';
+import RegisterButton from '../ui/RegisterButton.astro';
+import heroBgE1 from '../../assets/images/Hero Section/hero_bg_e1.svg';
+import heroBgE2 from '../../assets/images/Hero Section/hero_bg_e2.png';
+import heroBgE3 from '../../assets/images/Hero Section/hero_bg_e3.png';
+import heroBgE4 from '../../assets/images/Hero Section/hero_bg_e4.svg';
+import heroBgE5 from '../../assets/images/Hero Section/hero_bg_e5.svg';
+import heroBgE6 from '../../assets/images/Hero Section/hero_bg_e6.svg';
+import heroBgE7 from '../../assets/images/Hero Section/hero_bg_e7.svg';
+import mainHero from '../../assets/images/Hero Section/main_hero_cat_dog.webp';
+import heroArrow from '../../assets/images/Hero Section/hero_arrow.svg';
+import tabIcon1 from '../../assets/images/Hero Section/tab_icon_1.svg';
+import tabIcon2 from '../../assets/images/Hero Section/tab_icon_2.svg';
+import tabIcon3 from '../../assets/images/Hero Section/tab_icon_3.svg';
+import tabIcon4 from '../../assets/images/Hero Section/tab_icon_4.svg';
+import tabIcon5 from '../../assets/images/Hero Section/tab_icon_5.svg';
+---
+
+<div class="hero-wrapper">
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true">
+      <div class="hero__bg-e hero__bg-e1"><Img src={heroBgE1} alt="" /></div>
+      <div class="hero__bg-e hero__bg-e2"><Img src={heroBgE2} alt="" /></div>
+      <div class="hero__bg-e hero__bg-e3"><Img src={heroBgE3} alt="" /></div>
+      <div class="hero__bg-e hero__bg-e4"><Img src={heroBgE4} alt="" /></div>
+      <div class="hero__bg-e hero__bg-e5"><Img src={heroBgE5} alt="" /></div>
+      <div class="hero__bg-e hero__bg-e6"><Img src={heroBgE6} alt="" /></div>
+      <div class="hero__bg-e hero__bg-e7"><Img src={heroBgE7} alt="" /></div>
+    </div>
+
+    <div class="hero__content">
+      <h1 class="hero__heading">Hey cat people. Hey dog people</h1>
+      <p class="hero__subtitle">Finally, an app made for you and everyone who cares for your pet</p>
+      <p class="hero__launch">Launching Soon in Switzerland</p>
+      <RegisterButton class="hero__cta" source="home-hero" />
+    </div>
+
+    <div class="hero__main-image">
+      <Img
+        src={mainHero}
+        alt="A fluffy cat and a Dalmatian, both wearing round yellow glasses"
+        class="hero__main-img"
+      />
+    </div>
+
+    <div class="hero__arrow" aria-hidden="true">
+      <Img src={heroArrow} alt="" />
+    </div>
+
+    <div class="hero__tab hero__tab--1" aria-hidden="true">
+      <Img src={tabIcon1} alt="" class="hero__tab-icon" />
+      <span class="hero__tab-label"><span>Vet</span></span>
+    </div>
+    <div class="hero__tab hero__tab--2" aria-hidden="true">
+      <Img src={tabIcon2} alt="" class="hero__tab-icon hero__tab-icon--flip" />
+      <span class="hero__tab-label"><span>Sitter</span></span>
+    </div>
+    <div class="hero__tab hero__tab--3" aria-hidden="true">
+      <Img src={tabIcon3} alt="" class="hero__tab-icon" />
+      <span class="hero__tab-label"><span>Trainer</span></span>
+    </div>
+    <div class="hero__tab hero__tab--4" aria-hidden="true">
+      <Img src={tabIcon4} alt="" class="hero__tab-icon" />
+      <span class="hero__tab-label"><span>Groomer</span></span>
+    </div>
+    <div class="hero__tab hero__tab--5" aria-hidden="true">
+      <Img src={tabIcon5} alt="" class="hero__tab-icon" />
+      <span class="hero__tab-label"><span>Shelter</span></span>
+    </div>
+  </section>
+</div>

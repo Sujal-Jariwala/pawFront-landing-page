@@ -1,0 +1,24 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  site: 'https://test.pawfront.com',
+  // Every route is a folder with an index.html, so /about-us and /about-us/
+  // both resolve on static hosts without a rewrite table.
+  trailingSlash: 'ignore',
+  build: { format: 'directory' },
+  vite: {
+    plugins: [tailwindcss()],
+    // The Register Your Interest transport reads VITE_* variables (see
+    // .env.example), kept under their original names so existing deployment
+    // settings carry over unchanged.
+    envPrefix: ['PUBLIC_', 'VITE_'],
+    build: {
+      // Same floor as before: older iPads must be able to PARSE the bundle,
+      // or the page is blank rather than degraded.
+      target: ['safari15', 'chrome87', 'firefox78', 'edge88'],
+      cssTarget: ['safari15', 'chrome87', 'firefox78', 'edge88'],
+    },
+  },
+});

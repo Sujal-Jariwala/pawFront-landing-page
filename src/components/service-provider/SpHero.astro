@@ -1,0 +1,48 @@
+---
+/** Service Provider hero — desktop, then the phone composition. */
+import Img from '../ui/Img.astro';
+import partnerWoman from '../../assets/images/Hero Section/partner_page_woman_image.png';
+import sparkle from '../../assets/images/ServiceProvider/hero_sparkle.svg';
+import mobileBloom from '../../assets/images/Hero Section Mobile/sp_bg_bloom.svg';
+import mobileArrow from '../../assets/images/Hero Section Mobile/sp_arrow.svg';
+---
+
+<section class="sp__hero">
+  <div class="sp__hero-inner sp__animate sp__animate--rise" data-animate>
+    <h1 class="sp__hero-title">Run your business from your phone.</h1>
+    <p class="sp__hero-subtitle">
+      Pawfront Provider brings you new customers and keeps your calendar, chats and earnings in one app. You focus on
+      the pets. We help with the rest.
+    </p>
+  </div>
+  <div class="sp__hero-visual sp__animate sp__animate--zoom" data-animate>
+    <div class="sp__hero-img-wrap">
+      <Img src={partnerWoman} alt="Pet groomer brushing a dog" class="sp__hero-img" />
+      <Img src={sparkle} alt="" class="sp__hero-sparkle" aria-hidden="true" />
+    </div>
+  </div>
+  <div class="sp__hero-gradient" aria-hidden="true"></div>
+</section>
+
+<section class="sp__hero-mobile">
+  <div class="sp__hero-mobile__bloom" aria-hidden="true">
+    <Img src={mobileBloom} alt="" />
+  </div>
+
+  <div class="sp__hero-mobile__content">
+    <h1 class="sp__hero-mobile__title">Run your business from your phone.</h1>
+    <p class="sp__hero-mobile__subtitle">
+      Pawfront Provider brings you new customers and keeps your calendar, chats and earnings in one app. You focus on
+      the pets. We help with the rest.
+    </p>
+  </div>
+
+  <div class="sp__hero-mobile__image-container">
+    <div class="sp__hero-mobile__img-wrap">
+      <Img src={partnerWoman} alt="Pet groomer brushing a dog" />
+    </div>
+    <div class="sp__hero-mobile__arrow" aria-hidden="true">
+      <Img src={mobileArrow} alt="" />
+    </div>
+  </div>
+</section>

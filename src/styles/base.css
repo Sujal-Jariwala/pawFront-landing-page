@@ -1,0 +1,418 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+
+  /* iOS Safari inflates text inside blocks laid out wider than the viewport —
+     a legacy readability heuristic ("text autosizing"). The tablet-landscape
+     band deliberately lays the page out at the 1440px desktop composition and
+     scales it down with `zoom`, which is precisely that condition, so Safari
+     re-inflated the type while the boxes around it stayed scaled. Everything
+     then burst out of its container: headings collided with the paragraph
+     beneath them, card copy overran the card, team names spilled off their
+     photos, and the page read as "desktop layout with huge text".
+
+     No desktop engine implements autosizing, and DevTools' tablet mode does
+     not emulate it, so none of this could reproduce anywhere but a real iPad.
+
+     100% rather than `none`: both stop the automatic inflation, but `none`
+     can also block a user's own text-size preference in some engines. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #ffffff;
+  color: #333;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  min-height: calc(100vh - 80px);
+  padding: 2rem;
+  flex: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #222;
+  margin-bottom: 1rem;
+}
+
+p {
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+a {
+  color: #007bff;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ══════════════════════════════════════════════════════
+   --vfix — the zoom correction on every viewport unit
+
+   Every `Nvw` / `Nvh` in the page stylesheets is written as
+   `calc(Nvw * var(--vfix))`. Here --vfix is 1, so those are literally the
+   units themselves and nothing about desktop, phone or portrait-tablet
+   rendering is affected. It moves off 1 only where the page is scaled with
+   `zoom`: the tablet landscape band at the foot of HomePage.css (1 / --tz)
+   and the >1440 page zoom at the foot of this file (1 / --pz).
+
+   Why viewport units need correcting there at all: `zoom` does NOT scale a
+   viewport unit, so inside a zoomed #root `3vw` is 3% of the viewport and
+   then gets scaled again. Multiplying by 1 / zoom puts it back at 3% of the
+   1440 design, which is what the zoom then paints across the whole screen.
+
+   Lengths already written as `<viewport unit> / var(--tz)` are exempt — that
+   division is the same correction, which is why the codemod skipped every
+   line mentioning --tz.
+   ══════════════════════════════════════════════════════ */
+:root {
+  --vfix: 1;
+}
+
+/* ══════════════════════════════════════════════════════
+   --svh / --dvh — the small/dynamic viewport height units, safely
+
+   `svh` and `dvh` are Safari 15.4+. Below that they are unknown units, and the
+   usual two-declaration fallback
+
+     height: calc(100vh * var(--vfix));    <- intended fallback
+     height: calc(100svh * var(--vfix));   <- intended upgrade
+
+   does NOT work, because the second declaration contains var(). That makes it
+   "pending substitution": the engine accepts it into the cascade before it can
+   see that `svh` is invalid, so it beats the line above, and only at
+   computed-value time does it fail — at which point the property becomes
+   `unset`, not "ignored". `height` therefore resolves to `auto` and the section
+   collapses to its content. That is why the services stage rendered as a 58px
+   sliver on older iPadOS instead of filling the screen, and it is a trap for
+   every other modern unit used alongside var().
+
+   Routing the unit through a custom property moves the feature test to
+   @supports, which is the only construct that can gate this correctly. Every
+   `Nsvh` in the stylesheets is written `calc(N * var(--svh))`, so the unit
+   itself is chosen exactly once, here.
+
+   Verify after any build with:
+     grep -c 'var(--svh)' dist/assets/index-*.css   # want > 0
+     grep -o '[0-9]svh' dist/assets/index-*.css     # want nothing outside @supports
+   ══════════════════════════════════════════════════════ */
+:root {
+  --svh: 1vh;
+  --dvh: 1vh;
+}
+
+@supports (height: 1svh) {
+  :root { --svh: 1svh; }
+}
+
+@supports (height: 1dvh) {
+  :root { --dvh: 1dvh; }
+}
+
+:root {
+  --btn-ink: #1a1a1a;
+  --btn-yellow: #ffe14a;
+  --btn-yellow-deep: #ffd21f;
+  --btn-yellow-cream: #fff7d6;
+  --btn-border-soft: #d9d9d9;
+  --btn-halo: 255, 210, 31;
+  --btn-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --btn-ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --btn-dur-fast: 180ms;
+  --btn-dur-med: 320ms;
+  --btn-dur-slow: 520ms;
+}
+
+button.btn,
+a.btn {
+  position: relative;
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: 0.01em;
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+button.btn:focus-visible,
+a.btn:focus-visible {
+  outline: 3px solid var(--btn-yellow-deep);
+  outline-offset: 3px;
+}
+
+button.btn.btn--hover,
+a.btn.btn--hover {
+  background: #ffffff !important;
+  border: 2px solid var(--btn-border-soft) !important;
+  color: var(--btn-ink) !important;
+  box-shadow: none;
+}
+
+button.btn.btn--hover::before,
+a.btn.btn--hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--btn-yellow-cream);
+  transform: scale(0.6);
+  opacity: 0;
+  border-radius: inherit;
+  transition:
+    transform var(--btn-dur-slow) var(--btn-ease-spring),
+    opacity var(--btn-dur-med) var(--btn-ease-soft);
+  z-index: -1;
+}
+
+button.btn.btn--hover:hover,
+a.btn.btn--hover:hover {
+  border-color: var(--btn-yellow) !important;
+  box-shadow: inset 0 0 0 1px var(--btn-yellow);
+  transform: translateY(-2px);
+}
+
+button.btn.btn--hover:hover::before,
+a.btn.btn--hover:hover::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+button.btn.btn--hover:active,
+a.btn.btn--hover:active {
+  transform: translateY(0) scale(0.98);
+}
+
+button.btn.btn--hover.active,
+button.tab.btn.btn--hover.active {
+  border-color: var(--btn-yellow) !important;
+  background: var(--btn-yellow-cream) !important;
+  box-shadow:
+    inset 0 0 0 1px var(--btn-yellow),
+    0 10px 24px rgba(var(--btn-halo), 0.18);
+  color: var(--btn-ink) !important;
+}
+
+button.btn.btn--button,
+a.btn.btn--button {
+  background: var(--btn-yellow) !important;
+  border: 2px solid var(--btn-ink) !important;
+  color: var(--btn-ink) !important;
+  box-shadow: 0 4px 0 var(--btn-ink);
+}
+
+button.btn.btn--button:hover,
+a.btn.btn--button:hover {
+  background: var(--btn-yellow-deep) !important;
+  transform: translateY(-3px);
+  box-shadow:
+    0 7px 0 var(--btn-ink),
+    0 10px 24px rgba(var(--btn-halo), 0.35);
+}
+
+button.btn.btn--button:active,
+a.btn.btn--button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--btn-ink);
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(26, 26, 26, 0.18);
+  transform: scale(0);
+  animation: ripple var(--btn-dur-slow) var(--btn-ease-soft) forwards;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn::before,
+  .ripple {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   FAQ — tablet spec (Figma "iPad Pro 11", node 2874:287)
+
+   One source of truth for the FAQ scale on portrait tablets and narrow
+   windows (769–1024px, outside the landscape band). The four stylesheets that
+   own a FAQ section — PetParents, ServiceProvider, Community and HelpSupport
+   — read these from their own blocks; nothing else uses them, so they are
+   inert on desktop, on phones and in the landscape band, which renders the
+   desktop FAQ scaled with the rest of the page.
+   ══════════════════════════════════════════════════════ */
+:root {
+  --faq-px: 1px;
+
+  /* Section frame */
+  --faq-section-pad-x: calc(80 * var(--faq-px));
+  --faq-section-pad-y: calc(100 * var(--faq-px));
+  --faq-title-gap: calc(40 * var(--faq-px));
+  --faq-col-gap: calc(40 * var(--faq-px));
+  --faq-card-gap: calc(20 * var(--faq-px));
+
+  /* Card */
+  --faq-radius: calc(8 * var(--faq-px));
+  --faq-card-pad-x: calc(20 * var(--faq-px));
+  --faq-card-pad-y: calc(15 * var(--faq-px));
+  --faq-head-gap: calc(16 * var(--faq-px));
+  --faq-answer-gap: calc(20 * var(--faq-px));
+  --faq-num-width: calc(28 * var(--faq-px));
+
+  /* Type */
+  --faq-title-size: calc(34 * var(--faq-px));
+  --faq-num-size: calc(26 * var(--faq-px));
+  --faq-q-size: calc(20 * var(--faq-px));
+  --faq-answer-size: calc(18 * var(--faq-px));
+  --faq-chevron: calc(26 * var(--faq-px));
+}
+
+
+/* ══════════════════════════════════════════════════════
+   Register Your Interest — one size on every page
+
+   Each page used to size its own: 230x51 on the home hero, 234x60 on the
+   provider page, 278-282x66 elsewhere. Every register button now carries
+   `btn btn--button pf-register-btn` — the shared yellow pill above for the
+   look and hover — and this rule for the size, Figma's 275 x 62 (20px
+   medium, 16/30 padding, 2px border). !important because it must beat each
+   page's own per-breakpoint button rules, which is the point of it.
+   ══════════════════════════════════════════════════════ */
+html .pf-register-btn {
+  box-sizing: border-box !important;
+  /* fit-content, not auto: inside a stretching flex column `auto` grows to
+     the column's full width (the Stay-up-to-date cards made it 428-600px). */
+  width: fit-content !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 16px 30px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  line-height: 26px !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  html .pf-register-btn {
+    padding: 13px 24px !important;
+    font-size: 16px !important;
+    line-height: 22px !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Large desktops — the 1440 composition, scaled
+
+   Above 1440px the Service Provider, Pet Parents and Community pages used to
+   keep every section at its 1440 size while only the heroes grew, so on a
+   2560 monitor their edges stopped lining up with the hero (Community) and
+   the pinned pricing stage sat in a sea of white (Service Provider).
+
+   The fix is the one the tablet band already uses, run the other way: lay
+   out the 1440 design and scale it with `zoom`. The factor is the screen
+   width over 1440, held down so a 900px-tall design still fits the height,
+   and never below 1 — so at 1440 and under nothing here applies.
+
+   Inside a zoomed subtree a viewport unit is NOT divided by the zoom, so
+   --vfix (see the top of this file) cancels it for every `Nvw * var(--vfix)`
+   length, and --nav-offset is restated in the subtree's own px so sticky
+   tops and full-screen heights still clear the (unzoomed) nav rail.
+
+   Gated on trig support: without it --pz would be invalid, and a --vfix that
+   reads it would turn every viewport length on these pages into `unset`.
+   ══════════════════════════════════════════════════════ */
+@supports (width: calc(1px * tan(atan2(1px, 1px)))) {
+  @media (min-width: 1441px) {
+    :root {
+      --pz: max(1, min(tan(atan2(100vw, 1440px)), tan(atan2(100vh, 900px))));
+    }
+
+    .service-provider-page,
+    .pet-parents-page,
+    .community-page {
+      zoom: var(--pz);
+      --vfix: calc(1 / var(--pz));
+      --nav-offset: calc(116px / var(--pz));
+    }
+
+    /* ServiceProvider.css widens its content shells at 1600 and 1920 for an
+       unzoomed page; under the zoom the page is the 1440 layout, so those
+       widths go back to the 1440 ones. */
+    .service-provider-page {
+      --sp-shell: min(1440px, calc(100% - 80px));
+      --sp-shell-wide: min(1280px, calc(100% - 80px));
+    }
+
+    .service-provider-page .sp__hero-subtitle {
+      max-width: 900px;
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Phones: one size for button text — 15px everywhere
+   Every button on a phone, across every page and the Register Your
+   Interest dialog: calls to action, pills and chips, tabs, the To top pill
+   and the FAQ questions. Last in the stylesheet and !important because the
+   pages each size their own buttons per breakpoint, and the shared
+   register-button rule above is itself !important. Only text that lives
+   directly in the button inherits this; a button whose inner parts carry
+   their own sizes (the FAQ question text, listed below) is set explicitly.
+   ══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  html button,
+  html a.btn,
+  html [role="button"],
+  html .pf-register-btn {
+    font-size: 15px !important;
+  }
+
+  html .sp__faq-qtext,
+  html .pp-faqs__qtext,
+  html .community__faq-question,
+  html .help-support__faq-question p {
+    font-size: 15px !important;
+  }
+}

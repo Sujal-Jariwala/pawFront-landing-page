@@ -1,0 +1,797 @@
+/* ══════════════════════════════════════════════════════
+   Navigation Pill
+   Figma node 2841:11871 — 699 × 76 frosted shell wrapping
+   a 683 × 60 pill with a selected-tab capsule
+   ══════════════════════════════════════════════════════ */
+
+:root {
+  /* Full height of the floating rail (rail padding + shell + rail padding). The
+     shell is fixed, so it no longer holds space in flow the way the old sticky
+     bar did — routed pages reserve this much instead. Kept as a token because
+     both the rail and that reservation have to move together. */
+  --nav-offset: 116px;
+}
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  /* The rail spans the viewport so the shell can centre against it, but only
+     the shell is interactive — everything else stays click-through so the hero
+     underneath keeps receiving pointer events. */
+  pointer-events: none;
+}
+
+.navbar-rail {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  /* Positioned so z-index takes effect: the rail must outrank the fullscreen
+     mobile menu (.nav-menu-fullscreen, z-index 101) or its own hamburger
+     button — the menu's only close control once open — paints hidden
+     underneath that opaque panel. */
+  position: relative;
+  z-index: 103;
+  /* Hinges from its top edge, so the tilt and shrink below read as the bar
+     lifting away rather than shrinking toward its own middle. */
+  transform-origin: 50% 0;
+  /* Both states carry the same transform function list — perspective, then
+     translate/rotate/scale — because the interpolation is only smooth when the
+     lists match; a bare `translateY` here would make the browser fall back to
+     matrix interpolation and lose the arc. */
+  transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
+  /* Return: expo-out front-loads the travel, so the bar is back under the
+     cursor almost at once and then settles, rather than easing in late. */
+  transition:
+    transform var(--dur-md) var(--ease-out-expo),
+    opacity var(--dur-sm) var(--ease-out-quart);
+  will-change: transform, opacity;
+}
+
+/* Parked on scroll-down. The extra 40px clears the shell's drop shadow, which
+   reaches ~32px past its bottom edge and would otherwise hang in view. The
+   slight tilt, shrink and late fade give the exit some depth so it recedes
+   instead of sliding off as a flat slab. */
+.navbar-rail.is-hidden {
+  transform: perspective(900px) translateY(calc(-100% - 40px)) rotateX(8deg) scale(0.98);
+  opacity: 0;
+  /* Restrained at first, then accelerating away. The fade is held back so the
+     movement is read before the bar dissolves — fading in step with the travel
+     would just make it vanish in place. */
+  transition:
+    transform var(--dur-md) var(--ease-in-quart),
+    opacity var(--dur-sm) var(--ease-in-out-sine) 140ms;
+}
+
+/* Clearance for the fixed shell. The home hero opts out (HomePage.css) so its
+   full-bleed artwork still runs to the top of the viewport behind the glass. */
+.route-view {
+  padding-top: var(--nav-offset);
+}
+
+/* ── Outer frosted shell — Figma 2841:11871 ── */
+.nav-shell {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border-radius: 38px;
+  background-color: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  /* Drop shadow, then the frame's 1px stroke and its top highlight as insets —
+     Figma strokes sit inside the frame bounds, so real borders would push the
+     shell past the designed 699 × 76. */
+  box-shadow:
+    0 8px 24px 0 rgba(0, 0, 0, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* ── Navigation Pill — Figma 2841:11872 ── */
+.nav-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 60px;
+  padding: 0 28px;
+  border-radius: 30px;
+  background-color: rgba(229, 229, 235, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  box-sizing: border-box;
+  /* Keeps the capsule's stacking local to the pill rather than the shell. */
+  isolation: isolate;
+  max-width: 100%;
+  /* Home drops the left padding so the brand capsule sits flush; transitioning
+     it keeps that shift in step with the capsule's slide. */
+  transition: padding var(--dur-md) var(--ease-out-expo);
+}
+
+/* ── Selected Tab Capsule — Figma 2841:11873 ──
+   A single element positioned from measured geometry, so moving between pages
+   slides one capsule instead of cross-fading a pseudo-element per link. */
+.nav-pill__capsule {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 0;
+  border-radius: 30px;
+  background-color: #02a29f;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 6px 18px 0 rgba(0, 0, 0, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  /* No transition until .is-ready so the capsule lands in place on first paint
+     rather than sliding in from the pill's left edge. */
+  transition: opacity var(--dur-sm) var(--ease-out-quart);
+}
+
+.nav-pill__capsule.is-visible {
+  opacity: 1;
+}
+
+.nav-pill__capsule.is-ready {
+  transition:
+    transform var(--dur-md) var(--ease-out-expo),
+    width var(--dur-md) var(--ease-out-expo),
+    height var(--dur-md) var(--ease-out-expo),
+    opacity var(--dur-sm) var(--ease-out-quart);
+}
+
+/* ── Brand — Figma 2841:11874 ── */
+.nav-pill__brand {
+  position: relative;
+  z-index: 1; /* above the sliding capsule */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition:
+    opacity var(--dur-sm) var(--ease-out-quart),
+    padding var(--dur-md) var(--ease-out-expo);
+}
+
+/* index.css underlines every `a:hover` in the default link blue; the brand is a
+   router Link, so both are cancelled here rather than loosened globally. */
+.nav-pill__brand,
+.nav-pill__brand:hover {
+  text-decoration: none;
+}
+
+.nav-pill__brand:hover {
+  opacity: 0.75;
+}
+
+/* Home selected state — the Globe Circle from Figma 2841:11865. Sits flush in
+   the pill's left end (hence the modifier dropping that side's padding), so the
+   capsule measured against it lands on the designed 188 × 60 box. The fill
+   comes from the shared sliding capsule, not from the brand itself. */
+.nav-pill--home {
+  padding-left: 0;
+}
+
+.nav-pill__brand.active {
+  height: 60px;
+  padding: 0 10px;
+}
+
+.nav-pill__brand.active .nav-pill__wordmark {
+  color: #fefefe;
+}
+
+/* Outer box is the designed 42×30 slot; the mark itself is inset horizontally
+   (Figma 2841:11875 renders it at 89.79% width, offset 5.1% from the left), so
+   the two boxes are sized separately rather than stretching the art to fill. */
+.nav-pill__mark {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 30px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.nav-pill__mark img {
+  position: absolute;
+  top: 0;
+  left: 5.1%;
+  width: 89.79%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+
+.nav-pill__wordmark {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 21.294px;
+  line-height: 18.789px;
+  color: #070707;
+  width: 116px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: color var(--dur-sm) var(--ease-out-quart);
+}
+
+/* ── Links — Figma 2841:11877 / 11878 / 11880 ── */
+.nav-pill__links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-pill__link {
+  position: relative;
+  z-index: 1; /* above the sliding capsule */
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: normal;
+  color: rgba(26, 26, 31, 0.85);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--dur-sm) var(--ease-out-quart),
+    font-weight var(--dur-sm) var(--ease-out-quart);
+}
+
+.nav-pill__link:hover:not(.active) {
+  color: #02a29f;
+}
+
+.nav-pill__link.active {
+  color: #fffcfc;
+  font-weight: 600;
+}
+
+/* Divider — Figma 2841:11879, a 16px line stroked 1.5px at black/15%. Drawn in
+   CSS rather than from the exported SVG: same geometry, one less request. The
+   node is zero-width in the layout (the stroke straddles it), so the rule is
+   split across a pseudo-element to keep the 28px gaps either side exact. */
+.nav-pill__divider {
+  width: 0;
+  height: 16px;
+  flex-shrink: 0;
+  position: relative;
+  transition:
+    opacity var(--dur-sm) var(--ease-out-quart),
+    margin var(--dur-md) var(--ease-out-expo);
+}
+
+.nav-pill__divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -0.75px;
+  width: 1.5px;
+  height: 16px;
+  background-color: rgba(0, 0, 0, 0.15);
+}
+
+/* A divider the capsule would sit on top of is removed from the design's
+   spacing, not just hidden — the two 28px gaps around it collapse back to one.
+   Pulling that 28px out via negative margins (rather than unmounting the node)
+   keeps the exact Figma geometry while letting the collapse animate alongside
+   the capsule instead of snapping the row to a new width. */
+.nav-pill__divider.is-collapsed {
+  opacity: 0;
+  margin-left: -14px;
+  margin-right: -14px;
+}
+
+/* ═══════════════════════════════════════════════════
+   Hamburger Menu & Fullscreen Navigation
+   ═══════════════════════════════════════════════════ */
+
+.hamburger-menu {
+  display: none;
+  flex-direction: column;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  gap: 6px;
+  z-index: 102;
+  align-items: center;
+}
+
+.hamburger-line {
+  width: 24px;
+  height: 2.5px;
+  background-color: #1a1a1f;
+  border-radius: 2px;
+  /* Explicit properties rather than `all`: the bars only ever change transform
+     and opacity, and `all` would additionally tween background/size on any
+     unrelated restyle. */
+  transition:
+    transform var(--dur-sm) var(--ease-out-quart),
+    opacity var(--dur-xs) var(--ease-out-quart);
+  display: block;
+}
+
+/* Hamburger Animation - Transform to X */
+.hamburger-menu.active .hamburger-line:nth-child(1) {
+  transform: rotate(45deg) translate(6px, 6px);
+}
+
+.hamburger-menu.active .hamburger-line:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-menu.active .hamburger-line:nth-child(3) {
+  transform: rotate(-45deg) translate(6px, -6px);
+}
+
+/* Menu Overlay - Semi-transparent background */
+.menu-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0);
+  z-index: 100;
+  transition: background-color var(--dur-md) var(--ease-out-quart);
+  pointer-events: none;
+}
+
+.menu-overlay.active {
+  background-color: rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+}
+
+/* Fullscreen Menu Container */
+.nav-menu-fullscreen {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  background-color: #ffffff;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  padding: 100px 20px;
+  opacity: 0;
+  visibility: hidden;
+  /* `visibility` is listed explicitly so it steps at the end of the fade-out
+     instead of cutting the panel away instantly (which `all` also did, but
+     only by accident). */
+  transition:
+    opacity var(--dur-md) var(--ease-out-expo),
+    visibility 0s linear var(--dur-md);
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+/* Show fullscreen menu */
+.nav-menu-fullscreen.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-md) var(--ease-out-expo),
+    visibility 0s linear 0s;
+}
+
+/* Fullscreen Menu Links */
+.nav-link-fullscreen {
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 10px 24px;
+  border-radius: 30px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 32px;
+  font-weight: 500;
+  color: rgba(26, 26, 31, 0.85);
+  cursor: pointer;
+  transition:
+    opacity var(--dur-md) var(--ease-out-expo),
+    transform var(--dur-lg) var(--ease-out-expo),
+    color var(--dur-sm) var(--ease-out-quart),
+    background-color var(--dur-sm) var(--ease-out-quart);
+  text-align: center;
+  letter-spacing: -0.5px;
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+
+/* Animate menu items when menu opens — staggered rather than all at once, so
+   the list cascades instead of arriving as a single block. Closing runs with
+   no delay so the panel dismisses immediately. */
+.nav-menu-fullscreen.active .nav-link-fullscreen {
+  opacity: 1;
+  transform: none;
+}
+
+.nav-menu-fullscreen.active .nav-link-fullscreen:nth-child(1) { transition-delay: 80ms; }
+.nav-menu-fullscreen.active .nav-link-fullscreen:nth-child(2) { transition-delay: 140ms; }
+.nav-menu-fullscreen.active .nav-link-fullscreen:nth-child(3) { transition-delay: 200ms; }
+.nav-menu-fullscreen.active .nav-link-fullscreen:nth-child(4) { transition-delay: 260ms; }
+.nav-menu-fullscreen.active .nav-link-fullscreen:nth-child(5) { transition-delay: 320ms; }
+
+/* Hover effect on menu items */
+.nav-link-fullscreen:hover:not(.active) {
+  color: #02a29f;
+}
+
+/* Active link carries the same teal capsule as the desktop pill */
+.nav-link-fullscreen.active {
+  background-color: #02a29f;
+  color: #fffcfc;
+  font-weight: 600;
+  box-shadow:
+    0 6px 18px 0 rgba(0, 0, 0, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+/* ── Responsive ────────────────────────────────────── */
+
+/* Below the shell's natural 699px the links crowd the brand long before the
+   pill itself runs out of room, so the gaps tighten one step first. */
+@media (max-width: 960px) {
+  .nav-pill {
+    gap: 20px;
+    padding: 0 20px;
+  }
+
+  /* Re-assert after the shorthand above, which resets the left side — without
+     it the home capsule sits 20px inside the pill instead of flush in its end
+     (same reason the ≤768px block below repeats this). */
+  .nav-pill--home {
+    padding-left: 0;
+  }
+
+  .nav-pill__links {
+    gap: 20px;
+  }
+
+  .nav-pill__link.active::before {
+    left: -12px;
+    right: -12px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Mobile — Figma 3129:354
+
+   The floating pill is a desktop object; on a phone the design drops it
+   outright. The mark and a hamburger sit straight on the page, sharing a 24px
+   gutter, with nothing behind them. Everything the shell and pill contribute —
+   height, padding, radius, tint, inset stroke, blur — is unwound here rather
+   than in the markup, so there is still exactly one navbar in the DOM and the
+   desktop bar above is left as it was.
+   ══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  :root {
+    /* The bar's ink now runs y=13..44 instead of filling a 68px pill inside a
+       10px rail, so what a routed page has to clear is that 44 plus the 20
+       which mirrors the gutter above it. */
+    --nav-offset: 64px;
+    /* The phone menu's easing (prototype top-nav.html), shared by the
+       dropdown and the hamburger that opens it. */
+    --menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* The rail is only the positioning frame now — the bar's own insets belong
+     on .nav-pill, which is where Figma draws them. */
+  .navbar-rail {
+    padding: 0;
+  }
+
+  /* Both boxes are full-bleed and invisible from here on, so neither may take
+     a tap: between them they cover the whole top strip of every page and the
+     hero's button sits underneath. Only the two controls opt back in. */
+  .nav-shell,
+  .nav-pill,
+  .nav-pill--home {
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .nav-shell {
+    padding: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav-pill,
+  .nav-pill--home {
+    height: auto;
+    padding: 20px 24px 0;   /* Figma: pt 20, px 24 */
+    gap: 0;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  /* Nothing left for it to mark — the link row is gone and the brand carries
+     no fill on home any more. */
+  .nav-pill__capsule,
+  .nav-pill__links {
+    display: none;
+  }
+
+  /* Placed from the frame's corner rather than by the flex row, because Figma
+     insets it 22/13 against that row's own 24/20: the mark's art carries 5.1%
+     of transparent bleed down its left edge, so a box at x=22 is what lands
+     the visible glyph on the same 24px gutter the menu icon uses. */
+  .nav-pill__brand,
+  .nav-pill__brand.active {
+    position: absolute;
+    left: 22px;
+    top: 13px;
+    width: 37px;
+    height: 27px;
+    padding: 0;
+    gap: 0;
+    pointer-events: auto;
+  }
+
+  .nav-pill__mark {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The wordmark is dropped from the design but not from the accessible name:
+     without it the brand link is an alt="" image and nothing else. Same
+     technique as .sr-only in HomePage.css. */
+  .nav-pill__wordmark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* Figma draws this as three round-capped 2px strokes running x 4..20 at
+     y 5 / 12 / 19 of a 24 box. A round cap reaches half the stroke past each
+     end, so each painted bar is 18 × 2 — which, centred, is the 3px of side
+     bearing and 4px above and below that the box wants, so the stack produces
+     the drawn geometry on its own.
+
+     content-box plus a cancelled padding is what gives the icon a 44 × 44 tap
+     target while its 24 × 24 content box stays exactly where Figma puts it;
+     `* { box-sizing: border-box }` would otherwise eat the padding out of the
+     icon instead of growing the button around it. */
+  .hamburger-menu {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: content-box;
+    width: 24px;
+    height: 24px;
+    padding: 10px;
+    margin: -10px;
+    gap: 5px;
+    flex-shrink: 0;
+    pointer-events: auto;
+  }
+
+  .hamburger-line {
+    width: 18px;
+    height: 2px;
+    border-radius: 1px;
+    background-color: #000000;
+  }
+
+  /* Retuned for the new pitch — the outer bars are 7px off centre, not 8.5.
+     Written translate-then-rotate so the offset reads in the icon's own axes
+     rather than in the rotated ones. */
+  /* Prototype top-nav.html motion, Figma 3907:470 look: the bars fold into
+     an X that sits on a white disc while the menu is open; the middle bar
+     shrinks away. */
+  .hamburger-menu {
+    border-radius: 999px;
+    transition: background-color 0.3s, box-shadow 0.3s;
+  }
+
+  .hamburger-menu.active {
+    background-color: #ffffff;
+    box-shadow: none;
+  }
+
+  .hamburger-line {
+    transition:
+      transform 0.35s var(--menu-ease),
+      opacity 0.2s;
+  }
+
+  .hamburger-menu.active .hamburger-line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .hamburger-menu.active .hamburger-line:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+
+  .hamburger-menu.active .hamburger-line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* No dimming — the overlay only catches the tap outside the menu that
+     closes it. */
+  .menu-overlay {
+    display: block;
+  }
+
+  .menu-overlay.active {
+    background-color: transparent;
+  }
+
+  /* ── The menu panel (Figma 3907:483) ──
+     A frosted white glass panel, 248 wide, 62px down and 16px in from the
+     right, under the button. It opens the prototype's way: unclipped outward
+     from a 44px circle at its top-right corner, so it reads as coming out of
+     the button above it. */
+  .nav-menu-fullscreen {
+    display: block;
+    top: 62px;
+    right: 16px;
+    bottom: auto;
+    left: auto;
+    width: 248px;
+    gap: 0;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 32px;
+    background-color: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    opacity: 1;
+    overflow: visible;
+    clip-path: inset(0 0 calc(100% - 44px) calc(100% - 44px) round 22px);
+    transition:
+      clip-path 0.3s var(--menu-ease),
+      visibility 0s linear 0.3s;
+  }
+
+  .nav-menu-fullscreen.active {
+    clip-path: inset(0 0 0 0 round 32px);
+    transition:
+      clip-path 0.5s var(--menu-ease),
+      visibility 0s linear 0s;
+  }
+
+  /* Figma 3907:484: the inner tray the rows sit in. */
+  .nav-menu__list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0 0 6px;
+    list-style: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 26px;
+    background: rgba(229, 229, 235, 0.25);
+    overflow: hidden;
+  }
+
+  /* The current page's teal pill, hugging its label. Sized and placed by
+     Navbar.jsx; slides when another row is tapped. */
+  .nav-menu__pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 26px;
+    background: #02a29f;
+    box-sizing: border-box;
+    pointer-events: none;
+    transition:
+      transform 0.35s var(--menu-ease),
+      width 0.35s var(--menu-ease),
+      height 0.35s var(--menu-ease);
+  }
+
+  /* Rows slide in from the right one after another as the panel opens. */
+  .nav-menu__item {
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: opacity 0.25s, transform 0.35s var(--menu-ease);
+  }
+
+  .nav-menu-fullscreen.active .nav-menu__item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .nav-menu-fullscreen.active .nav-menu__item:nth-child(3) { transition-delay: 0.1s; }
+  .nav-menu-fullscreen.active .nav-menu__item:nth-child(4) { transition-delay: 0.14s; }
+  .nav-menu-fullscreen.active .nav-menu__item:nth-child(5) { transition-delay: 0.18s; }
+
+  /* Rows: 15px medium, 20px in, 52 tall. The current one is the pill's label
+     — 17px semibold white, 15/16 in. Both are 52 tall so the list does not
+     shift as the pill moves. */
+  .nav-link-fullscreen {
+    display: inline-flex;
+    align-items: center;
+    height: auto;
+    width: auto;
+    padding: 15px 20px;
+    border-radius: 26px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: 0;
+    text-align: left;
+    white-space: nowrap;
+    color: rgba(26, 26, 31, 0.85);
+    opacity: 1;
+    transform: none;
+    transition: color 0.25s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nav-menu-fullscreen.active .nav-link-fullscreen {
+    transition-delay: 0s;
+  }
+
+  .nav-link-fullscreen:hover:not(.active) {
+    color: #1a1a1f;
+    background: none;
+  }
+
+  /* The 15px rule for phone buttons (index.css) is !important, so the
+     pill's 17px label has to be too. */
+  html .nav-link-fullscreen.active {
+    /* Figma's pill is 115 wide with its label centred in it. */
+    min-width: 115px;
+    height: 52px;
+    justify-content: center;
+    padding: 0 16px 0 15px;
+    background: none;
+    box-shadow: none;
+    color: #fefefe;
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px !important;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .nav-menu-fullscreen,
+  .nav-menu-fullscreen.active,
+  .nav-menu__pill,
+  .nav-menu__item,
+  .hamburger-line {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

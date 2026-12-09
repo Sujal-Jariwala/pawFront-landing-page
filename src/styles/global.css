@@ -1,0 +1,57 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   GLOBAL STYLESHEET — the single entry point for every style on the site.
+
+   Order matters and mirrors the original bundle exactly: the page sheets lean
+   on one another (the tablet-landscape `#root` zoom band lives at the foot of
+   home.css and applies to every route; Community reuses `.sp__unlock` from
+   service-provider.css), so they ship together, in this sequence.
+
+   Tailwind contributes its theme tokens and utilities only. Preflight is left
+   out on purpose: base.css is the reset this design was built against, and
+   Tailwind's would restyle images, headings and form controls. Both Tailwind
+   layers sit below the unlayered sheets, so a utility can never silently
+   override a hand-tuned rule.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Astro's <Image> writes width/height attributes. Those act as presentational
+   hints, so an <img> whose CSS sizes only one axis would take the other from
+   the attribute instead of its aspect ratio. Resetting both to `auto` in the
+   lowest layer restores the browser default every rule in this site was
+   written against, while any real rule still wins. */
+@layer base {
+  img {
+    width: auto;
+    height: auto;
+  }
+
+  /* As Tailwind's preflight does: [hidden] wins over a component's own
+     display, so scripts can hide chips, rows and panels with the attribute. */
+  [hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
+  }
+}
+
+/* Foundations */
+@import './base.css';
+@import './motion.css';
+
+/* Site chrome */
+@import './components/Navbar.css';
+@import './components/Footer.css';
+@import './components/RegisterInterest.css';
+
+/* Pages, with the shared widgets in the slot each was first loaded at */
+@import './pages/HomePage.css';
+@import './components/ToTopPill.css';
+@import './pages/AboutUs.css';
+@import './pages/ServiceProvider.css';
+@import './components/DotPatternCanvas.css';
+@import './components/FeatureCardCarousel.css';
+@import './pages/PetParents.css';
+@import './pages/Community.css';
+@import './pages/Legal.css';
+@import './pages/HelpSupport.css';

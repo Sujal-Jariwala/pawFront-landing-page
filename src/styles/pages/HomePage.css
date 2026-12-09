@@ -1,0 +1,4394 @@
+/* ══════════════════════════════════════════════════════
+   Hero Section
+   Figma node 2146:23136 — 1440 × 784 canvas
+   ══════════════════════════════════════════════════════ */
+
+.hero-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  /* Must match main's bled width, not just 100% of its content box — 100%
+     resolves against main's padded content box (viewport - 4rem), so with
+     the -2rem margin only the left edge reached the viewport edge; the
+     right edge fell 2rem short, leaving a notch of main's background
+     showing through at the seam with the section below. */
+  width: calc(100% + 4rem);
+  /* Cancels main's 2rem inset only. The hero keeps .route-view's navigation
+     clearance: its content block is absolutely positioned at top 5.4% of a
+     fixed-ratio canvas, so pulling the canvas to the viewport top slid the
+     subtitle underneath the floating pill. */
+  margin: -2rem -2rem 0;
+  /* No bottom inset — the hero must sit flush against the next section, not
+     leave a white strip above its (differently-colored) background. Frame
+     padding stays on the top/left/right only. */
+  padding: 17px 17px 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #ffffff;
+  /* Where the hero canvas starts, from the top of the page: the nav
+     clearance (.route-view), plus main's top padding less the -2rem pull
+     above, plus this wrapper's own top padding. Restated wherever main's or
+     the wrapper's padding changes. The hero's height is budgeted against it
+     so its bottom edge — and the dog standing on it — lands on the bottom of
+     the screen instead of below it. */
+  --hero-top: calc(var(--nav-offset) + 17px);
+}
+
+.hero {
+  position: relative;
+  /* Keep the 1440×800 design ratio at every size: cap the width by the
+     available viewport height (instead of clamping height) so the
+     percentage-positioned children never drift out of place. */
+  width: min(100%, calc((calc(100vh * var(--vfix)) - var(--hero-top, 96px)) * 1.8));
+  aspect-ratio: 1440 / 800;
+  border-radius: 0 0 75px 75px;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  container-type: inline-size; /* children scale with the hero via cqw units */
+  /* Container queries are Safari 16+. Every cqw length below this point is
+     preceded by a plain-vw twin as a fallback; unlike the svh case in
+     index.css, that pattern DOES work here, because none of those
+     declarations contain var() — an unknown unit in them is caught at parse
+     time, so the declaration is dropped and the vw line stands.
+
+     The vw twin is an approximation, not an identity: this container is the
+     viewport minus .hero-wrapper's padding, and capped by the height budget
+     above. It is exact to within ~2.4% at tablet sizes and up to ~8% on a
+     short, very wide window where the height cap binds. Written out exactly
+     it would have to restate the width formula above plus a padding that
+     changes at six breakpoints, which is the drift the container query is
+     there to prevent — so the approximation is deliberate. It only ever
+     applies on Safari 15. */
+}
+
+/* ── Background ellipses (Figma 1440×800 coords → %) ── */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero__bg-e {
+  position: absolute;
+}
+
+.hero__bg-e img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* E1 — Ellipse 3113: #F5FFFF circle 1288px */
+.hero__bg-e1 {
+  left: 5.28%;
+  top: 27.88%;
+  width: 89.44%;
+  aspect-ratio: 1 / 1;
+}
+
+/* E2 — Ellipse 3110: outer yellow dashed arc 1542px */
+.hero__bg-e2 {
+  left: -3.54%;
+  top: 16.38%;
+  width: 107.08%;
+  aspect-ratio: 1 / 1;
+}
+
+/* E3 — Ellipse 3111: inner yellow dashed arc 1190px */
+.hero__bg-e3 {
+  left: 8.68%;
+  top: 38.38%;
+  width: 82.64%;
+  aspect-ratio: 1 / 1;
+}
+
+/* E4 — Ellipse 3112: blurred white ellipse near heading (img extends beyond container) */
+.hero__bg-e4 {
+  left: 13.47%;   /* adjusted for full blurred extent: (267-73)/1440 */
+  top: -11.13%;   /* bleed above hero: (-16-73)/800 */
+  width: 72.99%;  /* 1051/1440 — full blurred width */
+  aspect-ratio: 1051 / 553;
+  overflow: visible;
+}
+
+/* E5 — Ellipse 3108: #EBFFFF circle 954px */
+.hero__bg-e5 {
+  left: 16.88%;
+  top: 48.75%;
+  width: 66.25%;
+  aspect-ratio: 1 / 1;
+}
+
+/* E6 — Ellipse 3114: #F0FFFF circle 818px */
+.hero__bg-e6 {
+  left: 21.60%;
+  top: 57.25%;
+  width: 56.81%;
+  aspect-ratio: 1 / 1;
+}
+
+/* E7 — Ellipse 3109: #D3FFFE circle 584px (innermost, most teal) */
+.hero__bg-e7 {
+  left: 29.72%;
+  top: 71.88%;
+  width: 40.56%;
+  aspect-ratio: 1 / 1;
+}
+
+/* ── Entry animations ───────────────────────────────── */
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translate3d(0, 32px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes hero-img-rise {
+  from { opacity: 0; transform: translate3d(0, 64px, 0) scale(0.92); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes hero-tab-in {
+  from { opacity: 0; transform: scale3d(0.5, 0.5, 1); }
+  to   { opacity: 1; transform: scale3d(1, 1, 1); }
+}
+
+@keyframes hero-tab-float {
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(0, -8px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ── Text content block (centered) ─────────────────── */
+.hero__content {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 11.5%;   /* Figma 2146:23136: heading top 92/800 */
+  width: 67.9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Spacing is per element (margins below): the board's gaps are uneven —
+     10 under the heading, 64 above "Launching Soon", 11 above the button. */
+  gap: 0;
+  text-align: center;
+}
+
+.hero__subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: max(16px, 1.46vw);
+  font-size: max(16px, 1.46cqw);
+  font-weight: 400;
+  color: #818181;
+  line-height: 1.3;
+  text-align: center;
+  margin: max(8px, 0.69vw) 0 0;
+  margin: max(8px, 0.69cqw) 0 0;   /* 10/1440 */
+  animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  will-change: transform, opacity;
+}
+
+.hero__heading {
+  font-family: 'Poppins', sans-serif;
+  /* 40px semibold at the 1440 board, growing with it beyond. */
+  font-size: max(40px, 2.78vw);
+  font-size: max(40px, 2.78cqw);
+  font-weight: 600;
+  color: #000000;
+  line-height: 1.2;
+  text-align: center;
+  margin: 0;
+  animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+  will-change: transform, opacity;
+}
+
+.hero__dots {
+  color: #e9ca17;
+}
+
+.hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(10px, 0.83vw) max(22px, 1.94vw);
+  padding: max(10px, 0.83cqw) max(22px, 1.94cqw);
+  background: #ffe550;
+  border: 2px solid #2b2b2b;
+  border-radius: 999px;
+  font-family: 'Poppins', sans-serif;
+  font-size: max(15px, 1.18vw);
+  font-size: max(15px, 1.18cqw);
+  font-weight: 600;
+  color: #000000;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: max(10px, 0.76vw);
+  margin-top: max(10px, 0.76cqw);   /* 11/1440 */
+  box-shadow: 0 max(3px, 0.28vw) 0 #2b2b2b;
+  box-shadow: 0 max(3px, 0.28cqw) 0 #2b2b2b;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease, border-color 0.35s ease;
+  animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+  will-change: transform, box-shadow, background;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero__cta:hover {
+  transform: translate3d(0, -4px, 0) scale(1.05);
+  box-shadow: 0 max(3px, 0.28vw) 0 #2b2b2b, 0 12px 28px rgba(255, 229, 80, 0.5);
+  box-shadow: 0 max(3px, 0.28cqw) 0 #2b2b2b, 0 12px 28px rgba(255, 229, 80, 0.5);
+  background: #ffea70;
+}
+
+.hero__cta:active {
+  transform: translate3d(0, 1px, 0) scale(0.96);
+  box-shadow: 0 1px 0 #2b2b2b;
+}
+
+.hero__launch {
+  font-size: max(15px, 1.39vw);
+  font-size: max(15px, 1.39cqw);
+  font-weight: 500;
+  color: #818181;
+  margin: max(32px, 4.44vw) 0 0;
+  margin: max(32px, 4.44cqw) 0 0;   /* 64/1440 */
+  animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+  will-change: transform, opacity;
+}
+
+/* Figma 3870:203 ("Main Hero Section 3 1"): the cat and the Dalmatian,
+   585 x 390 at (428, 432) on the 1440 x 800 board — centred, with its
+   bottom running 22px past the edge. */
+.hero__main-image {
+  position: absolute;
+  z-index: 4;
+  left: 50.0347%;
+  transform: translate3d(-50%, 0, 0);
+  top: 54%;
+  width: 40.625%;
+  will-change: transform, opacity;
+}
+
+.hero__main-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: hero-img-rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Arrow decoration (Figma 2146:23149 "078": 88×85 @ (871, 419), beside
+   the Dalmatian's head). The SVG is exported as drawn, so no rotation. ── */
+.hero__arrow {
+  position: absolute;
+  z-index: 5;
+  left: 60.49%;
+  top: 52.375%;
+  width: 6.11vw;
+  width: 6.11cqw;
+  height: 5.9vw;
+  height: 5.9cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: hero-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+  will-change: transform, opacity;
+}
+
+.hero__arrow img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ── Floating icon tabs ─────────────────────────────── */
+/* The pill has no width of its own: it is absolutely positioned, so it
+   shrink-wraps its contents. Expanding the label's clip window from 0 to
+   its label width is therefore the single value that drives the whole
+   open/close — pill and text can never drift out of sync. */
+.hero__tab {
+  position: absolute;
+  z-index: 8;
+  background: #fffce9;
+  border: 2px solid #ffe550;
+  border-radius: 50px;
+  padding: max(6px, 0.56vw) max(7px, 0.69vw);
+  padding: max(6px, 0.56cqw) max(7px, 0.69cqw);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  cursor: default;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero__tab-icon {
+  width: max(24px, 2.22vw);   /* 32/1440 */
+  width: max(24px, 2.22cqw);   /* 32/1440 */
+  height: max(24px, 2.22vw);
+  height: max(24px, 2.22cqw);
+  margin: max(4px, 0.35vw); /* 42px icon box, 32px glyph, per Figma */
+  margin: max(4px, 0.35cqw); /* 42px icon box, 32px glyph, per Figma */
+  flex: none;
+  display: block;
+}
+
+.hero__tab-icon--flip {
+  transform: rotate(180deg) scaleX(-1);
+}
+
+/* Clip window — collapsed to zero until hover. */
+.hero__tab-label {
+  flex: none;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(-6px, 0, 0);
+  will-change: opacity, transform;
+  transition:
+    width 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.16s ease,
+    transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Fixed-width text box (Figma "Text"), so the word stays put while the
+   window above it wipes open instead of sliding with it. */
+.hero__tab-label > span {
+  display: block;
+  width: var(--tab-label-w);
+  padding-left: max(3px, 0.28vw);   /* 4/1440 gap after the icon box */
+  padding-left: max(3px, 0.28cqw);   /* 4/1440 gap after the icon box */
+  font-family: 'Poppins', sans-serif;
+  font-size: max(14px, 1.25vw);     /* 18/1440 */
+  font-size: max(14px, 1.25cqw);     /* 18/1440 */
+  font-weight: 500;
+  line-height: 1;
+  color: #ffe550;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Positional list: hero-tab-in keeps running, hero-tab-float holds still
+     so the pill cannot drift out from under the cursor mid-expand. */
+  .hero__tab:hover {
+    animation-play-state: running, paused;
+  }
+
+  .hero__tab:hover .hero__tab-label {
+    width: var(--tab-label-w);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.34s ease 0.1s,
+      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+  }
+}
+
+/* right-top — Figma (1233, 322) */
+.hero__tab--1 {
+  --tab-label-w: max(48px, 4.31vw);   /* 4px gap + 58px text box */
+  left: 85.63%;
+  top: 40.25%;
+  animation:
+    hero-tab-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both,
+    hero-tab-float 4.6s cubic-bezier(0.42, 0, 0.58, 1) 1.2s infinite;
+}
+.hero__tab--1 .hero__tab-icon { width: max(30px, 2.92vw); height: max(30px, 2.92vw); margin: 0; }
+.hero__tab--1 .hero__tab-icon { width: max(30px, 2.92cqw); height: max(30px, 2.92cqw); margin: 0; }
+
+/* right-lower — Figma (1197, 566) */
+.hero__tab--2 {
+  --tab-label-w: max(48px, 4.31vw);   /* 4 + 58 */
+  left: 83.13%;
+  top: 70.75%;
+  animation:
+    hero-tab-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both,
+    hero-tab-float 4.2s cubic-bezier(0.42, 0, 0.58, 1) 1.35s infinite;
+}
+
+/* left-center — Figma (330, 396) */
+.hero__tab--3 {
+  --tab-label-w: max(53px, 4.72vw);   /* 4 + 64 */
+  left: 22.92%;
+  top: 49.5%;
+  animation:
+    hero-tab-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both,
+    hero-tab-float 4.9s cubic-bezier(0.42, 0, 0.58, 1) 1.15s infinite;
+}
+
+/* far-left — Figma (63, 417) */
+.hero__tab--4 {
+  --tab-label-w: max(66px, 5.9vw);   /* 4 + 81 */
+  left: 4.38%;
+  top: 52.13%;
+  animation:
+    hero-tab-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both,
+    hero-tab-float 4s cubic-bezier(0.42, 0, 0.58, 1) 1.1s infinite;
+}
+
+/* bottom-left — Figma (133, 661) */
+.hero__tab--5 {
+  --tab-label-w: max(54px, 4.86vw);   /* 4 + 66 */
+  left: 9.24%;
+  top: 82.63%;
+  animation:
+    hero-tab-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.9s both,
+    hero-tab-float 5.2s cubic-bezier(0.42, 0, 0.58, 1) 1.4s infinite;
+}
+
+/* The cqw upgrade for the five label widths above, gated rather than written as
+   a second declaration.
+
+   Every other cqw length in this file is safe as a plain twin, because those
+   are real properties: an unknown unit is caught at parse time and the vw line
+   above survives. --tab-label-w is a CUSTOM PROPERTY, and a custom property
+   accepts any token stream at parse time regardless of support. The cqw line
+   therefore won on Safari 15 too, and only failed later, when
+   `width: var(--tab-label-w)` substituted it — at which point width lands on
+   `unset`, not on the vw line. Measured on a Safari-15 engine, that collapsed
+   every label from 48-68px to 3.3px.
+
+   See the note in index.css above --svh: this is the same trap, and @supports
+   is the only construct that gates it correctly. */
+@supports (container-type: inline-size) {
+  .hero__tab--1 { --tab-label-w: max(48px, 4.31cqw); }   /* 4px gap + 58px text box */
+  .hero__tab--2 { --tab-label-w: max(48px, 4.31cqw); }   /* 4 + 58 */
+  .hero__tab--3 { --tab-label-w: max(53px, 4.72cqw); }   /* 4 + 64 */
+  .hero__tab--4 { --tab-label-w: max(66px, 5.90cqw); }   /* 4 + 81 */
+  .hero__tab--5 { --tab-label-w: max(54px, 4.86cqw); }   /* 4 + 66 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__tab-label,
+  .hero__tab:hover .hero__tab-label {
+    transition: none;
+  }
+}
+
+/* ── Fill the screen on narrower desktop windows ──────────────────────
+   The canvas keeps the board's 1440:800 ratio, so on any window narrower
+   than 1.8x its height (a ~1000px-wide browser, a laptop with the window
+   not maximised) it ended well above the fold and the next section's grey
+   showed under it. The other pages' heroes fill the screen instead, so this
+   one now does too: it grows to the screen's height, the words stay at the
+   top, and the artwork — arcs, dog and icons — stays anchored to the
+   bottom edge at its designed size, the extra height opening up between
+   them. Each `top` below is the board's own, re-measured from the bottom:
+   100% minus the element's distance from the board's bottom edge, in
+   --hero-h, the board's height at this width. Where the ratio already fits,
+   100% equals --hero-h and every value is exactly the board's.
+
+   Desktop and the tablet-landscape band only — the stacked tablet and
+   phone layouts below size the hero by its content. Gated on container
+   queries because --hero-h is a cqw length inside a custom property, which
+   an engine without them would turn into `unset` (see the --tab-label-w
+   note above). */
+@supports (container-type: inline-size) {
+  @media (min-width: 1025px), (min-width: 900px) and (orientation: landscape) and (min-height: 480px) {
+    .hero {
+      --hero-h: 55.5556cqw; /* 800 / 1440 */
+      /* Down to the bottom of the screen: the canvas starts below the nav
+         clearance and .hero-wrapper's frame (--hero-top). */
+      min-height: calc(calc(100 * var(--svh)) * var(--vfix) - var(--hero-top));
+    }
+    .hero__content { top: calc(11.5 * var(--hero-h) / 100); }
+    .hero__bg-e4 { top: calc(-11.13 * var(--hero-h) / 100); }
+    .hero__bg-e1 { top: calc(100% - 72.12 * var(--hero-h) / 100); }
+    .hero__bg-e2 { top: calc(100% - 83.62 * var(--hero-h) / 100); }
+    .hero__bg-e3 { top: calc(100% - 61.62 * var(--hero-h) / 100); }
+    .hero__bg-e5 { top: calc(100% - 51.25 * var(--hero-h) / 100); }
+    .hero__bg-e6 { top: calc(100% - 42.75 * var(--hero-h) / 100); }
+    .hero__bg-e7 { top: calc(100% - 28.12 * var(--hero-h) / 100); }
+    .hero__main-image { top: calc(100% - 46 * var(--hero-h) / 100); }
+    .hero__arrow { top: calc(100% - 47.625 * var(--hero-h) / 100); }
+    .hero__tab--1 { top: calc(100% - 59.75 * var(--hero-h) / 100); }
+    .hero__tab--2 { top: calc(100% - 29.25 * var(--hero-h) / 100); }
+    .hero__tab--3 { top: calc(100% - 50.5 * var(--hero-h) / 100); }
+    .hero__tab--4 { top: calc(100% - 47.87 * var(--hero-h) / 100); }
+    .hero__tab--5 { top: calc(100% - 17.37 * var(--hero-h) / 100); }
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Tablet (≤ 1024px)
+   ══════════════════════════════════════════════════════ */
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  .hero-wrapper { padding: 12px 12px 0; }
+
+  .hero {
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 600px;
+    border-radius: 0 0 50px 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 0;
+  }
+
+  .hero__content {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: 100%;
+    padding: 44px 30px 0;
+    gap: 20px;
+  }
+  .hero__subtitle { margin-bottom: 0; }
+  .hero__heading  { margin-bottom: 0; font-size: 40px; }
+  .hero__cta      { margin-bottom: 0; }
+
+  .hero__main-image {
+    position: relative;
+    left: auto;
+    transform: none;
+    top: auto;
+    /* The artwork is landscape now (3:2), so it needs more width than the
+       old upright dog to read at the same size. */
+    width: min(100%, 440px);
+    /* Stands on the hero's bottom edge, cropped a little by it as on the
+       desktop board, instead of floating with its flat cut edge showing. */
+    margin: auto auto -14px;
+    padding-top: 28px;
+  }
+
+  .hero__tab, .hero__arrow { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Mobile (≤ 768px)
+   ══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .hero-wrapper { padding: 8px; }
+  .hero { border-radius: 0 0 40px 40px; min-height: auto; padding-bottom: 32px; }
+  .hero__content { padding: 32px 20px 0; }
+  .hero__subtitle  { font-size: 16px; }
+  .hero__heading   { font-size: 40px; }
+  .hero__cta       { font-size: 16px; padding: 16px 28px; }
+  .hero__launch    { font-size: 16px; }
+  .hero__gradients { top: 35%; height: 65%; }
+  .hero__main-image { width: 180px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Small phones (≤ 480px)
+   ══════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .hero-wrapper { padding: 6px; border-radius: 0 0 16px 16px; }
+  .hero { border-radius: 0 0 30px 30px; }
+  .hero__content { padding: 28px 16px 0; gap: 16px; }
+  .hero__subtitle { font-size: 14px; margin-bottom: 0; }
+  .hero__heading  { font-size: 40px; margin-bottom: 0; }
+  .hero__cta      { font-size: 15px; padding: 14px 24px; margin-bottom: 0; }
+  .hero__launch   { font-size: 14px; }
+  .hero__main-image { width: 140px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Hero Section — Mobile
+   Figma node 3129:343 — a 390 × 844 board whose top 104px and bottom 78px
+   are a mock of the browser's own chrome, so the design's viewport is the
+   662px between them. Everything below is measured against that 390 × 662
+   box. Hidden on desktop/tablet; swaps in for .hero at the same ≤768px
+   breakpoint used elsewhere on this page.
+
+   The section is taller than the frame it holds: the frame pins for
+   --hm-wash of scroll while the four discs already in the composition grow
+   until they own the screen and then bleach to the #f9f9fb the horizontal
+   line below sits on. See the hero-mobile effect in HomePage.jsx.
+   ══════════════════════════════════════════════════════ */
+.hero-mobile {
+  display: none;
+  position: relative;
+  /* Above .who-hline-wrap, which this section overlaps by one frame (see the
+     negative bottom margin) and has to paint over until the wash hands off.
+     Still below .who-main's 2. */
+  z-index: 1;
+  font-family: 'Poppins', sans-serif;
+  background: #ffffff;
+
+  /* The pinned frame: one visible viewport, edge to edge and under the
+     floating nav — the Figma board's content area is the browser viewport
+     itself, chrome excluded, so the artwork runs to all four edges.
+     svh, not vh, so iOS' collapsing toolbar can't push the fold off-screen. */
+  --hm-frame: calc(100 * var(--svh) * var(--vfix));
+  /* Scroll runway the wash is scrubbed over. The prototype this came from
+     runs it over 700px of an 844px stage; same ratio. */
+  --hm-wash: calc(0.85 * var(--hm-frame));
+  /* How far the section below is pulled back up over the frame, so the
+     handover lands on the frame the wash finishes rather than a screenful
+     later. Zeroed with the wash under reduced motion. */
+  --hm-pull: var(--hm-frame);
+  /* The artwork's design width — discs, mascot and spark are all fractions
+     of it, so the cluster scales as one piece. The mock is 390 across on a
+     662-tall viewport (0.589 of it), so on anything proportionally shorter
+     the height is what limits the artwork and the copy keeps its room. */
+  --hm-s: min(calc(100vw * var(--vfix)), calc(0.589 * var(--hm-frame)));
+
+  width: calc(100% + 4rem);
+  /* Cancels main's 2rem inset on three sides and .route-view's navigation
+     clearance on the top: unlike the desktop hero this one is designed to
+     start at the viewport's own top edge, with the floating pill over it. */
+  margin: calc(-2rem - var(--nav-offset)) -2rem calc(-1 * var(--hm-pull));
+  height: calc(var(--hm-frame) + var(--hm-wash));
+}
+
+/* The clip lives here, never on .hero-mobile: overflow on the section would
+   make it a scroll container and this sticky child would stop pinning. */
+.hero-mobile__frame {
+  position: sticky;
+  top: 0;
+  height: var(--hm-frame);
+  overflow: hidden;
+  isolation: isolate;
+  /* Its own ground, not the section's. The section's is the fallback for the
+     strip that opens below this box when iOS' toolbar collapses, and it runs
+     ahead to teal within the first 260ms of the wash — showing through here
+     it would flood the frame with teal before a single disc had grown. */
+  background: #ffffff;
+}
+
+/* ── artwork ─────────────────────────────────────────── */
+
+/* Decorative and full-frame, so it must never take a tap meant for the
+   button underneath it — least of all while it is lifted over the copy
+   for the wash. */
+.hero-mobile__art { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* Lifted over the copy for the wash only, so the growing teal swallows the
+   text instead of sliding under it. At rest the discs start well below the
+   button, so which way round these two sit is invisible until then. */
+.hero-mobile__frame.is-washing .hero-mobile__art { z-index: 3; }
+
+/* Figma exports the four as flat SVG ellipses — no gradient, no texture — so
+   they are drawn as boxes here instead: the wash animates their fill as well
+   as their scale, and a background-color is the only version of that which
+   doesn't mean swapping assets mid-scroll.
+
+   Offsets are fractions of --hm-s rather than percentages because a
+   percentage `bottom` resolves against the frame's height while the widths
+   resolve against its width, and the two drift apart on every aspect ratio
+   but the mock's. Centred with a margin, not a transform, so the wash owns
+   `transform` outright. */
+.hero-mobile__disc {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: hm-disc-in 900ms var(--ease-out-expo) backwards;
+}
+
+/* Figma, against the 390 × 662 viewport: 449×444 and 409×409 both topped at
+   y=359, 333×331 at 398, 271×274 at 426 — all centred on x=195, all running
+   off the bottom edge. */
+.hero-mobile__disc--1 {
+  width: calc(1.15128 * var(--hm-s));
+  margin-left: calc(-0.57564 * var(--hm-s));
+  aspect-ratio: 449 / 444;
+  bottom: calc(-0.36154 * var(--hm-s));
+  background: #1ea7a5;
+  animation-delay: 80ms;
+}
+.hero-mobile__disc--2 {
+  width: calc(1.04872 * var(--hm-s));
+  margin-left: calc(-0.52436 * var(--hm-s));
+  aspect-ratio: 1 / 1;
+  bottom: calc(-0.27179 * var(--hm-s));
+  background: #1ea7a5;
+  animation-delay: 170ms;
+}
+.hero-mobile__disc--3 {
+  width: calc(0.85385 * var(--hm-s));
+  margin-left: calc(-0.42692 * var(--hm-s));
+  aspect-ratio: 333 / 331;
+  bottom: calc(-0.17179 * var(--hm-s));
+  background: #23adab;
+  animation-delay: 260ms;
+}
+.hero-mobile__disc--4 {
+  width: calc(0.69487 * var(--hm-s));
+  margin-left: calc(-0.34744 * var(--hm-s));
+  aspect-ratio: 271 / 274;
+  bottom: calc(-0.09744 * var(--hm-s));
+  background: #5cc0be;
+  animation-delay: 350ms;
+}
+
+/* The same cat-and-Dalmatian artwork as the desktop hero (Figma 3855:203),
+   1400 x 933. Its pets fill the left 88% of the canvas (the desktop board
+   sits it off-centre on purpose), so here the box is shifted to centre the
+   pets themselves: their middle is 44% across. It stands on the frame's
+   bottom edge, hanging a few px over as the old mascot did. */
+.hero-mobile__mascot {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  width: calc(0.84 * var(--hm-s));
+  margin-left: calc(-0.84 * 0.44 * var(--hm-s));
+  aspect-ratio: 1400 / 933;
+  bottom: calc(-0.0081 * var(--hm-s));
+}
+
+.hero-mobile__mascot-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+  animation: hm-dog-in 1000ms var(--ease-spring) 330ms backwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Beside the dog's ear, and measured against the dog's own box so it travels
+   with the head rather than with the fold. Figma: a 68.643 × 63.338 box at
+   x=236.93, y=413.65, against the mascot's 198 × 251 at x=96, y=414.
+   The asset is pre-rotated (Figma rotates a 40 × 56 leaf −58.56° inside that
+   box) so nothing here has to hold a static transform the entry animation
+   would then have to repeat in every keyframe. */
+.hero-mobile__spark {
+  position: absolute;
+  /* Beside the Dalmatian's head, where the desktop board puts its burst. */
+  left: 75.6%;
+  top: -3.9%;
+  width: 15%;
+  aspect-ratio: 68.643 / 63.338;
+  pointer-events: none;
+  /* It snaps out from the corner nearest the ear, not from its own middle. */
+  transform-origin: 14% 86%;
+  animation: hm-spark-in 620ms var(--ease-spring) 900ms backwards;
+  will-change: transform, opacity;
+}
+
+.hero-mobile__spark img { width: 100%; height: 100%; display: block; }
+
+/* ── copy ────────────────────────────────────────────── */
+
+.hero-mobile__copy {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  /* Figma puts the eyebrow 99px down the 662-tall viewport. The floating nav
+     pill takes 88px of that on a phone and 100px at tablet widths, so the
+     flat inset has to give way to it rather than slide underneath. */
+  top: max(calc(var(--nav-offset) + 11px), calc(16 * var(--svh) * var(--vfix))); /* Figma 3058:243: 135 of 844 */
+  /* Figma: a 342-wide column at x=24 on the 390 board. */
+  padding: 0 6.1538%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Each block rises out of its own clipped box — the mask is what makes a
+   line arrive from behind an edge instead of just fading up. */
+.hero-mobile__mask {
+  display: block;
+  overflow: hidden;
+  /* line-height 1.15 leaves about a pixel under a 21px Poppins 'y', and a
+     clipping box takes it. Given back as negative margin so the flow gaps
+     stay the designed ones. */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.hero-mobile__mask > span {
+  display: block;
+  animation: hm-line-in 760ms var(--ease-out-expo) backwards;
+  will-change: transform, opacity;
+}
+
+/* Figma 3058:243: 14px grey on a normal line, 324 wide, starting 198 —
+   5.5px under the title's last line. */
+.hero-mobile__subtitle {
+  margin: 6px 0 0;
+  width: 100%;
+  max-width: 324px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+  color: #818181;
+}
+.hero-mobile__subtitle .hero-mobile__mask > span { animation-delay: 430ms; }
+
+/* Figma 3058:243: Poppins SemiBold 25/1.15, "Hey dog people" over "Hey cat
+   people", its top 135 down the board. */
+.hero-mobile__heading {
+  margin: 0;
+  width: 100%;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #000000;
+}
+.hero-mobile__heading .hero-mobile__mask:nth-of-type(1) > span { animation-delay: 200ms; }
+.hero-mobile__heading .hero-mobile__mask:nth-of-type(2) > span { animation-delay: 285ms; }
+
+/* Figma: the subtitle's second line ends at y=240 and this one starts at
+   321; the button follows it straight on. */
+.hero-mobile__launch {
+  margin: 81px 0 0;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+  color: #818181;
+}
+.hero-mobile__launch .hero-mobile__mask > span { animation-delay: 515ms; }
+
+/* Figma flattens this to a PNG. Rebuilt as a real anchor — an image would
+   drop the link, the focus ring and the press states. Measured off that
+   export at its placed size: a 165.7 × 37.9 stamp filled #ffe14a over #1a1a1a
+   ink, which are already --btn-yellow and --btn-ink, so the design is using
+   the project's own button colours; and 1px of ink all round with 2px more
+   below it and no falloff, so the drop is a hard offset and not a blur.
+
+   The type is 11.7px Poppins SemiBold. The label's ink runs 125.8 wide in
+   that export, and 22 characters of advance width average its antialiasing
+   out far better than a cap-height reading off a 0.38x raster does. It is
+   smaller than the 14px line above it, which the mock shows too.
+
+   The 3px of negative left margin is Figma's: the pill's left edge sits at
+   x=21 against the copy's 24 — the usual optical correction for a round cap
+   standing next to a flat stem. */
+.hero-mobile__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 9px 0 0 -3px;
+  /* Solved against the export's 165.7 x 35.9 border-box, shadow excluded. */
+  padding: 8.2px 18.2px;
+  background: var(--btn-yellow);
+  border: 1px solid var(--btn-ink);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 var(--btn-ink);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11.7px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--btn-ink);
+  text-decoration: none;
+  /* Explicit because this is a <button>, not the <a> it used to be — UA
+     button styling defaults to `cursor: default`. */
+  cursor: pointer;
+  white-space: nowrap;
+  /* `backwards`, not `both`: a filled-forwards animation would hold this
+     element's transform for good and the press states below would never
+     land. The last keyframe is the rest state anyway. */
+  animation: hm-cta-in 720ms var(--ease-spring) 760ms backwards;
+  transition:
+    transform var(--dur-sm) var(--ease-out-expo),
+    box-shadow var(--dur-sm) var(--ease-out-expo),
+    background var(--dur-sm) ease;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+/* Presses into its own shadow rather than lifting off a soft one — the only
+   move a hard-edged shadow reads honestly. */
+.hero-mobile__cta:hover  { background: #ffea70; box-shadow: 0 4px 0 var(--btn-ink); transform: translate3d(0, -2px, 0); }
+.hero-mobile__cta:active { box-shadow: 0 0 0 var(--btn-ink);  transform: translate3d(0, 2px, 0); }
+
+/* ── entry ───────────────────────────────────────────────
+   One `from` keyframe each: with `backwards` fill the run interpolates from
+   it to the element's own base style, so the rest state is never restated
+   here and can't drift out of sync with the layout above. Timings are the
+   prototype's. */
+@keyframes hm-disc-in  { from { opacity: 0; transform: translate3d(0, 70px, 0) scale(0.55); } }
+@keyframes hm-dog-in   { from { opacity: 0; transform: translate3d(0, 90px, 0) scale(0.94); } }
+@keyframes hm-spark-in { from { opacity: 0; transform: scale(0.2) rotate(-28deg); } }
+@keyframes hm-line-in  { from { opacity: 0; transform: translate3d(0, 110%, 0); } }
+@keyframes hm-cta-in   { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.9); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* No wash, so no runway for it and no overlap to pull back: the hero is
+     one plain screenful and the section below starts under it. The effect in
+     HomePage.jsx reads the same query and never builds the timeline. */
+  .hero-mobile { --hm-wash: 0px; --hm-pull: 0px; }
+  .hero-mobile__disc,
+  .hero-mobile__mascot-img,
+  .hero-mobile__spark,
+  .hero-mobile__mask > span,
+  .hero-mobile__cta { animation: none; }
+}
+
+@media (max-width: 768px) {
+  .hero-wrapper { display: none; }
+  .hero-mobile  { display: block; }
+}
+
+
+/* ══════════════════════════════════════════════════════
+   Who Are You Section – Exact Reference Animation
+   ══════════════════════════════════════════════════════ */
+
+:root {
+  --start: calc(50vh * var(--vfix));
+  --space: calc(50vh * var(--vfix));
+  --hue: 0;
+  --accent: hsl(var(--hue), 100%, 50%);
+  --switch: canvas;
+  --font-size-min: 14;
+  --font-size-max: 20;
+  --font-ratio-min: 1.1;
+  --font-ratio-max: 1.33;
+  --font-width-min: 375;
+  --font-width-max: 1500;
+}
+
+.fluid {
+  /* pow() is Safari 15.4+. Inside a custom property an unsupported function is
+     still accepted at parse time — custom properties hold arbitrary tokens —
+     and only fails when it is substituted, at which point the whole declaration
+     becomes `unset` rather than being ignored. So on iPadOS 15.0-15.3 this took
+     --fluid-type with it and every .fluid element fell back to an inherited
+     font size.
+
+     Only two levels exist (0 by default, 4 on .who-main section), so the
+     exponents are written out instead of calculated. Keep these in sync with
+     --font-ratio-min / --font-ratio-max if either ratio changes:
+       --fluid-pow-min = --font-ratio-min ^ --font-level
+       --fluid-pow-max = --font-ratio-max ^ --font-level */
+  --fluid-pow-min: 1;
+  --fluid-pow-max: 1;
+  --fluid-min: calc(var(--font-size-min) * var(--fluid-pow-min));
+  --fluid-max: calc(var(--font-size-max) * var(--fluid-pow-max));
+  --fluid-preferred: calc(
+    (var(--fluid-max) - var(--fluid-min)) /
+      (var(--font-width-max) - var(--font-width-min))
+  );
+  --fluid-type: clamp(
+    (var(--fluid-min) / 16) * 1rem,
+    ((var(--fluid-min) / 16) * 1rem) -
+      (((var(--fluid-preferred) * var(--font-width-min)) / 16) * 1rem) +
+      (var(--fluid-preferred) * calc(100vw * var(--vfix))),
+    (var(--fluid-max) / 16) * 1rem
+  );
+  font-size: var(--fluid-type);
+}
+
+[data-theme='dark'] {
+  --switch: #000;
+}
+
+[data-theme='light'] {
+  --switch: #fff;
+}
+
+/* ══════════════════════════════════════════════════════
+   Who Are You — mobile (≤768px)
+
+   The vertical word wheel above is replaced on phones by one line of roles
+   that sweeps right-to-left while the section is pinned, 1:1 with the page
+   scroll. Hidden entirely above 768px — the wheel and the line never both
+   occupy layout, and the effect in HomePage.jsx gates on the same query, so
+   the line is never measured while it is display:none.
+   ══════════════════════════════════════════════════════ */
+.who-hline-wrap {
+  display: none;
+  position: relative;
+  /* One screen for the pinned stage itself. */
+  --h-screen: calc(100 * var(--svh));
+  /* The sideways distance the line has to cover, measured in HomePage.jsx
+     once the font has landed. 0 until then, so the section reserves nothing
+     it cannot yet justify. */
+  --h-travel: 0px;
+  /* Scroll spent per pixel of that travel. The sweep used to be a strict 1:1
+     — one page pixel to one sideways pixel — which on a 390 phone is the
+     better part of six screens of thumb to get through one line of words, and
+     it read as the page having stalled. Below 1 the line outruns the scroll,
+     so the same sentence crosses in proportionally less travel. It is the
+     only term to touch: the runway below, the composited animation range and
+     the JS fallback's `p` all derive from it, so they cannot drift apart.
+     Kept well above the point where the words blur past — the per-letter
+     settle still has room to play, which is what keeps it feeling drawn
+     rather than flung. */
+  --h-rate: 0.68;
+  /* Extra pinned time after the line has parked off-screen left, during which
+     the stage is just a blank backdrop for .who-main rising over it — the
+     same trick as .who-header being taller than .who-header-wrap. It has to
+     outlast the card's whole pin (.who-main-wrap's 180vh), or the last stretch
+     of the rise shows page background in the strip above the card instead.
+     Two screens is headroom, and it is free: the margin below cancels it out
+     of the document, so this changes nothing about the scroll length or where
+     the sheet starts. */
+  --h-hold: calc(2 * var(--h-screen));
+  /* How far .who-main-wrap is pulled up on top of that: the sheet starts
+     rising while the last word is still clearing the left edge, so the two
+     overlap instead of leaving a beat of empty background between them.
+     Retuned when "a breeder? an adopter?" replaced "a walker?" — two extra
+     words are ~435px more travel, which pushed the sheet's entrance 126px past
+     the end of the sweep and left exactly the empty beat this term exists to
+     prevent. */
+  --h-gap: calc(0.6 * var(--h-screen));
+  height: calc(var(--h-screen) + var(--h-travel) * var(--h-rate) + var(--h-hold));
+  margin-bottom: calc(-1 * (var(--h-hold) + var(--h-gap)));
+  /* Cancel main's 2rem inset — the line runs edge to edge. */
+  width: calc(100% + 4rem);
+  margin-inline: -2rem;
+  /* Same ground as the stage, and it has to be here rather than only on the
+     stage. The stage is sized in svh — the viewport with iOS Safari's toolbar
+     *shown* — but the toolbar collapses as you scroll, so the visible viewport
+     grows ~80px taller than the pinned stage and body's white showed through
+     as a band along the bottom edge. No desktop engine reproduces it: there,
+     svh and innerHeight are the same number. Sizing the stage in dvh instead
+     would close the gap but re-centre the line every frame of the toolbar's
+     slide, which is a worse artefact than a seam. The prototype this came from
+     never hit it because its body is already this colour. */
+  background: #f9f9fb;
+}
+
+.who-hline__stage {
+  position: sticky;
+  top: 0;
+  height: var(--h-screen);
+  /* The clipping belongs here, never on .who-hline-wrap: overflow on the
+     wrap would make it a scroll container and kill this sticky child. */
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: #f9f9fb;
+  /* Below .who-main (z-index 2), which is opaque and rises over it. */
+  z-index: 0;
+}
+
+.who-hline {
+  margin: 0;
+  width: max-content;
+  white-space: nowrap;
+  /* A full viewport of lead, so at the handover from the hero's wash the
+     stage is empty and "are you a" has to be scrolled in rather than being
+     on screen the moment the section arrives. It also gives the per-letter
+     settle something to do on the opening words — at the 8vw this replaces
+     they were already past the wobble span before they were ever visible. */
+  padding-left: calc(100vw * var(--vfix));
+  /* 101vw, not 100 — the last letter has to clear the left edge completely
+     with a hair to spare before the travel budget runs out. */
+  padding-right: calc(101vw * var(--vfix));
+  font-family: 'Geist', 'Poppins', sans-serif;
+  /* The prototype's flat 20vw, capped: ≤480px phones keep it exactly, and
+     larger phones and small tablets in portrait (which this breakpoint also
+     catches) stop growing rather than reaching 150px of type. */
+  font-size: min(calc(20vw * var(--vfix)), 96px);
+  line-height: 0.9;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  color: #0f0f0f;
+  will-change: transform;
+}
+
+/* Each role carries its own colour as an inline --c, so recolouring the line
+   is one edit in HLINE_PARTS rather than a hunt through this file. */
+.who-hline__role { color: var(--c, #0f0f0f); }
+
+/* The connectives shrink back to let the roles carry the line — big loud
+   nouns, small quiet joins. The size difference is what carries that
+   hierarchy; the colour only has to stay quieter than the roles. It used to be
+   #c9c9d1, which is about 1.5:1 against this ground — fine on a calibrated
+   desktop panel, gone on a phone held at an angle in daylight, where the line
+   read as loose coloured nouns with holes between them instead of a sentence.
+   This is still clearly the quiet half of the line and survives the trip. */
+.who-hline__or {
+  color: #8e8e9a;
+  font-size: 0.6em;
+  letter-spacing: -0.02em;
+}
+
+/* The stage is a full screen with one band of letters crossing it, so without
+   a cue the section reads as a blank page that happens to have text sliding
+   over it. Same element and same classes as the card below — only the
+   placement is local, and it is absolute so it cannot pull the line off
+   centre. It needs no exit of its own: .who-main rises over this stage from
+   the bottom, so the sheet wipes the cue away exactly as the sweep ends. */
+.who-scroll--hline {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Clear of the home indicator / URL bar on the phones this runs on. */
+  bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* The wheel's cue: zero-height and first in .who-header-wrap, then stuck
+   to the foot of the screen for as long as the wrap is on it — sticky `top`
+   pushes it down from the wrap's top edge to there. Above the wheel (z 1 over
+   the header's 0) and below the sheet (z 2), and HomePage.jsx fades it out
+   the moment the sheet starts rising so it never rides up on its edge. */
+.who-scroll--wheel {
+  position: sticky;
+  top: calc(calc(100 * var(--svh)) * var(--vfix) - 92px);
+  height: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Transforms are ignored on non-replaced inline boxes, so a letter has to be
+   an inline-block before it can tilt. No will-change here on purpose: one
+   compositor layer per letter would cost far more than the tilt is worth,
+   and the line above is already promoted as a single layer. */
+.who-hline__ltr { display: inline-block; }
+
+/* On iOS the compositor scrolls the pinned stage on its own thread while a JS
+   transform lands a frame later on the main thread, so a scroll-linked sweep
+   can never be perfectly glued to your thumb — under momentum it judders and
+   then catches up. Handing the motion to a scroll-driven animation fixes that
+   at the root: the compositor samples the same scroll position the stage is
+   already pinned against, and there is no main-thread work in the loop at all.
+   Safari 26+ / Chrome 115+; anything older keeps the rAF path in HomePage.jsx,
+   which switches itself off wherever this block applies so the two can never
+   both drive the line. */
+@supports (animation-timeline: view()) {
+  .who-hline-wrap { view-timeline: --who-hline block; }
+
+  /* `contain`, on a target taller than the scrollport, runs from "top edge at
+     the top of the screen" to "bottom edge at the bottom" — exactly the
+     stage's pinned stretch. Ending the range --h-travel * --h-rate into it
+     reproduces the mapping the JS path computes as -wrapTop / (travel * rate),
+     to the pixel: the same full sweep, over a shorter stretch of scroll. */
+  .who-hline {
+    animation: who-hline-sweep linear both;
+    animation-timeline: --who-hline;
+    animation-range: contain 0px contain calc(var(--h-travel) * var(--h-rate));
+  }
+
+  @keyframes who-hline-sweep {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(calc(-1 * var(--h-travel)), 0, 0); }
+  }
+
+  /* Each letter takes its own slice of the same timeline: --l-from is the
+     scroll offset where it crosses the right edge, --l-to one settle-span
+     later. HomePage.jsx writes both from the measured layout. --l-from is
+     negative for the letters already on screen at rest, which is what leaves
+     them part-settled on the very first frame instead of snapping. */
+  .who-hline__ltr {
+    /* ease-out-back — overshoots 1 and returns, which is the rock-back. */
+    animation: who-hline-settle cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-timeline: --who-hline;
+    animation-range: contain var(--l-from, 0px) contain var(--l-to, 0px);
+  }
+
+  @keyframes who-hline-settle {
+    from {
+      transform: translateY(calc(var(--l-shift, 0) * 1em))
+                 rotate(calc(var(--l-rot, 0) * 1deg));
+    }
+    to { transform: none; }
+  }
+
+  /* The sweep is how the words are read at all, so it stays; only the tilt is
+     decoration and goes. Matches the JS path's reduced-motion behaviour. */
+  @media (prefers-reduced-motion: reduce) {
+    .who-hline__ltr { animation: none; }
+  }
+}
+
+@media (max-width: 768px) {
+  .who-header-wrap { display: none; }
+  .who-hline-wrap  { display: block; }
+}
+
+.who-header-wrap {
+  position: relative;
+  /* Own containing block for .who-header's sticky positioning — without this
+     wrapper, the sticky header's containing block is the entire page <main>,
+     so it never unsticks and keeps overlapping every section below it.
+     Because the header itself is 2 viewports tall, its trailing portion
+     naturally overlaps on screen with .who-main entering from below as the
+     page keeps scrolling — that's the "paragraph rises over the word wheel"
+     effect — and once .who-main has scrolled fully past, everything below
+     resumes plain, un-stickied document flow. */
+  height: calc(calc(100vh * var(--vfix)) * 2);
+}
+
+.who-header {
+  /* One shared type scale for the heading and the word wheel: every sticky
+     offset in this section is measured in lh units, so the header, the h1,
+     and the list items must agree on font-size and line-height or the wheel
+     drifts out of the highlight band as the viewport narrows. Resolves to
+     the design's 72px/100px at 1440w; the 48px line floor keeps the wheel
+     words readable and comfortably spaced on phones. */
+  --who-font: clamp(18px, calc(4.8vw * var(--vfix)) + 3px, 72px);
+  /* The line box as an explicit length instead of the `lh` unit. `lh` is
+     Safari 16.4+; below that every declaration using it was dropped, which
+     took out this section's sticky offsets AND the word-wheel gradient below
+     (transparent text with no background = invisible words, so the whole
+     section painted blank). This resolves to exactly the same px as `1lh`
+     because line-height is set from it directly on the next line — keep the
+     two in sync if either changes. */
+  --who-lh: max(48px, calc(var(--who-font) * 1.39));
+  font-size: var(--who-font);
+  line-height: var(--who-lh);
+  position: sticky;
+  top: calc((var(--count) - 1) * -1 * var(--who-lh));
+  display: flex;
+  align-items: flex-start;
+  width: calc(100% + 4rem);
+  margin: 0 -2rem 0; /* cancel main's 2rem padding so the section spans the full viewport */
+  padding-bottom: var(--space);
+  padding-inline: 2rem; /* restore the inset lost by the bleed above */
+  background: #f9f9fb;
+  /* Taller than the 200vh wrap on purpose: the excess hangs behind .who-main
+     (z-index 2, opaque) so the pinned word wheel below keeps its sticky slack
+     until the black panel has fully covered it — same end state as the
+     reference, where the header stays pinned while main slides over. */
+  height: calc(calc(100vh * var(--vfix)) * 3 + var(--who-lh));
+  box-sizing: border-box;
+  z-index: 0;
+}
+
+.who-header ul li {
+  /* Plain rgba by default, upgraded to color-mix() below where it is
+     supported (Safari 16.2+). It cannot be written as two declarations here:
+     a custom property accepts any token sequence at parse time, so the
+     color-mix() version would always win and only fail later, when
+     substituting it into `background` — which would invalidate the whole
+     gradient and leave these words transparent-on-nothing. */
+  --dimmed: rgba(0, 0, 0, 0.2);
+  background: linear-gradient(
+    180deg,
+    var(--dimmed) 0 calc(var(--start) - var(--who-lh) * 0.5),
+    var(--accent) calc(var(--start) - var(--who-lh) * 0.55)
+      calc(var(--start) + var(--who-lh) * 0.55),
+    var(--dimmed) calc(var(--start) + var(--who-lh) * 0.5)
+  );
+  /* The stops above are viewport-relative offsets (--start is ~50vh), so the
+     gradient box has to be one viewport tall and pinned to the top of the
+     screen. That used to be `background-attachment: fixed`, but iOS Safari
+     does not support fixed attachment — it silently falls back to `scroll`,
+     which collapsed the whole gradient into each ~60px line box, so every
+     word painted the first stop and the red band never appeared on iPad.
+     Size the box explicitly instead and let HomePage.jsx slide it up by each
+     item's distance from the top of the screen every frame, which is exactly
+     what fixed attachment was doing. Divided by --tz because a length written
+     inside the zoomed subtree is unscaled, while 100vh is not. */
+  background-repeat: no-repeat;
+  background-size: 100% calc(100vh / var(--tz, 1));
+  color: #0000;
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-family: Poppins;
+  font-size: inherit;
+  font-style: normal;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+@supports (color: color-mix(in oklch, red, blue)) {
+  .who-header ul li { --dimmed: color-mix(in oklch, canvasText, #0000 80%); }
+}
+
+.who-header section:first-of-type {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: calc(var(--start) - var(--who-lh) * 0.5);
+  color: #000000;
+  /* Reference pins the whole word wheel once the last word reaches the
+     highlight band (top = -(count-1) lines); it then stays frozen with the
+     last word lit while the next panel grows over it. */
+  position: sticky;
+  top: calc((var(--count) - 1) * -1 * var(--who-lh));
+}
+
+.who-header section:first-of-type h1 {
+  position: sticky;
+  top: calc(var(--start) - var(--who-lh) * 0.5);
+  margin: 0;
+  display: inline-block;
+  height: fit-content;
+  color: #000;
+  font-family: Poppins;
+  font-size: inherit;
+  font-style: normal;
+  font-weight: 600;
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+.who-header ul {
+  font-weight: 600;
+  padding-inline: 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+/* No scroll-snap here on purpose: `scroll-snap-type: proximity` fought the
+   momentum scroll (it yanked the page to the nearest word when the glide
+   ended), which made the word change feel like it snapped rather than settled.
+   The word-wheel effect drives the highlight continuously instead, so a soft
+   stop between words reads fine. */
+
+.who-main-wrap {
+  /* Container for the sticky section: 100vh for the card itself plus 80vh
+     of pinned "hold" scroll during which the text highlights sweep
+     left→right while the card sits still. Was 150vh, which took 3–4 scrolls
+     to get through; the text no longer fades in, so the hold is only the
+     two sweeps. */
+  position: relative;
+  height: calc(calc(100vh * var(--vfix)) + calc(80vh * var(--vfix)));
+}
+
+.who-main {
+  /* Pins below the sticky navbar (80px, z-index 100) instead of flush at
+     the viewport edge — at top: 0 the navbar painted over the card's top
+     edge and clipped its rounded corners before the stack ever fully
+     showed. */
+  position: sticky;
+  top: 80px;
+  width: calc(100% + 4rem);
+  height: calc(calc(calc(100 * var(--svh)) * var(--vfix)) - 80px);
+  margin: 0 -2rem 0;
+  z-index: 2;
+  box-sizing: border-box;
+  border-radius: clamp(20px, calc(3.2vw * var(--vfix)), 50px) clamp(20px, calc(3.2vw * var(--vfix)), 50px) 0 0;
+  overflow: hidden;
+}
+
+.who-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+}
+
+/* ── Page-stack layers: teal (back) → yellow → white (front), chain-pulled
+   into view by the scroll spring in HomePage.jsx. Each layer sits at its
+   rest `top` (inline, per layer); the spring writes a px translate3d every
+   frame — compositor-only motion, no layout or paint. The default transform
+   below just parks them clipped out of view before the first tick. Each
+   layer runs the full remaining height down to the card's bottom — only the
+   top edge is staggered — so these are NOT thin ribbons. ── */
+.who-main__layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  will-change: transform;
+  backface-visibility: hidden;
+  border-radius: clamp(20px, calc(3.2vw * var(--vfix)), 50px) clamp(20px, calc(3.2vw * var(--vfix)), 50px) 0 0;
+  transform: translate3d(0, 130%, 0);
+}
+
+.who-main__layer--teal   { background: #02a29f; z-index: 1; }
+.who-main__layer--yellow { background: #ffe651; z-index: 2; }
+.who-main__layer--white  { background: #ffffff; z-index: 3; display: flex; align-items: flex-start; justify-content: center; padding: calc(15vh * var(--vfix)) 2rem 2rem; }
+
+.who-hl {
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 100%;
+  border-radius: 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.02em 0.15em;
+}
+
+.who-hl-accent {
+  background-image: linear-gradient(#ffe651, #ffe651);
+  color: #000;
+}
+
+.who-hl-teal {
+  background-image: linear-gradient(#02a29f, #02a29f);
+  color: #000;
+}
+
+.who-hl-teal.is-on {
+  color: #fff;
+}
+
+@supports (animation-timeline: view()) {
+  [data-animate='true'] .who-main {
+    view-timeline: --section;
+  }
+
+  /* No fade on the paragraph: the text is already on the sheet as it rises,
+     and only the highlights animate. */
+
+  [data-animate='false'] .who-main section {
+    display: grid;
+    place-items: center;
+  }
+}
+
+.who-main section {
+  --font-level: 4;
+  /* 1.1 ^ 4 and 1.33 ^ 4 — see the ladder note in .fluid above. */
+  --fluid-pow-min: 1.4641;
+  --fluid-pow-max: 3.12900721;
+  --font-size-min: 20;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  /* column, so the scroll cue stacks under the headline instead of beside it */
+  flex-direction: column;
+  place-items: center;
+  justify-content: center;
+  /* The design's 124px sits under a 65px headline — 1.9x — so the breakpoint
+     rules below carry that ratio down with the type. The vh term only pulls it
+     in on short viewports, where a flat 124px would crowd the card. */
+  gap: clamp(56px, calc(13vh * var(--vfix)), 124px);
+}
+
+.who-main section p {
+  margin: 0;
+  color: #000;
+  text-align: center;
+  font-family: 'Geist', 'Poppins', sans-serif;
+  font-size: 65px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 110%; /* 71.5px */
+  letter-spacing: -2.6px;
+  white-space: normal;
+  max-width: 1040px;
+  padding-inline: 24px;
+}
+
+/* ── Scroll cue — Figma node 2676:11782 (2857:11882 / 2857:11883) ── */
+.who-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* the design leaves 10px between the label's box and the arrow's 24px box */
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.who-scroll__label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 3.36px;
+  text-transform: uppercase;
+  color: #828282;
+  /* tracking is applied after the last glyph too, which pushes the word off
+     centre against the arrow below it */
+  text-indent: 3.36px;
+  /* Same 2.8s period as the arrow so the pair reads as one system rather than
+     two loops drifting in and out of phase. */
+  animation: who-scroll-breathe 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: opacity;
+}
+
+/* 24px box with the arrow's own 12 × 18 leaf centred in it, as drawn */
+.who-scroll__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.who-scroll__arrow img {
+  width: 12px;
+  height: 18px;
+  display: block;
+  animation: who-scroll-drift 2.8s cubic-bezier(0.33, 0, 0.25, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* A one-way drift rather than a bob. A bob has to reverse direction, and the
+   turn is exactly where a loop stops looking effortless; travelling in one
+   direction and fading out at both ends means there is no reversal and no
+   restart seam to see. Transform + opacity only, so it stays on the
+   compositor and never touches layout — this card is already carrying the
+   scroll-driven stack animation. */
+@keyframes who-scroll-drift {
+  0% {
+    transform: translate3d(0, -5px, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 7px, 0);
+    opacity: 0;
+  }
+}
+
+/* Shallow on purpose — it should register as the cue being alive, not as a
+   blink. easeInOutSine over three stops is as close to a true sine as a
+   cubic-bezier gets, so there is no perceptible hitch at either end. */
+@keyframes who-scroll-breathe {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .who-scroll__label,
+  .who-scroll__arrow img {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  .who-main section p { font-size: 54px; letter-spacing: -1.9px; max-width: 780px; }
+  .who-main section { gap: clamp(48px, calc(11vh * var(--vfix)), 103px); }
+}
+
+@media (max-width: 768px) {
+  /* Navbar drops to 60px at this breakpoint — match the pin offset so the
+     card still clears it instead of pinning at the old 80px gap. */
+  .who-main { top: 60px; height: calc(100vh - 60px); height: calc(calc(100 * var(--svh)) - 60px); }
+  .who-main section p { font-size: 38px; letter-spacing: -1.4px; max-width: 560px; }
+  .who-main section { gap: 72px; }
+}
+
+@media (max-width: 480px) {
+  /* Navbar drops to 56px at this breakpoint. */
+  .who-main { top: 56px; height: calc(100vh - 56px); height: calc(calc(100 * var(--svh)) - 56px); }
+  .who-main section p { font-size: 30px; letter-spacing: -1px; max-width: 380px; }
+  .who-main section { gap: 57px; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@media (max-width: 480px) {
+  .who-header {
+    padding-inline: 1rem;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════
+   Services Section
+   ══════════════════════════════════════════════════════ */
+
+.services-section {
+  position: relative;
+  width: 100%;
+  z-index: 3;
+  background: #ffffff;
+}
+
+.services-section__sticky {
+  position: sticky;
+  top: 0;
+  height: calc(calc(100 * var(--svh)) * var(--vfix));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* `safe` so an unexpectedly tall stage (a heading that wraps to two lines,
+     say) aligns to the top rather than centring itself under the fixed navbar.
+     Browsers without it fall back to flex-start, which is the same guarantee. */
+  justify-content: safe center;
+  width: calc(100% + 4rem);
+  margin: 0 -2rem; /* cancel main's 2rem padding so the card can reach the true viewport edge */
+
+  /* The stage is: nav rail | padding | header | gap | card | gap | CTA | padding.
+     Everything except the card is a fixed height, so it is named here once and
+     subtracted from the card's height budget below. Breakpoints retune the
+     padding and gap — four of them do — and before these were tokens the card
+     budget did not follow, so the content outgrew the stage and `center` pushed
+     the header up under the navbar. Override the tokens, never the padding. */
+  --svc-pad: 40px;
+  --svc-gap: 32px;
+  --svc-headfoot: 221px; /* header 155 + explore CTA 62 + its 4px shadow */
+  --svc-card-w: 88.9%;
+
+  /* The nav shell is fixed and floats over this section, and the auto-hide
+     brings it back the moment you scroll up, so the rail is reserved here —
+     split evenly above and below. All of it on top left 156px over the tag
+     against 40 under the button, and the stage read as sitting low. Half the
+     rail still clears the nav pill itself (~60px). The total is unchanged, so
+     the card budget below is too. */
+  padding: calc(var(--nav-offset) / 2 + var(--svc-pad)) 0;
+  gap: var(--svc-gap);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #ffffff;
+  will-change: position;
+  contain: layout style paint;
+}
+
+.services-section__header {
+  width: 100%;
+  max-width: 1000px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.services-section__tag {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 44px;
+  letter-spacing: 0;
+  background: linear-gradient(90deg, #5591EC 0%, #3981EF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0;
+}
+
+.services-section__heading {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 150%;
+  letter-spacing: 0;
+  color: #0f0f0f;
+  margin: 0;
+}
+
+.services-section__subheading {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 130%;
+  letter-spacing: 0;
+  color: #818181;
+  margin: 0;
+}
+
+.services-card {
+  position: relative;
+  /* Figma: 1280-wide card on the 1440 frame — the stage is narrower than the
+     viewport so the previous/next cards peek in from the screen edges. The
+     sticky wrapper (overflow hidden, no radius) cuts them flat at the
+     viewport edge; only the cards themselves are rounded. */
+  /* The height budget (viewport minus header/indicator) caps the width so the
+     card keeps the exact design proportion instead of stretching wide. */
+  width: min(
+    var(--svc-card-w),
+    calc(
+      (calc(100vh * var(--vfix)) - var(--nav-offset) - var(--svc-headfoot) - 2 * var(--svc-pad) -
+          2 * var(--svc-gap)) * (1120 / 577)
+    )
+  );
+  aspect-ratio: 1120 / 577;
+  container-type: size; /* card content scales with the card via cq units */
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.services-card__slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: min(5.0051vw, 72px);
+  border-radius: min(5.63cqw, 72px);
+  will-change: transform, filter;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-perspective: 1000;
+  perspective: 1000;
+}
+
+.services-card__slide--active {
+  pointer-events: auto;
+}
+
+.services-card__desktop {
+  position: absolute;
+  inset: 0;
+}
+
+.services-card__mobile { display: none; }
+
+.services-card__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+  transform: scale3d(1.08, 1.08, 1);
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.services-card__slide--active .services-card__bg {
+  transform: scale3d(1, 1, 1);
+}
+
+.services-card__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* per-card colored gradient applied inline from SERVICE_CARDS[].scrim */
+}
+
+.services-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  /* Figma: content block sits at (60, 220) inside the 1280×577 card */
+  padding: 17.4496vw 4.1694vw 0;
+  padding: 38.1cqh 4.69cqw 0;
+  gap: 1.5892vw; /* Figma: 20px between title and body */
+  gap: 3.47cqh; /* Figma: 20px between title and body */
+  z-index: 1;
+  box-sizing: border-box;
+}
+
+.services-card__title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: clamp(24px, 2.7826vw, 64px);
+  font-size: clamp(24px, 3.13cqw, 64px);
+  line-height: 1.5;
+  color: #ffffff;
+  margin: 0;
+  backface-visibility: hidden;
+}
+
+.services-card__body {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: clamp(13px, 1.3868vw, 18px);
+  font-size: clamp(13px, 1.56cqw, 18px);
+  line-height: 130%;
+  color: #ededed;
+  max-width: 37.7825vw;
+  max-width: 42.5cqw;
+  margin: 0;
+  backface-visibility: hidden;
+}
+
+.services-card__cta {
+  border-radius: 999px;
+  border: none;
+  background: #222222;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: clamp(14px, 1.3868vw, 30px);
+  font-size: clamp(14px, 1.56cqw, 30px);
+  padding: 0.8em 1.5em;
+  margin-top: 1.9053vw;
+  margin-top: 4.16cqh;
+  box-sizing: border-box;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+  will-change: transform, background, box-shadow;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.services-card__cta:hover {
+  background: #1a1a1a;
+  transform: translate3d(0, -6px, 0);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.32);
+}
+
+.services-card__cta:active {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* ── Mobile card treatment: photo + solid colour info panel ── */
+.services-card__mobile-image {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.services-card__mobile-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Solid card colour as the ground, white text over it. `background` comes in
+   per card as an inline style. */
+.services-card__mobile-panel {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 28px 20px;
+}
+
+.services-card__mobile-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.services-card__mobile-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.3;
+  color: #ffffff;
+  margin: 0;
+}
+
+.services-card__mobile-body {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #ededed;
+  margin: 0;
+  max-width: 280px;
+}
+
+/* Phone treatment only — switched on in the ≤768px block below, where the
+   arrow button it sits beside is switched off. */
+.who-scroll--card { display: none; }
+
+.services-card__mobile-arrow {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #222222;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, background, box-shadow;
+  backface-visibility: hidden;
+}
+
+.services-card__mobile-arrow:hover {
+  background: #2a2a2a;
+  transform: translate3d(0, -3px, 0);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.services-card__mobile-arrow:active {
+  transform: translate3d(0, -1px, 0);
+}
+
+.services-card__mobile-arrow img {
+  width: 24px;
+  height: 24px;
+  transform: rotate(-90deg) scaleX(-1);
+}
+
+.services-dots {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.services-dots__dot {
+  display: block;
+  width: 29px;
+  height: 12px;
+  border-radius: 5px;
+  border: none;
+  background: #d7d7d7;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.35s ease, width 0.35s ease;
+}
+
+.services-dots__dot:focus-visible { outline: 2px solid #3981EF; outline-offset: 3px; }
+.services-dots__dot--active { width: 50px; background: #222222; }
+.services-dots__dot:hover:not(.services-dots__dot--active) { background: #aaaaaa; }
+
+.services-scroll-indicator {
+  display: none;
+}
+
+.services-scroll-indicator:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+  border-color: #000000;
+}
+
+.services-scroll-indicator:active {
+  transform: translateY(-2px) scale(0.98);
+}
+
+/* Look and size come from the shared register-interest pill
+   (`btn btn--button pf-register-btn` in index.css), so every page's
+   buttons match; only placement lives here. */
+.services-section__explore-cta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* The phone's row for that same button, a sibling of the section rather than
+   a child of it — see the note in HomePage.jsx. It only ever renders below
+   769px, so it needs no display switch of its own; the padding is the band it
+   sits in between the runway and the community section. */
+.services-mobile-cta {
+  display: flex;
+  justify-content: center;
+  padding: 34px 20px 6px;
+}
+
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  /* The card width cap used to divide by 1280/577 while `aspect-ratio` is
+     1120/577, so the height it allowed was 14% taller than the budget it was
+     solving for — which is why the header rode furthest up the viewport in
+     exactly this range. The shared formula now derives it. */
+  .services-section__sticky {
+    --svc-pad: 32px;
+    --svc-gap: 24px;
+    --svc-headfoot: 215px; /* 36px heading makes the header 6px shorter here */
+    --svc-card-w: 91%;
+  }
+  .services-section__heading { font-size: 36px; }
+  .services-card__body { max-width: 46.228vw; }
+  .services-card__body { max-width: 52cqw; }
+  .services-scroll-indicator { font-size: 18px; padding: 14px 26px; }
+}
+
+@media (max-width: 768px) {
+  /* Mobile treatment matches the Figma per-card full-screen mock:
+     no header, no scroll indicator — the section is one edge-to-edge card that
+     swipes up (not sideways) as the pinned section scrolls. */
+  .services-dots { display: none; }
+  .services-scroll-indicator { display: none; }
+
+  .services-section__sticky {
+    /* Below --nav-offset on purpose. The token reserves 64px for the floating
+       rail, but the rail measures 44 on a phone — the remaining 20 is slack.
+       Spending 11 of it puts the heading at 53 and still leaves 9px of
+       clearance under the rail on the rare frame it is showing here at all
+       (it scrolls away before this section pins, and is opacity 0 throughout).
+       The row's headroom below grows by the same 15, so the cards do not
+       follow the heading up. */
+    padding: calc(var(--nav-offset) - 11px) 0 12px;
+    gap: 0;
+    justify-content: safe center;
+    width: calc(100% + 4rem);
+    margin: 0 -2rem; /* cancel main's 2rem padding so the sticky box (which clips its contents) spans the full viewport */
+    /* dvh, not the svh the desktop rule uses. svh is the viewport with iOS'
+       toolbar *shown*, so the moment the toolbar collapsed this box was ~80px
+       shorter than the screen and the section's white ground showed through in
+       a band under the card — which is exactly the gap that only ever appeared
+       on real phones. dvh tracks the visible viewport, so the card fills it at
+       every point of the toolbar's travel.
+       Safe to move now: the scrub in HomePage.jsx stopped measuring this box
+       for its denominator and derives one screen from the section's own height
+       instead, so a stage that resizes mid-scroll can no longer drag the deck
+       with it. */
+    height: calc(calc(100 * var(--dvh)) * var(--vfix));
+  }
+
+  .services-card {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .services-card__slide {
+    border-radius: 0;
+    /* No transition. The transform is written every frame from the scroll
+       position now, so an 0.8s ease on top of it is 0.8s of lag between the
+       finger and the card. The glide is in the scrub's own easing instead. */
+  }
+
+  .services-card__desktop { display: none; }
+  .services-card__mobile  { display: flex; flex-direction: column; height: 100%; width: 100%; }
+
+  /* The scrub writes an inline transform over these every frame; they are the
+     no-JS resting state, which is one card on screen and the rest parked below
+     rather than the whole deck stacked flat. The --pending-entry class they
+     used to work with is gone: a fixed-duration rise for the first card only
+     made sense when the others jumped a card at a time, and the continuous
+     scrub carries the first card in from below on its own. */
+  .services-card__slide--before,
+  .services-card__slide--active { transform: translateY(0); }
+  .services-card__slide--after  { transform: translateY(100%); }
+
+  /* The card is the whole screen here and the panel already carries the title
+     and the copy; a floating button on top of that is desktop's affordance,
+     not the phone mock's. The scroll cue takes over the slot it vacates. */
+  .services-card__mobile-arrow { display: none; }
+
+  /* The panel turns into a column so the cue can sit under the copy on its own
+     row instead of stealing width from the title — at 32px, "Vet
+     Consultations" and "Become a Pet Parent" both need very nearly the full
+     350 and wrap to two lines the moment anything shares the line with them.
+     The paddings come in to pay for the new row: the panel grows about 20px
+     rather than 45, which the photo above absorbs out of its flex — Figma's
+     211/844 split is kept to within a couple of percent. */
+  .services-card__mobile-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 22px 20px 18px;
+  }
+
+  .who-scroll--card {
+    display: flex;
+    /* Centred like every other instance of this cue on the site, even though
+       the copy above it is left aligned — it is a page affordance, not part of
+       the card's text block. */
+    align-self: center;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  /* Two thirds of the full cue's scale. At its designed 14px the label is as
+     loud as the card's own body copy, which is the one thing on this screen it
+     must not compete with. */
+  .who-scroll--card .who-scroll__label {
+    font-size: 10px;
+    letter-spacing: 2.4px;
+    text-indent: 2.4px;
+  }
+
+  .who-scroll--card .who-scroll__arrow {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* The panel is a solid card colour again, so the cue's default #828282 —
+     drawn for the white ground it briefly sat on — goes muddy on the orange
+     and purple cards and all but disappears. White, at the same one-step-down
+     weight the label has everywhere else. The arrow is an <img>, so its fill
+     is out of reach; brightness(0) flattens it to black and invert(1) takes
+     it to white. */
+  .who-scroll--card .who-scroll__label {
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .who-scroll--card .who-scroll__arrow img {
+    filter: brightness(0) invert(1);
+    opacity: 0.86;
+  }
+
+  .who-scroll--card .who-scroll__arrow img {
+    width: 8px;
+    height: 12px;
+  }
+}
+
+/* Type only. The panel's paddings are the ≤768 column rule's business — that
+   layout is newer than the colour treatment restored above and is not part of
+   what was reverted. */
+@media (max-width: 480px) {
+  .services-card__mobile-title { font-size: 22px; }
+  .services-card__mobile-body  { font-size: 13px; }
+}
+
+@media (max-width: 360px) {
+  .services-card__mobile-panel { padding: 20px 16px 16px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Services — phone treatment (Figma node 3197:260)
+
+   The desktop deck is one card per screenful. Here the six become a row the
+   camera pans across, the same motion the roles arc uses — one driver,
+   usePinnedPan, called for both.
+
+   Board is 393 wide: header at x=20, card 291 at x=51. So the card is 74.05%
+   of the width and the header sits on a 5.09% gutter. The card itself is
+   291x622 — a 436 photo with the top corners rounded over a 186 panel in the
+   card's own colour.
+   ══════════════════════════════════════════════════════ */
+
+.spanel__row,
+.who-scroll--spanel { display: none; }
+
+@media (max-width: 768px) {
+  /* The runway, same shape as the roles track: one screen pinned, then the
+     row's sideways travel (measured into --s-travel by the hook), then a hold
+     so the last card gets a beat before the pin lets go. --s-rate is the one
+     term that sets the pace; the hook reads it back rather than keeping a
+     copy, so the height reserved here and the scrub cannot drift apart. */
+  .services-section {
+    --s-screen: calc(calc(100 * var(--dvh)) * var(--vfix));
+    --s-rate: 1;
+    --s-hold: 0.22;
+    height: calc(
+      var(--s-screen)
+      + var(--s-travel, 0px) * var(--s-rate)
+      + var(--s-screen) * var(--s-hold)
+    );
+  }
+
+  .spanel__row { display: flex; }
+  .who-scroll--spanel { display: flex; }
+
+  /* Nothing inside the stage can hold it: .services-section__sticky is one
+     viewport tall with overflow hidden and the button's slot began at its
+     bottom edge, and the stage's leftover height is what sizes the cards, so
+     58px spent here is 58px they lose. It renders in .services-mobile-cta
+     after the section instead; only its type scales down to the phone. */
+  /* ── Header ──────────────────────────────────────────
+     Left-aligned on the board's 20px gutter, and the desktop subheading is
+     not on it at all. */
+  .services-section__header {
+    display: flex;
+    align-items: flex-start;
+    text-align: left;
+    max-width: none;
+    padding: 0 5.09vw;
+    gap: 0;
+  }
+
+  /* Figma 3197:260: a 34px tag line straight onto the 30px heading. */
+  .services-section__tag { font-size: 14px; line-height: 34px; }
+  .services-section__heading { font-size: 25px; line-height: 1.2; }
+  .services-section__subheading { display: none; }
+
+  /* ── The panning row ─────────────────────────────────
+     max-content so the six stay on one line and the row can be wider than the
+     screen — that width is what the hook measures the travel from. The 12.98%
+     gutter is the board's 51px, which is what centres the first card. */
+  .spanel__row {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    /* The stage centres its children on the cross axis, which for a row wider
+       than the screen means it starts ~500px off to the left and the pan opens
+       on card three. The roles stage never hit this because its row is the
+       only child that sets its own width. */
+    align-self: flex-start;
+    gap: 3.05vw;
+    /* Headroom for the focus lift, footroom for the deal-in rise; the
+       negative margin cancels the headroom so adding it does not push the
+       composition down. */
+    margin-top: 0;
+    /* 35 of headroom — the gap between the heading and the card, and also what
+       keeps a lifted card's rounded corners off the header (the focus lift is
+       10). Every pixel of it past the original 14 is a pixel the stage's top
+       padding gave up, so the card's layout position is unchanged, and because
+       the row's own box grows by that same amount its content height — the
+       --s-avail the cards are sized from — is unchanged too. */
+    padding: 31px 12.98vw 12px; /* the board's 31 between heading and card */
+    width: max-content;
+    overflow: visible;
+    will-change: transform;
+    /* Takes whatever the stage has left after the header and the rail, and
+       hands it to the cards as a definite height. Deriving the card's size
+       this way rather than from a hand-totalled "everything that is not the
+       card" constant is the difference between a rail that sits where it
+       should and one that drops off the bottom edge the moment a heading
+       wraps or the nav rail changes height — I had that constant wrong twice. */
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Width leads now, height follows.
+
+     It used to be the other way round — aspect-ratio held the board's 291:622
+     and the height came from whatever the stage had left, which capped the
+     card at 241px on a 390 phone because 241 is all a 515px budget buys at
+     that ratio. Wider was simply not reachable while the proportion was fixed.
+     So the proportion gives instead: the card takes the board's own 74vw and
+     keeps the stage's leftover height, landing near 3:5 rather than the
+     board's 1:2.14. The photo/panel split, the radii, the paddings and the
+     type are all still the board's, and the type is sized off the card, so a
+     wider card brings it back up to the 24/14 the board draws.
+
+     A definite, viewport-derived width also happens to be what the row's
+     intrinsic sizing wanted all along — see the note in usePinnedPan about
+     WebKit and the max-content pass. */
+  .spanel__card {
+    position: relative;
+    flex: 0 0 auto;
+    /* Every card is the same explicit height (below), which is what keeps the
+       five level — their copy runs 3, 4 and 5 lines, and left to themselves
+       they came out five different heights with the tallest running 85px past
+       the row's box, straight under the scroll cue beneath it. */
+    align-self: flex-start;
+    /* The board's own 291x622, as a ratio rather than a flat width — the card
+       is a uniform scale of the board now, and the stage's height is what
+       picks the scale.
+
+       Flat 291 could not survive a real phone. The photo wants 1.499 of the
+       card's width and the copy wants the rest, which at 291 is 619px of card;
+       an iPhone 16 with Safari's own toolbar on screen leaves the row about
+       450. The shortfall came off the photo, because the photo was the only
+       thing here allowed to give — 61% of its designed window at that height,
+       which is a dog cropped to its forehead. It measured fine in every
+       headless check because a headless viewport has no toolbar: the stage is
+       the full 852 there and the photo lands within 5% of the board.
+
+       Deriving the width from the height instead means the shortfall is taken
+       out of the whole card at once — photo, copy and padding together, all
+       still in the board's proportions — instead of out of the photo alone.
+       max-width holds the board's own size as the ceiling, so nothing here
+       changes on a stage that was already tall enough. */
+    /* 291 x 463 now: a 320 photo over a 143 panel. It was the board's 622,
+       which left a tall empty band under the copy once the type came down to
+       20/14. */
+    aspect-ratio: 291 / 463;
+    width: auto;
+    max-width: 291px;
+    /* The height is the row's own usable height, measured and published by
+       usePinnedPan as --s-avail, capped at the board's 622. It cannot come
+       from `align-self: stretch`: the width would then derive from a stretched
+       height via aspect-ratio, and that feeds back into the row's max-content
+       width — WebKit resolves that circle to a card 0px wide. The fallback is
+       the board's own height, so the first paint before the hook measures is
+       the board's card rather than nothing. */
+    height: min(463px, var(--s-avail, 463px));
+    /* Still a container: the panel's padding and gap are cqw, which at 291
+       resolve to exactly the 20/20/24 and 10 the board draws. */
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    border-radius: 20px;
+    overflow: hidden;
+    opacity: 0;
+    box-shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.5);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+
+  /* The photo box carries the board's own 291:436, and that is the whole point
+     of it. Every one of these photos is 816x1456 — aspect 0.560 — and the
+     board's box is 0.667, so the board itself crops 16% off the height. Left
+     to take whatever the panel did not want, the box drifted to 0.80 and the
+     crop went to 30%: the grooming dog lost its legs, and the per-card
+     object-position values, which were derived against the board's 16%, were
+     framing the wrong part of every picture.
+
+     Fixed here, the crop is exactly the board's and those values land where
+     they were measured to. The card's width gives way instead, above. */
+  /* Figma 2249:11692 — the box is 291x436 flat, and the photo covers it by
+     width, which puts it at 119.18% of the box height anchored to the top.
+     object-fit: cover reproduces that exactly at this aspect (the photos are
+     816x1456, 0.560 against the box's 0.667), and the per-card
+     object-position picks which band of the overflow shows. Rigid, so the
+     16% crop the crops were measured against holds. */
+  /* The 291:436 is the base size, not a floor: the card is the row's height
+     now and the panel is still exactly its copy, so whatever is left over is
+     the photo's. It reaches the board's ratio on a tall phone and crops a
+     little deeper on a short one — the alternative is the panel giving way,
+     and that cuts words. object-position is a percentage of the overflow, so
+     each card's crop anchor rides the change instead of drifting off it. */
+  .spanel__media {
+    position: relative;
+    /* Never grows, and now barely shrinks. It used to absorb the card's whole
+       shortfall, which is what cropped the photo to its top band on a real
+       phone. The card gives way as a whole instead (see above), so all this
+       has to absorb is line-wrap wobble — a card a pixel narrower can wrap a
+       word onto a new line and ask the panel for ~20px more.
+
+       min-height is that allowance and its floor: 140cqw against the board's
+       149.83 is at most a 7% deeper crop, where before there was no floor at
+       all. cqw is the card's own width, so the floor scales with the card. */
+    /* 291:320 — shorter than the board's 436. Every photo has plain backdrop
+       above its animal, so the window is anchored low (card.crop, 85%) and
+       takes the trim off the top: each subject, ears to paws, sits between
+       33% and 94% of the picture, and this window shows exactly that band. */
+    flex: 0 0 auto;
+    width: 100%;
+    aspect-ratio: 291 / 320;
+    overflow: hidden;
+  }
+
+  /* Every one of the five boards draws the photo at exactly the box's width
+     with no horizontal offset, and at ~119.3% of its height — which is cover,
+     cropping vertically only. Where in that crop each photo sits is the board's
+     own number and rides in as `crop` per card: grooming and sitting are flush
+     to the top, the vet is 59.7% down, training 44.8%, become-a-parent 49.6%.
+
+     It used to be overscanned to -9%/118% so the pan's parallax had slack to
+     drift into. That slack is exactly what made the crop wrong: at 118% the
+     cover scale changes and the visible window is a different, shifted part of
+     the picture. The boards leave no horizontal slack at all, so there is no
+     way to keep both — the drift went, the crop is right. */
+  .spanel__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Board: 186 of 622, padding 20/20/30, copy in a 252 column. */
+  /* Takes whatever the photo leaves. Its copy is top-aligned, so a card with
+     short copy simply carries a little more colour under it rather than
+     stretching anything. */
+  .spanel__panel {
+    /* The card is the board's 291 wide now, so the photo's 291:436 wants 436px
+       of a card the stage only gives 540 (477 at 360) — the panel was left with
+       104px, and 44px at 360, which is its padding and nothing else. The panel
+       takes its content height instead and the photo absorbs the shortfall, so
+       the copy is never the thing that gets cut.
+
+       Grows but never shrinks: where the stage has height to spare the
+       leftover lands here rather than in the photo — that is the "a little
+       more colour under it" the note above describes, and it keeps every
+       photo at the board's 436 on any stage that can afford one. */
+    flex: 1 1 auto;
+    /* The card packs its children to the start of the cross axis now, so the
+       colour block has to claim the width itself or it shrinks to the copy. */
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    /* The copy sits in the middle of the panel, so the gap above the title
+       and below the last line are always equal. The panel is 143: the
+       longest copy (Become a Pet Parent, 95) with 24 above and below it;
+       shorter copy gets an equal, slightly larger margin either side. */
+    justify-content: center;
+    gap: 10px;
+    gap: 3.436cqw;              /* 10 of the card's 291 */
+    padding: 24px 20px;
+    padding: 8.247cqw 6.873cqw;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* 20px, expressed so it can come down with the card. 6.873cqw IS 20px at
+     the board's 291, so at full size these are the same number and nothing
+     changes; below it the copy scales with everything else instead of staying
+     flat and forcing the shortfall back onto the photo. */
+  .spanel__title {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-size: min(20px, 6.873cqw);
+    font-weight: 600;
+    line-height: 1.5;
+    color: #ffffff;
+  }
+
+  .spanel__body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    /* 14px, as asked — and 4.811cqw is exactly 14px at the board's 291, so
+       it stays 14px on every stage tall enough to draw the card at full size.
+       It only comes down where the card itself has to, which is the
+       alternative to the photo losing its subject. */
+    font-size: 14px;
+    font-size: min(14px, 4.811cqw);
+    font-weight: 400;
+    line-height: 1.3;
+    color: #ffffff;
+  }
+
+  /* ── Scroll cue ──────────────────────────────────────
+     The site's own cue, in the slot the dot rail used to hold. It does not
+     carry .who-scroll--gone: it is the only thing under the cards now, and a
+     slot that empties on the first pixel of scroll reads as broken rather
+     than as a cue that has done its job. */
+  .who-scroll--spanel {
+    align-self: center;
+    gap: 6px;
+    margin-top: calc(1.2 * var(--svh));
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity var(--dur-md) var(--ease-out-quart) 760ms,
+                transform var(--dur-md) var(--ease-out-quart) 760ms;
+  }
+  .spanel--in .who-scroll--spanel { opacity: 1; transform: none; }
+
+  .who-scroll--spanel .who-scroll__label {
+    font-size: 10px;
+    letter-spacing: 2.4px;
+    text-indent: 2.4px;
+  }
+
+  .who-scroll--spanel .who-scroll__arrow { width: 16px; height: 16px; }
+}
+
+/* ── Reduced motion ──────────────────────────────────
+   No pin and no pan: the track collapses to its content, the stage stops
+   being sticky, and the row wraps so all six cards can simply be read. The
+   hook short-circuits on the same query, so nothing is left parked at
+   opacity 0 — which on a row whose resting state IS opacity 0 would be six
+   missing cards rather than a disabled animation. */
+@media (prefers-reduced-motion: reduce) and (max-width: 768px) {
+  .services-section { height: auto; }
+  .services-section__sticky { position: static; height: auto; overflow: visible; }
+  .spanel__row {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    margin-top: 0;
+    padding: 0 5.09vw;
+    row-gap: 20px;
+    transform: none !important;
+  }
+  /* The pan sizes the card by handing it the stage's leftover height; with no
+     pin there is no leftover and `height: 100%` resolves against nothing, so
+     the card comes out 0x0 — six cards of nothing rather than a disabled
+     animation. Width leads here and the aspect ratio derives the height. */
+  .spanel__card {
+    height: auto;
+    max-height: none;
+    width: 74vw;
+    /* Not stretched here: a wrapped row's lines take their cross size from the
+       tallest card in them, and the ratio below is the uniform height this
+       layout wants instead. */
+    align-self: flex-start;
+    /* No stage height to inherit here, so the board's ratio supplies it. */
+    aspect-ratio: 291 / 622;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .spanel__media img { transform: none !important; }
+  .who-scroll--spanel { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Roles Section — "Find Your Place in Pawfront"
+   ══════════════════════════════════════════════════════ */
+
+/* Track is taller than the viewport on purpose — that extra height is
+   scroll distance dedicated to the reveal. The sticky wrapper (.roles)
+   pins the header + arc row in place on screen for that whole stretch, so
+   nothing moves until the section is reached and the cards only advance by
+   continuing to scroll. */
+.roles__track {
+  position: relative;
+  height: calc(220vh * var(--vfix));
+}
+
+.roles {
+  position: sticky;
+  top: 0;
+  height: calc(calc(100 * var(--svh)) * var(--vfix));
+  /* Pinned for 220vh, so whatever sits at the top of this stage sits there for
+     the whole section — the fixed nav rail has to be cleared rather than
+     centred into, exactly as in .services-section__sticky. The designed 100px
+     was just shy of the 116px rail, which left the subtitle and heading under
+     the pill. `max` keeps each breakpoint's own padding wherever it already
+     clears the rail and only lifts the ones that don't. */
+  padding: max(100px, calc(var(--nav-offset) + 24px)) 0 80px;
+  background: #fff;
+  font-family: 'Poppins', sans-serif;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  /* `safe`, so on a short viewport the arc overflows off the bottom (where it
+     is already a deliberately clipped fan) instead of centring the heading back
+     under the navbar. */
+  justify-content: safe center;
+}
+
+.roles__header {
+  text-align: center;
+  padding: 0 24px 32px;
+}
+
+.roles__subtitle {
+  font-size: 21px;      /* Figma 3670:12448 */
+  font-weight: 400;
+  line-height: 1.3;
+  background: linear-gradient(90deg, #5591ec, #3981ef);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0;
+}
+
+.roles__heading {
+  font-size: 40px;
+  font-weight: 600;
+  color: #000;
+  line-height: 1.2;
+  margin: 0;
+  /* Figma 3670:12449 sets the headline on one line in a 934px box. */
+  max-width: 934px;
+  margin-inline: auto;
+}
+
+/* All black on desktop, as drawn; the phone keeps its yellow marker sweep
+   behind this span (see the ≤768px block). */
+.roles__highlight {
+  color: inherit;
+}
+
+.roles__built-for {
+  font-family: 'Helvetica', 'Arial', sans-serif;
+  font-size: 24px;      /* Figma: Helvetica 24px, tracking -0.96px */
+  font-weight: 400;
+  color: #000;
+  margin: 55px 0 0;     /* Figma 3670:12450: heading bottom 215 → line at 270 */
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+/* ── Arc row of cards ───────────────────────────────── */
+.roles__arc {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 25px;
+  /* Figma 3670:12440: the middle cards sit 152px under the "For every
+     Profession" line (32px of it is the header's padding), so the outer
+     cards, risen their 174px, top out level with the line itself. */
+  padding: 120px 20px 0;
+  flex-wrap: nowrap;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.roles__card {
+  position: relative;
+  /* Figma 3670:12440: 195 x 292.8 (the photos' own 2:3), 20px corners. */
+  width: 195px;
+  height: 293px;
+  border-radius: 20px;
+  overflow: hidden;
+  flex-shrink: 0;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The <picture> only exists to hand the phone a higher-resolution source; it
+   must not become a layout box of its own, or .roles__img's 100%/100% would
+   resolve against it instead of the card. */
+.roles__picture { display: contents; }
+
+.roles__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.roles__label {
+  /* Centred over the photo's plain backdrop, 25.5px down to its middle, in
+     each card's own dark ink — no shadow needed on the light grounds. */
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Helvetica', 'Arial', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+  z-index: 2;
+  line-height: 1;
+}
+
+/* ── Responsive ─────────────────────────────────────── */
+/* Below the full 1440 design width the fixed-size cards no longer fit in
+   one row; let them shrink (images crop via object-fit) instead of
+   clipping into a horizontal scroll */
+@media (min-width: 769px) and (max-width: 1400px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1400px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1400px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1400px) and (max-height: 479.98px){
+  .roles__card { flex-shrink: 1; min-width: 0; }
+}
+
+@media (max-width: 1400px) and (max-width: 899.98px),
+       (max-width: 1400px) and (min-width: 1400.02px),
+       (max-width: 1400px) and (orientation: portrait),
+       (max-width: 1400px) and (max-height: 479.98px){
+  .roles__arc { gap: 18px; padding: 107px 20px 0; }
+  .roles__card { width: 180px; height: 270px; }
+}
+
+@media (max-width: 1100px) and (max-width: 899.98px),
+       (max-width: 1100px) and (min-width: 1400.02px),
+       (max-width: 1100px) and (orientation: portrait),
+       (max-width: 1100px) and (max-height: 479.98px){
+  .roles__arc { gap: 12px; padding: 88px 16px 0; }
+  .roles__card { width: 155px; height: 232px; }
+}
+
+@media (max-width: 900px) and (max-width: 899.98px),
+       (max-width: 900px) and (min-width: 1400.02px),
+       (max-width: 900px) and (orientation: portrait),
+       (max-width: 900px) and (max-height: 479.98px){
+  .roles__heading { font-size: 36px; }
+  .roles__built-for { font-size: 20px; }
+  .roles__arc { gap: 10px; padding: 76px 14px 0; }
+  .roles__card { width: 140px; height: 210px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Roles — Mobile
+
+   The header is Figma 2299:11884's: left-aligned at x=20, flat blue eyebrow,
+   28px heading breaking after "in". The row below it is not that board's 2×3
+   grid any more — it is the desktop arc's single row, kept intact, with the
+   camera moving instead: the stage pins and scroll pans the row sideways
+   while each card deals itself in. See the effect in HomePage.jsx.
+   ══════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  /* Bleeds past main's 2rem inset so the row's own 20px padding is all that
+     separates it from the screen edge — that is what gives the cards the
+     mock's 164px width on a 390 phone.
+
+     The runway: one screen for the pinned stage, then the row's sideways
+     travel (measured in JS into --r-travel, 0 until then so the section never
+     reserves height it cannot yet justify), then a hold so the last card gets
+     a beat on screen before the pin lets go. --r-rate is the one term that
+     sets the pace — 1 is a strict 1:1 with the thumb; below it the row
+     outruns the scroll. The effect reads it back rather than keeping its own
+     copy, so the height reserved here and the scrub cannot drift apart. */
+  .roles__track {
+    --r-screen: calc(calc(100 * var(--svh)) * var(--vfix));
+    --r-rate: 1;
+    --r-hold: 0.22;
+    width: calc(100% + 4rem);
+    margin-inline: -2rem;
+    height: calc(
+      var(--r-screen)
+      + var(--r-travel, 0px) * var(--r-rate)
+      + var(--r-screen) * var(--r-hold)
+    );
+  }
+
+  .roles {
+    position: sticky;
+    top: 0;
+    height: calc(calc(100 * var(--svh)) * var(--vfix));
+    /* Clips the row sideways — that is the moving window. */
+    overflow: hidden;
+    background-image: radial-gradient(120% 66% at 50% 0%, #f5f8ff 0%, #ffffff 60%);
+    /* Pinned for the whole section, so whatever sits at the top sits there
+       throughout and has to clear the fixed nav rail rather than centre into
+       it, exactly as .services-section__sticky does. */
+    padding: max(64px, calc(var(--nav-offset) + 12px)) 0 20px;
+    /* flex-start. space-evenly spread the slack across every gap, which sounds
+       right and looked wrong: it put 122px above the eyebrow and 120 between
+       the cards and the cue, and left a 292px card marooned in the middle of
+       an 844px stage. The header sits at the top now and the reclaimed space
+       goes into the card instead. space-between rather than flex-start: it pins
+       the header to the top and the cue to the foot and centres the row in
+       what is left, so the slack sits either side of the cards where it reads
+       as breathing room, instead of pooling into one dead band under them. */
+    justify-content: space-between;
+  }
+
+  /* Centred, and every size below is the prototype's own vw expression rather
+     than the px it happens to equal at 390 — that is what keeps the whole
+     composition scaling together on a 320 or a 430 the way the prototype does.
+     --pad is its 0.051, i.e. 20px on a 390 board. */
+  .roles__header {
+    text-align: center;
+    padding: 0 5.1vw;
+    /* Never shrunk — see the note on .roles__arc below. Text does not reflow
+       just because a flex item's main-size is squeezed, so letting this
+       shrink would not make the header smaller, it would make it clipped. */
+    flex-shrink: 0;
+  }
+
+  /* The prototype keeps the gradient rather than the flat blue, and runs the
+     eyebrow much smaller than the Figma board did — 0.0325 of the width, so
+     12.7px at 390 against the 16 it was. */
+  /* The gradient does NOT live here any more. This element carries the mask
+     reveal, which means a transform, and `background-clip: text` on a box
+     whose glyphs are inside a transformed subtree is exactly the combination
+     that paints nothing — transparent fill over a background that never
+     clips, i.e. the line vanishes. The two jobs are split: this box moves,
+     the ink box below colours. Same trap as the word wheel. */
+  .roles__subtitle {
+    font-size: 3.25vw;
+    font-weight: 500;
+    line-height: 1.35;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: #3981ef;
+  }
+
+  .roles__subtitle-ink {
+    background: linear-gradient(90deg, #5591ec, #3981ef);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* The prototype's 7 and 14 below. Opened up because space-evenly can only
+     distribute between the stage's own children, and these three live inside
+     .roles__header — so the section got its air back everywhere except the
+     one place the reading actually happens. */
+  .roles__heading {
+    margin: 12px 0 0;
+    font-size: 25px;
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+  }
+
+  /* Each headline line gets its own box so the mask can clip it. */
+  .roles__heading-line { display: block; }
+
+  /* Desktop paints "Pawfront" in #ffe550. At 25px on white that all but
+     disappears, so the phone keeps the yellow as a marker sweep behind black
+     text instead — same accent, legible, and it earns an entry beat of its
+     own. fit-content, because as a block the highlighter would otherwise run
+     the full width of the heading rather than the length of the word.
+
+     The sweep is `background-size`, which the mask variant on this same
+     element does not touch: that one owns transform and clip-path. */
+  .roles__highlight {
+    display: block;
+    width: fit-content;
+    color: #000;
+    background-image: linear-gradient(#ffe550, #ffe550);
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-size: 0% 100%;
+    border-radius: 8px;
+    padding: 0.02em 0.14em;
+    /* fit-content so the highlighter is the length of the word rather than the
+       full heading — but a fit-content block hugs the start of its line box,
+       so it needs centring back under the centred heading above it. */
+    margin-inline: auto;
+    transition: background-size var(--dur-md) var(--ease-out-quart) 620ms;
+  }
+
+  /* Held until the line it sits on has finished wiping up, so the two beats
+     read in order rather than on top of each other. */
+  .roles--in .roles__highlight { background-size: 100% 100%; }
+
+  /* The prototype's pill, which the Figma board dropped. Its own entry beat,
+     on the spring curve — it is a small badge, which is exactly what that
+     curve is reserved for. */
+  .roles__built-for {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 22px 0 0;
+    padding: 7px 15px 7px 12px;
+    border: 1px solid #ebebf1;
+    border-radius: 999px;
+    background: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 3.35vw;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.2;
+    color: #111;
+    box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    transition: opacity var(--dur-md) var(--ease-out-quart) 500ms,
+                transform var(--dur-lg) var(--ease-spring) 500ms;
+  }
+
+  /* The prototype's <i>; a pseudo-element here so the markup stays a plain
+     paragraph shared with desktop. */
+  .roles__built-for::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #5591ec, #3981ef);
+  }
+
+  .roles--in .roles__built-for { opacity: 1; transform: none; }
+
+  /* ── The panning row ─────────────────────────────────
+     max-content, so the six cards stay on one line and the row can be wider
+     than the screen — that width is what the effect measures the travel from. */
+  .roles__arc {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 3.1vw;
+    /* flex: 1 1 auto — the one element in this column allowed to give up
+       room. Everything else here (.roles__header, .who-scroll--roles) is
+       flex-shrink: 0, so whatever `.roles` cannot fit comes out of the row,
+       never off the bottom of the cue.
+
+       This replaces a fixed margin-top that was sized off --svh alone: on a
+       real phone with the browser's own chrome on screen — which per Safari's
+       small-viewport unit is most of the time — --svh reports a shorter
+       number than a headless test with no chrome ever produces, and a fixed
+       margin plus a fixed card height does not shrink to meet it. The margin
+       is gone; the row now claims exactly what is left after the header and
+       the cue, on any height. */
+    padding: 20px 5.1vw 30px;
+    min-height: 0;
+    flex: 1 1 auto;
+    width: max-content;
+    overflow: visible;
+    will-change: transform;
+  }
+
+  .roles__card {
+    /* Height leads now, width follows — the reverse of the desktop card,
+       and necessary here for the same reason it was necessary for
+       .spanel__card: a fixed height cannot be guaranteed to fit an unknown
+       stage. min() keeps the design's own number as a ceiling — 42vw wide is
+       what puts two cards up with a third peeking, and 1:2.12 is this row's
+       proportion — while 100% (of the now-flexible .roles__arc) is the floor
+       that actually exists on the stage in front of it. On every phone this
+       has been measured against, 100% is the larger of the two and the
+       design's own number wins outright; it only ever gives way on a stage
+       shorter than the row wants, which is exactly the case a hide-the-cue
+       threshold used to paper over instead of fix. */
+    height: min(calc(42vw * 2.12), 100%);
+    width: auto;
+    aspect-ratio: 1 / 2.12;
+    flex: 0 0 auto;
+    min-width: 0;
+    border-radius: 18px;
+    opacity: 0;
+    box-shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.5);
+    will-change: transform, opacity;
+  }
+
+  /* No mobile override any more. The base rule already fills the card exactly
+     with `cover`, which is the full-bleed crop the board draws; the -2%/-9%
+     overscan here existed only to give the parallax room, and it was shifting
+     and rescaling every photo away from that crop to buy it. */
+
+  .roles__label {
+    top: 12px;
+    left: 12px;
+    transform: none;
+    font-size: 3.35vw;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+
+  /* ── Scroll cue ──────────────────────────────────────
+     The site's own cue rather than the prototype's, so this section says
+     "keep scrolling" in the same words the rest of the page does. It goes as
+     soon as the pan starts — it has done its job by then. */
+  .who-scroll--roles {
+    align-self: center;
+    flex-shrink: 0;
+    gap: 6px;
+    margin-top: calc(1.4 * var(--svh));
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity var(--dur-md) var(--ease-out-quart) 900ms,
+                transform var(--dur-md) var(--ease-out-quart) 900ms;
+  }
+  .roles--in .who-scroll--roles { opacity: 1; transform: none; }
+
+  .who-scroll--roles .who-scroll__label {
+    font-size: 10px;
+    letter-spacing: 2.4px;
+    text-indent: 2.4px;
+  }
+
+  .who-scroll--roles .who-scroll__arrow { width: 16px; height: 16px; }
+}
+
+/* No hide-at-short-heights escape hatch here any more. There used to be one,
+   gated on the stage being 700px or shorter — a number picked against a
+   headless viewport, which never has browser chrome to shrink it. On a real
+   phone --svh (the small-viewport unit, i.e. with Safari's own bars on
+   screen) is under 700 for most iPhones most of the time, which is exactly
+   what "the scroll text is not coming in iPhones" was: not a short phone,
+   an ordinary one with its toolbar showing.
+
+   The fix is upstream, in .roles__arc and .roles__card — the row now yields
+   its own height before it ever displaces the header or the cue, so there is
+   nothing left here to guard against. */
+
+@media (max-width: 360px) {
+  .roles { padding: max(64px, calc(var(--nav-offset) + 16px)) 0 24px; }
+  .roles__header { padding: 0 16px 22px; }
+  .roles__heading { font-size: 25px; }
+  .roles__arc { gap: 10px; padding: 0 16px; }
+}
+
+/* ── Reduced motion ──────────────────────────────────
+   No pin and no pan: the track collapses to its content, the stage stops
+   being sticky, and the row goes back to a wrapped grid so all six cards can
+   simply be read. The effect short-circuits on the same query, so nothing is
+   left parked at opacity 0 — which on a row whose resting state IS opacity 0
+   would be six missing cards rather than a disabled animation. */
+@media (prefers-reduced-motion: reduce) {
+  .roles__track { height: auto; }
+  .roles { position: static; height: auto; overflow: visible; }
+  .roles__card { transform: none !important; opacity: 1 !important; }
+  .roles__img  { transform: none !important; }
+  .roles__arc  { transform: none !important; }
+  .roles__highlight { background-size: 100% 100% !important; }
+  /* The pill's entry is gated on .roles--in, a class the pan effect adds — and
+     the effect short-circuits under this query, so without this the pill would
+     sit at opacity 0 with nothing left to un-park it. That is missing content,
+     not a disabled animation. */
+  .roles__built-for { opacity: 1 !important; transform: none !important; }
+  /* A cue pointing at a pan that is not happening. */
+  .who-scroll--roles { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 768px) {
+  .roles__arc {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: auto;
+    gap: 20px;
+    /* The headroom/footroom the pan needed for its lift and deal-in, and the
+       negative margin that cancelled the headroom, are all meaningless here. */
+    margin-top: 0;
+    padding: 0 5.1vw;
+  }
+  .roles__card { width: auto; height: auto; aspect-ratio: 163.786 / 292.296; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Roles on a phone — Figma 2299:11884, panned like the services
+   The board's header ("For Freelancers & Business Owners" / "Run your
+   business with Pawfront Provider app"), then the six roles as one row the
+   camera pans across while the section is pinned — the same usePinnedPan
+   motion, runway and scroll cue as "Pet care A to Z" (.spanel__*). The cards
+   are Figma 3990:204's 294.5 x 441.7 photo (2:3, radius 20), with each name
+   centred across the top at 24px in its own ink.
+   ══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* The runway, built exactly like .services-section's: one screen pinned,
+     the row's measured sideways travel, then a short hold. */
+  .roles__track {
+    --r-screen: calc(calc(100 * var(--dvh)) * var(--vfix));
+    --r-rate: 1;
+    --r-hold: 0.22;
+    height: calc(
+      var(--r-screen)
+      + var(--r-travel, 0px) * var(--r-rate)
+      + var(--r-screen) * var(--r-hold)
+    );
+  }
+
+  /* The pinned stage, as .services-section__sticky sets it up. */
+  .roles {
+    position: sticky;
+    top: 0;
+    height: calc(calc(100 * var(--dvh)) * var(--vfix));
+    overflow: hidden;
+    background-image: none;
+    padding: calc(var(--nav-offset) - 11px) 0 12px;
+    justify-content: safe center;
+  }
+
+  /* The board: a 37px tag line straight onto the 25px heading. */
+  .roles__header {
+    width: min(350px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 0;
+    text-align: left;
+  }
+
+  .roles__subtitle {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 37px;
+  }
+
+  .roles__heading {
+    margin: 0;
+    font-size: 25px;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: #000000;
+  }
+
+  .roles__heading-line {
+    display: block;
+  }
+
+  .roles__built-for {
+    display: none;
+  }
+
+  /* The panning row — the .spanel__row recipe: one line, wider than the
+     screen (the hook measures the travel off that width), starting on the
+     same gutter that centres the first card, and taking whatever height the
+     stage has left, which the hook publishes as --r-avail for the cards. */
+  .roles__arc {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    align-self: flex-start;
+    gap: 3.05vw;
+    margin: 0;
+    /* (390 - 294.5) / 2: the first card starts centred on the gutter. */
+    padding: 31px 12.24vw 12px;
+    width: max-content;
+    overflow: visible;
+    will-change: transform;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Height leads, as on .spanel__card: Figma 3990:204's 294.5 x 441.7 at full
+     size, less on a stage that cannot spare it. */
+  .roles__card {
+    position: relative;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    width: auto;
+    max-width: 294.5px;
+    height: min(441.74px, var(--r-avail, 441.74px));
+    aspect-ratio: 294.496 / 441.743;
+    min-width: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    opacity: 0;
+    box-shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.5);
+    will-change: transform, opacity;
+  }
+
+  .roles__img {
+    border-radius: 20px;
+  }
+
+  /* Figma 3990:204 tracking, centred; 18px (was 24), dropped so its middle stays put. */
+  .roles__label {
+    top: 25.5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: -0.07em;
+  }
+
+  /* The services' cue, at the services' scale. */
+  .who-scroll--roles {
+    display: flex;
+    align-self: center;
+    flex-shrink: 0;
+    gap: 6px;
+    margin-top: calc(1.2 * var(--svh));
+  }
+
+  .who-scroll--roles .who-scroll__label {
+    font-size: 10px;
+    letter-spacing: 2.4px;
+    text-indent: 2.4px;
+  }
+
+  .who-scroll--roles .who-scroll__arrow { width: 16px; height: 16px; }
+}
+
+/* Reduced motion: no pin and no pan (the hook stands down on the same
+   query), so the cards are simply laid out two to a row and shown. */
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .roles__track { height: auto; }
+  .roles { position: static; height: auto; overflow: visible; padding-bottom: 56px; }
+  .roles__header { padding-bottom: 36px; }
+  .roles__arc {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 163.786px));
+    justify-content: center;
+    gap: 20px;
+    width: auto;
+    padding: 0 20px;
+  }
+  .roles__card {
+    height: auto;
+    max-width: none;
+    border-radius: 15px;
+  }
+  .roles__img { border-radius: 15px; }
+  .roles__label { top: 12px; font-size: 16px; }
+  .who-scroll--roles { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Partners Section — 2×2 feature grid
+
+   Figma 3496:12338. Each card is one full-bleed studio photograph with the
+   copy laid over the backdrop at its top. The phone mockup the previous
+   version stacked under the copy is gone, and with it the per-breakpoint
+   height/phone-width pairs that existed only to hold the handset at a fixed
+   share of the card: the card is driven by `aspect-ratio` now, so every
+   breakpoint inherits the board's proportions without its own rule.
+   ══════════════════════════════════════════════════════ */
+
+.psec {
+  /* White on purpose, continuing the sections either side. Figma 3496:12338
+     fills this section #f9f9fb, but that band was not wanted here. */
+  background: #ffffff;
+  /* main carries a 2rem page gutter that otherwise stacks on this section's
+     own, leaving the grid at 1230px instead of the board's 1294px and the
+     card at 607px instead of 639px. Cancel it and apply the board's gutter
+     here, the same break-out .hero-wrapper and .services-section__sticky
+     use. Restated in every band below where main's padding changes. Keep it
+     even though the fill is now white and the seam invisible: it is the card
+     geometry that depends on it, not the background. */
+  width: calc(100% + 4rem);
+  margin-left: -2rem;
+  margin-right: -2rem;
+  padding: 80px 73px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* ── Scroll-linked entry/exit support ────────────────
+   The rAF loop in HomePage.jsx writes transform/opacity on these elements
+   every frame, so they must NOT carry a CSS transition — a transition would
+   chase the inline value and fight the scrub. Smoothing is done in JS via
+   lerp instead. These rules only supply the compositor hints. */
+.psec__heading,
+.psec__card,
+.psec__cta-row,
+.psec__photo {
+  backface-visibility: hidden;
+  transform-origin: center center;
+}
+
+.psec__card {
+  /* Promote to its own layer so the per-frame transform never repaints the
+     photograph underneath it. */
+  will-change: transform, opacity;
+}
+
+.psec__heading {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #000;
+  text-align: center;
+  margin: 0;
+  width: 100%;
+}
+
+/* ── 2×2 card grid ──────────────────────────────────── */
+.psec__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  width: 100%;
+  max-width: 1294px;
+}
+
+.psec__card {
+  flex: 0 0 calc(50% - 7.5px);
+  /* Board card is 639x500 on desktop (3496:12342) and 342x269 on mobile
+     (3496:12399) — the same ratio to within half a percent, so one
+     declaration covers both and the old per-breakpoint `height` stack is
+     retired. Where aspect-ratio is unsupported the card falls back to its
+     content height: shorter than intended, but the copy still reads. */
+  aspect-ratio: 639 / 500;
+  /* The backdrop colour of this card's own photograph, passed per card from
+     PARTNER_CARDS. It is what shows while the photo decodes — and it is the
+     whole card until the four exports are added to the repo. */
+  background-color: var(--psec-tint, #ebfcff);
+  /* Figma 2146:23368. The only rule that sets it, so mobile, tablet and
+     desktop all take this one value. */
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 36px from the card's top to the copy, 31px each side — the board's
+     578px text column centred in a 639px card. */
+  padding: 36px 31px 0;
+  box-sizing: border-box;
+}
+
+/* ── The photograph ──────────────────────────────────
+   Fills the card; the copy sits over it. Scaled past the card's bounds so
+   the parallax drift the rAF loop writes on it can never pull an edge into
+   view — if PHOTO_DRIFT in HomePage.jsx grows, this scale must grow too.
+   top/left rather than `inset` so the oldest supported Safari keeps it. */
+/* Adds no box of its own, so the card's flex column is unchanged and the
+   <img> still resolves its absolute position against the card. */
+.psec__picture { display: contents; }
+
+.psec__photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.1);
+  pointer-events: none;
+}
+
+/* ── Card copy ──────────────────────────────────────── */
+.psec__card-text {
+  /* Lifts the copy above the absolutely-positioned photograph. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* No gap: the board butts the two together and lets the title's 36px line
+     box do the spacing (24px type in a 36px line = 6px of air below it). */
+  gap: 0;
+  width: 100%;
+}
+
+.psec__card-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+  line-height: 36px;
+  margin: 0;
+}
+
+.psec__card-desc {
+  font-size: 14px;
+  font-weight: 400;
+  color: #fff;
+  text-align: center;
+  line-height: 1.3;
+  margin: 0;
+  /* The board sets a per-card width (359–408px) purely to pick the line
+     break; the widest of them plus balancing reproduces each 2-line split. */
+  max-width: 408px;
+  /* Figma breaks each of these into two even lines rather than leaving a
+     word on its own. */
+  text-wrap: balance;
+}
+
+/* ── CTA button row ─────────────────────────────────── */
+.psec__cta-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 103px;  /* Figma: grid bottom 1195 → CTA top 1338 (40px flex gap + 103) */
+}
+
+.psec__cta {
+  background: #222;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 500;
+  height: 62px;
+  padding: 0 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, background, box-shadow;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.psec__cta:hover {
+  background: #333;
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.psec__cta:active {
+  transform: translate3d(0, -1px, 0);
+}
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 1100px) and (max-width: 899.98px),
+       (max-width: 1100px) and (min-width: 1400.02px),
+       (max-width: 1100px) and (orientation: portrait),
+       (max-width: 1100px) and (max-height: 479.98px){
+  .psec { padding: 60px 40px; }
+  .psec__card { padding: 28px 24px 0; }
+  .psec__card-desc { max-width: 360px; }
+}
+
+@media (max-width: 768px) {
+  /* Figma 3169:738 is a 390px frame. The heading block is 350 wide (a 20px
+     gutter) and the cards 342 (24px), so the board insets the cards 4px more
+     than the heading; both are reproduced below. To square them instead,
+     delete the .psec__grid width override and nothing else.
+     gap: the heading's two 25px/1.2 lines end at 60, the card starts at 93. */
+  .psec { padding: 50px 20px; gap: 33px; }
+
+  /* The cards' extra 4px per side, relative to the heading's 20px gutter. */
+  .psec__grid { width: calc(100% - 8px); }
+  /* Figma 3169:745. The one real structural difference between the boards:
+     the desktop heading is centred, the phone heading is ranged left. */
+  .psec__heading { font-size: 25px; line-height: 1.2; text-align: left; }
+  .psec__grid { gap: 12px; }
+
+  .psec__card {
+    flex: 0 0 100%;
+    /* Stays one per row — the board shows a single card and the rest run on
+       below it. Card keeps the desktop ratio: 3519:255 is 363x284, the same
+       1.278 as the desktop card, so only the insets and type change. */
+    padding: 20px 18px 0;
+  }
+
+  /* Figma 3497:12406 does not just re-crop the chat photo, it zooms and pans
+     it: drawn at 123.43% x 118.80% of the card, offset -19.51% / -9.35%.
+     That drawn box is ratio 1.3280 against the file's own 1.3281, so this is
+     a pure zoom — 1.19x past what `cover` alone would give — and no stretch.
+     Percentages resolve against the card, which holds its 1.278 ratio at
+     every width, so the framing survives any phone size. */
+  .psec__card--chat .psec__photo {
+    width: 123.43%;
+    height: 118.8%;
+    left: -19.51%;
+    top: -9.35%;
+  }
+
+  /* No parallax scale on phones. The desktop photo is blown up 10% to give
+     the scroll drift somewhere to move; at this card size that enlargement
+     pushes the subject up into the copy (worst on "One app, not five", where
+     it put the man's head against the description). 3519:255 renders the
+     photo at its natural cover size — height 100.38%, width 104.68% — which
+     is what `cover` alone produces here. The rAF loop skips the drift below
+     this breakpoint so no inline transform overrides this. */
+  .psec__photo { transform: none; }
+
+  /* Figma 3496:12402/12403. The 36px line box carries over from desktop at
+     a third of the type size, which is what holds the title hard against the
+     top of the card the way the board draws it. The two off-whites are the
+     board's own — a hair warmer than #fff, and only legible as such on the
+     yellow card this frame happens to show. */
+  .psec__card-title { font-size: 14px; line-height: 36px; }
+  /* 312px per 3519:259 — wider than the 254 the yellow-card frame showed, so
+     the copy takes two fuller lines instead of three cramped ones. Colour is
+     back to plain #fff: 3519:257 marks both lines white, which makes the
+     warm off-whites on the earlier frame a property of that yellow card
+     rather than of the phone layout. */
+  .psec__card-desc { font-size: 10px; max-width: 312px; }
+
+  /* The 103px above is the desktop board's grid→CTA gap; at phone width it
+     leaves the button stranded most of a screen below the last card. */
+  .psec__cta-row { margin-top: 40px; }
+}
+
+/* No card overrides at 480: the mobile board IS a 390px frame, so the rules
+   above are already its values and anything here would only fight them. */
+@media (max-width: 480px) {
+  .psec__heading { font-size: 25px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Community Preview Section
+   ══════════════════════════════════════════════════════ */
+
+.comm-preview--home {
+  width: 100%;
+  background: #ffffff;
+  padding: 80px 80px;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* ── Header ─────────────────────────────────────────── */
+
+.comm-preview--home .comm-preview__header {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.comm-preview--home .comm-preview__tag {
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 28px;
+  margin: 0;
+  background: linear-gradient(172deg, #ee2c46 20.38%, #b01227 115.2%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  width: fit-content;
+  letter-spacing: 0.5px;
+}
+
+.comm-preview--home .comm-preview__title-phone { display: none; }
+
+.comm-preview--home .comm-preview__title {
+  font-weight: 600;
+  font-size: 42px;
+  line-height: 1.3;
+  color: #000000;
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* ── Stage ──────────────────────────────────────────── */
+
+.comm-preview--home .comm-preview__stage {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  overflow: visible;
+  position: relative;
+  padding-bottom: clamp(40px, calc(8vw * var(--vfix)), 72px);
+}
+
+/* ── Banner ─────────────────────────────────────────── */
+
+/* bg.png is the finished 1280×411 artwork — golden field, car and cats already
+   composed. So the image sizes itself (width 100% + height auto reproduces its
+   native ratio exactly) and the banner is just a positioning context around it.
+   Giving the banner its own aspect-ratio and letting object-fit resolve the
+   mismatch is what cropped the right-hand cat. No overflow:hidden either — the
+   pinned cards hang below the banner box on purpose, so the radius lives on the
+   image itself. */
+/* margin-bottom reserves room for the cards that hang past the banner's bottom
+   edge. Percentage margins resolve against the container's WIDTH, so this is
+   ~9% of 1280 ≈ 115px, just over the cards' real overhang. */
+.comm-preview--home .comm-preview__banner {
+  position: relative;
+  width: 100%;
+  margin-bottom: 9%;
+}
+
+.comm-preview--home .comm-preview__banner-bg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.25);
+}
+
+.comm-preview--home .comm-preview__banner-text {
+  position: absolute;
+  left: 6%;
+  top: 10%;
+  width: min(46%, 420px);
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Sparkle decorations */
+.comm-preview--home .comm-preview__sparkle {
+  position: absolute;
+  color: #fff;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.comm-preview--home .comm-preview__sparkle--1 { left: 3%; top: 14%; font-size: 18px; }
+.comm-preview--home .comm-preview__sparkle--2 { left: 22%; top: 6%; font-size: 12px; }
+.comm-preview--home .comm-preview__sparkle--3 { left: 5%; top: 46%; font-size: 22px; }
+.comm-preview--home .comm-preview__sparkle--4 { left: 20%; top: 44%; font-size: 12px; }
+
+/* ── Bottom row with cards and CTA ──────────────────── */
+
+.comm-preview--home .comm-preview__bottom {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: clamp(20px, calc(3vw * var(--vfix)), 32px);
+  position: relative;
+  z-index: 3;
+  width: 100%;
+}
+
+/* ── Cards positioned over banner ───────────────────── */
+
+.comm-preview--home .comm-preview__cards {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: visible;
+}
+
+/* ── Base card slot ─────────────────────────────────── */
+/* Each card hangs from a pin: the slot is the flex/layout unit (and carries
+   the entrance reveal), the pin is the little tack graphic, and the card
+   itself is the only element the pin-physics rAF loop touches (rotate only)
+   so the entrance animation and the idle sway/drag never fight over the
+   same `transform`. */
+
+.comm-preview--home .comm-preview__card-slot {
+  position: absolute;
+}
+
+/* Left edges and widths from Figma 2719:11898, as shares of the 1280px
+   banner (cards at -12/246/538px, 308/276/360px wide). Keeping the third
+   card clear of the right-aligned CTA is what this geometry buys — the wider
+   slots it replaced ran into "Explore Pawfront Community". */
+.comm-preview--home .comm-preview__card-slot--1 {
+  left: -1%;
+  top: 82%;
+  /* Figma's 24% overlaps card 2 by ~50px, which it gets away with because
+     that card's text box is only 229px wide. Ours fills the card, so it stops
+     where card 2 begins instead of sliding its copy underneath. */
+  width: 20.2%;
+  z-index: 1;
+}
+
+.comm-preview--home .comm-preview__card-slot--2 {
+  left: 19.2%;
+  top: 82%;
+  width: 21.6%;
+  z-index: 2;
+}
+
+.comm-preview--home .comm-preview__card-slot--3 {
+  left: 42%;
+  top: 82%;
+  width: 28.1%;
+  z-index: 3;
+}
+
+.comm-preview--home .comm-preview__pin {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: clamp(14px, calc(1.6vw * var(--vfix)), 20px);
+  height: clamp(14px, calc(1.6vw * var(--vfix)), 20px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ff6b6b 0%, #c81e3a 55%, #7a0f22 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(0, 0, 0, 0.35);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* No fixed aspect-ratio and no overflow clip: the card takes its height from
+   its own text. A fixed ratio plus the body's line-clamp is what was cutting
+   copy off mid-sentence on the longer cards. */
+.comm-preview--home .comm-preview__card {
+  position: relative;
+  width: 100%;
+  /* Padding/type track the Community page's card (30px, 24/32, 14px) so both
+     surfaces render the card at the same size; clamped so they scale down
+     rather than overflow on narrower desktops. */
+  padding: clamp(18px, calc(2.2vw * var(--vfix)), 30px);
+  border-radius: 15px;
+  border: 3px solid #000;
+  box-shadow: 6px 6px 0 #000;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform-origin: 50% 0%;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.comm-preview--home .comm-preview__card:active { cursor: grabbing; }
+
+/* Card 1 – maroon */
+.comm-preview--home .comm-preview__card--1 {
+  background: #a1325c;
+  color: #fff;
+}
+
+/* Card 2 – teal/green */
+.comm-preview--home .comm-preview__card--2 {
+  background: #2d7864;
+  color: #fff;
+}
+
+/* Card 3 – lilac/pink */
+.comm-preview--home .comm-preview__card--3 {
+  background: #f0befb;
+  color: #2b2b2b;
+}
+
+@keyframes comm-card-stick {
+  from { opacity: 0; transform: translate3d(0, -36px, 0) scale(1.08); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.comm-preview--home .comm-preview__cards:not(.comm-preview__cards--stuck) .comm-preview__card-slot {
+  opacity: 0;
+}
+
+.comm-preview--home .comm-preview__cards--stuck .comm-preview__card-slot {
+  animation: comm-card-stick 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.comm-preview--home .comm-preview__cards--stuck .comm-preview__card-slot--2 { animation-delay: 0.15s; }
+.comm-preview--home .comm-preview__cards--stuck .comm-preview__card-slot--3 { animation-delay: 0.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .comm-preview--home .comm-preview__card-slot { animation: none !important; opacity: 1 !important; }
+  .comm-preview--home .comm-preview__card { transform: none !important; }
+}
+
+.comm-preview--home .comm-preview__card-title {
+  font-size: clamp(16px, calc(1.7vw * var(--vfix)), 24px);
+  font-weight: 600;
+  line-height: 1.33;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.comm-preview--home .comm-preview__card--1 .comm-preview__card-title,
+.comm-preview--home .comm-preview__card--2 .comm-preview__card-title {
+  color: #ffffff;
+}
+
+.comm-preview--home .comm-preview__card--3 .comm-preview__card-title {
+  color: #2b2b2b;
+}
+
+.comm-preview--home .comm-preview__card-body {
+  font-size: clamp(12px, calc(1vw * var(--vfix)), 14px);
+  font-weight: 400;
+  line-height: 1.3;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  opacity: 0.88;
+}
+
+.comm-preview--home .comm-preview__card--1 .comm-preview__card-body,
+.comm-preview--home .comm-preview__card--2 .comm-preview__card-body {
+  color: #e2e2e2;
+}
+
+.comm-preview--home .comm-preview__card--3 .comm-preview__card-body {
+  color: #414141;
+}
+
+/* ── CTA footer ─────────────────────────────────────── */
+
+.comm-preview--home .comm-preview__cta-col {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+
+/* Look and size: the shared register-interest pill (index.css). */
+.comm-preview--home .comm-preview__cta {
+  cursor: pointer;
+}
+
+/* ── Responsive: tablet ≤ 1200px ─────────────────────────
+   The pinned layout depends on each card being wide enough to hold its copy at
+   a readable size. Below ~1200px the 25–27% slots get too narrow for that, so
+   the cards leave absolute positioning and become an equal-width flex row that
+   still overlaps the banner's bottom edge — the same silhouette, just measured
+   in flow instead of in percentages. Desktop is untouched.
+   All rules are scoped to --home; the Community page has its own ladder. */
+
+@media (max-width: 1200px) and (max-width: 899.98px),
+       (max-width: 1200px) and (min-width: 1400.02px),
+       (max-width: 1200px) and (orientation: portrait),
+       (max-width: 1200px) and (max-height: 479.98px){
+  .comm-preview--home { padding: 72px 40px; }
+
+  /* Nothing hangs past the banner once the row is in flow. */
+  .comm-preview--home .comm-preview__banner { margin-bottom: 0; }
+
+  .comm-preview--home .comm-preview__cards {
+    position: static;
+    inset: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    /* Pulls the row up so it still straddles the banner's bottom edge. */
+    margin-top: -5%;
+    padding: 0 4px;
+  }
+
+  .comm-preview--home .comm-preview__card-slot,
+  .comm-preview--home .comm-preview__card-slot--1,
+  .comm-preview--home .comm-preview__card-slot--2,
+  .comm-preview--home .comm-preview__card-slot--3 {
+    position: static;
+    left: auto;
+    top: auto;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .comm-preview--home .comm-preview__card { padding: clamp(16px, calc(2.2vw * var(--vfix)), 24px); }
+  .comm-preview--home .comm-preview__card-title { font-size: clamp(15px, calc(2vw * var(--vfix)), 20px); }
+  .comm-preview--home .comm-preview__card-body { font-size: clamp(11.5px, calc(1.35vw * var(--vfix)), 13px); }
+
+  .comm-preview--home .comm-preview__bottom {
+    justify-content: center;
+    margin-top: 28px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Community Preview — Mobile (Figma node 3162:246)
+
+   390-wide board. The header and the three cards sit at x=24 and run 342
+   wide; the banner alone is 350 at x=20, so the section's padding is 24 and
+   the banner bleeds 4px back out either side. Every number below is the
+   Figma value verbatim.
+   ══════════════════════════════════════════════════════ */
+
+.comm-mobile { display: none; }
+
+@media (max-width: 760px) {
+  /* Cancels main's 2rem inset (same bleed the services and who sections use)
+     so the section's own padding is the only thing between the cards and the
+     screen edge — which is what makes the content box 342 on a 390 phone,
+     the mock's card width exactly. */
+  .comm-preview--home {
+    width: calc(100% + 4rem);
+    margin-inline: -2rem;
+    padding: 48px 24px 56px;
+  }
+
+  /* The pinned corkboard is a desktop composition — a 3.1:1 banner with cards
+     dangling off its bottom edge. Neither half survives the crop to a phone,
+     so the whole stage steps aside for .comm-mobile. */
+  .comm-preview--home .comm-preview__stage { display: none; }
+  .comm-preview--home .comm-mobile { display: block; }
+
+  /* Figma 3162:246: header left-aligned at the content edge — the tag's 41px
+     box, the one-line title — and the banner 28px under it. */
+  .comm-preview--home .comm-preview__header {
+    align-items: flex-start;
+    text-align: left;
+    margin-bottom: 28px;
+    gap: 0;
+  }
+
+  /* Regular, not the desktop's medium, and a 44px line box — the mock gives
+     the tag a whole 44 of height for 16px of type, which is the air above the
+     heading rather than a mistake. The gradient angles differ from desktop's
+     by a few degrees; restated so the phone matches its own board. */
+  .comm-preview--home .comm-preview__tag {
+    font-size: 16px;
+    font-weight: 400;
+    height: 41px;
+    line-height: 44px;
+    letter-spacing: 0;
+    background: linear-gradient(152.375deg, #ee2c46 20.378%, #b01227 115.2%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .comm-preview--home .comm-preview__title { font-size: 25px; line-height: 1.2; }
+  .comm-preview--home .comm-preview__title-desk { display: none; }
+  .comm-preview--home .comm-preview__title-phone { display: inline; }
+
+  /* ── Banner ──────────────────────────────────────────
+     350 of the board's 390 against the section's 342 content box, so it
+     reaches 4px further out on each side. ── */
+  .comm-mobile__banner {
+    position: relative;
+    width: calc(100% + 8px);
+    margin-inline: -4px;
+    aspect-ratio: 350 / 200;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  /* Figma draws the photo at 182.66% of the banner's width with its right and
+     bottom edges flush — which at the file's own 1692x721 is exactly its
+     natural aspect, so width plus a bottom-right anchor reproduces the crop
+     without restating a height that could distort it. The 1px overhang is the
+     mock's: it keeps the picture from leaving a hairline inside the radius. */
+  .comm-mobile__banner-bg {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    width: 182.66%;
+    height: auto;
+    max-width: none;
+    display: block;
+  }
+
+  /* Figma 3162:258: 318x139 at 16,30 in the 350x200 tile. */
+  .comm-mobile__banner-lockup {
+    position: absolute;
+    left: 4.571%;
+    top: 15%;
+    width: 90.857%;
+    height: auto;
+    display: block;
+  }
+
+  /* ── Cards ───────────────────────────────────────────
+     Content-sized, not fixed: the mock's 175/195/222 are just what one, two
+     and three lines of title plus two and three of body add up to, and
+     pinning those heights would clip the copy on a narrower phone. ── */
+  /* Figma 3162:246: the first card 22px under the banner, 19 between. */
+  .comm-mobile__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    margin-top: 22px;
+  }
+
+  .comm-mobile__card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    border-radius: 24px;
+    background: #ffffff;
+    border: 1px solid;
+    box-sizing: border-box;
+  }
+
+  .comm-mobile__card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .comm-mobile__card-title {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: normal;
+  }
+
+  .comm-mobile__card-body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #4a5568;
+  }
+
+  /* Three schemes, one per card: border, the shadow tinted to match and the
+     title's ink. */
+  .comm-mobile__card--1 {
+    border-color: #efd1dd;
+    box-shadow: 0 5px 8px rgba(255, 237, 244, 0.54);
+  }
+  .comm-mobile__card--1 .comm-mobile__card-title { color: #a1325c; }
+
+  .comm-mobile__card--2 {
+    border-color: #c6dfd5;
+    box-shadow: 0 8px 8px rgba(61, 139, 114, 0.07);
+  }
+  .comm-mobile__card--2 .comm-mobile__card-title { color: #1d4d3e; }
+
+  .comm-mobile__card--3 {
+    border-color: #eebef7;
+    box-shadow: 0 8px 8px rgba(253, 242, 255, 0.76);
+  }
+  .comm-mobile__card--3 .comm-mobile__card-title { color: #a243b7; }
+}
+
+/* ── Responsive: small phones ≤ 360px ─────────────────
+   Only the frame tightens; the card scale is the mock's and stays put. The
+   cutoff sits below 375 on purpose — the mock is a 390 frame with 24px
+   margins, and tightening at 420 was overriding it on the exact width it was
+   drawn for. */
+
+@media (max-width: 360px) {
+  .comm-preview--home { padding: 36px 18px 44px; }
+  .comm-preview--home .comm-preview__title { font-size: 25px; }
+  .comm-mobile__banner { border-radius: 16px; }
+  .comm-mobile__card { padding: 18px; border-radius: 20px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Large Desktop (≥ 1920px)
+   ══════════════════════════════════════════════════════ */
+
+@media (min-width: 1920px) {
+  main { padding: 3rem; }
+
+  /* Hero Section — scales proportionally via cqw units, no overrides needed */
+  .hero-wrapper { padding: 24px; --hero-top: calc(var(--nav-offset) + 16px + 24px); }
+
+  /* Who Are You Section — all sticky offsets are lh-based, so bumping the
+     shared font variable scales the whole wheel */
+  .who-header { --who-font: 84px; }
+  .who-main section p { font-size: 76px; letter-spacing: -3px; max-width: 1180px; }
+  .who-main section { gap: 145px; }
+
+  /* Services Section — card content scales via cq units, no overrides needed */
+  .services-section__sticky { width: calc(100% + 6rem); margin: 0 -3rem; --svc-pad: 80px; --svc-gap: 50px; }
+
+  /* Roles Section */
+  .roles { padding: max(100px, calc(var(--nav-offset) + 24px)) 0 120px; }
+  .roles__heading { margin-bottom: 16px; }
+  .roles__arc { gap: 32px; padding-top: 134px; }
+  .roles__card { width: 220px; height: 330px; }
+
+  /* Partners Section */
+  /* Card type and insets deliberately NOT bumped here. The grid is capped
+     at 1294px, so above ~1440 the card stays at the board's 639x500 and
+     scaling its type would drift from 3496:12338 for no layout reason. The
+     old values existed to match the phone mockup, which grew with the band. */
+  .psec {
+    width: calc(100% + 6rem);   /* main is 3rem in this band */
+    margin-left: -3rem;
+    margin-right: -3rem;
+    padding: 100px 120px;
+    gap: 48px;
+  }
+
+  /* Community Section */
+  .comm-preview--home { padding: 120px 120px; }
+  .comm-preview--home .comm-preview__header { margin-bottom: 80px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Extra Large Desktop (≥ 2560px)
+   ══════════════════════════════════════════════════════ */
+
+@media (min-width: 2560px) {
+  main { padding: 4rem; }
+
+  /* Hero Section — scales proportionally via cqw units, no overrides needed */
+  .hero-wrapper { padding: 32px; --hero-top: calc(var(--nav-offset) + 32px + 32px); }
+
+  /* Who Are You Section */
+  .who-header { --who-font: 100px; }
+  .who-main section p { font-size: 88px; letter-spacing: -3.4px; max-width: 1320px; }
+  .who-main section { gap: 168px; }
+
+  /* Services Section */
+  .services-section__sticky { width: calc(100% + 8rem); margin: 0 -4rem; --svc-pad: 120px; --svc-gap: 56px; }
+
+  /* Roles Section */
+  .roles { padding: max(120px, calc(var(--nav-offset) + 24px)) 0 160px; }
+  .roles__arc { gap: 40px; padding-top: 152px; }
+  .roles__card { width: 260px; height: 390px; }
+
+  /* Partners Section */
+  .psec {
+    width: calc(100% + 8rem);   /* main is 4rem in this band */
+    margin-left: -4rem;
+    margin-right: -4rem;
+    padding: 120px 160px;
+    gap: 56px;
+  }
+
+  /* Community Section */
+  .comm-preview--home { padding: 160px 160px; }
+  .comm-preview--home .comm-preview__header { margin-bottom: 100px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Ultra Large Desktop (≥ 3440px)
+   ══════════════════════════════════════════════════════ */
+
+@media (min-width: 3440px) {
+  main { padding: 5rem; }
+  .hero-wrapper { --hero-top: calc(var(--nav-offset) + 48px + 32px); }
+
+  .who-header { --who-font: 116px; }
+  .who-main section p { font-size: 100px; letter-spacing: -3.8px; max-width: 1480px; }
+  .who-main section { gap: 190px; }
+
+  .services-section__sticky { width: calc(100% + 10rem); margin: 0 -5rem; --svc-pad: 140px; --svc-gap: 64px; }
+
+  .roles { padding: max(140px, calc(var(--nav-offset) + 24px)) 0 180px; }
+  .roles__arc { gap: 48px; padding-top: 172px; }
+  .roles__card { width: 300px; height: 450px; }
+
+  .psec {
+    width: calc(100% + 10rem);  /* main is 5rem in this band */
+    margin-left: -5rem;
+    margin-right: -5rem;
+    padding: 140px 200px;
+  }
+
+  .comm-preview--home { padding: 200px 200px; }
+  .comm-preview--home .comm-preview__header { margin-bottom: 120px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Tablet, landscape
+   ══════════════════════════════════════════════════════
+   Lays the page out exactly as it lays out on a 1440px desktop, then scales the
+   whole thing down by (viewport width ÷ 1440). Nothing reflows: the tablet gets
+   the desktop composition, uniformly smaller.
+
+   `zoom` rather than `transform: scale()` — a transform would become the
+   containing block for the fixed navbar and for every `position: sticky` scroll
+   section on this page, which would break all of them.
+
+   Two things `zoom` does not scale, both compensated below:
+
+     • `vh`/`vw` resolve against the real viewport, not the zoomed layout box.
+       Viewport *heights* are divided by --tz so they still cover the screen;
+       viewport *widths* are restated at the value they resolve to at 1440px.
+     • Lengths already in px are left alone — they scale with the zoom, which is
+       the whole point.
+
+   The narrow-desktop breakpoints below 1400px are switched off inside this band
+   (see the `not (...)` guards on each) so the layout being scaled is the real
+   desktop one rather than a half-collapsed intermediate.
+
+   THE GATE — read before editing it. The same condition string appears 24
+   times across index.css, Navbar.css and the five page stylesheets: 13 as the
+   positive band, 11 inside `not (...)` guards. It is one `and` chain, so a
+   single failing condition switches off every tablet rule on the site at once
+   and the page drops to desktop layout. Change it in one place and you must
+   change it in all 24, or the guards desync and rules apply in both bands.
+
+   That desync had in fact happened: the guards carried `min-height: 480px`
+   but none of the 13 positive bands did, so between 900–1400px landscape and
+   under 480px tall the zoom band and the narrow-desktop rules both applied.
+   The positive bands now carry `min-height: 480px` too. Verify with:
+     grep -rn "min-width: 900px) and (max-width: 1400px)" src/ | grep -vc "min-height: 480px"
+   which must print 0.
+
+   It was previously gated on `(any-pointer: coarse)` as well, with
+   max-width 1366px and min-height 600px. All three were dropped or widened
+   because each excluded real iPads:
+
+     • `any-pointer: coarse` — iPadOS Safari spoofs desktop pointer/hover
+       media features when "Request Desktop Website" is on, which is the
+       default for many sites. The condition then fails on an actual iPad and
+       takes the whole band down with it.
+     • `max-width: 1366px` — iPad Pro 13" (M4) is 1376pt wide in landscape and
+       fell outside the band permanently. Now 1400px.
+     • `min-height: 600px` — iPad mini is 744pt tall in landscape, and Safari's
+       toolbar and tab bar take ~90–120px of that. Toggling the tab bar crossed
+       the threshold and flipped the layout mid-session. Now 480px.
+
+   The band is therefore purely geometric now: 900–1400px, landscape, ≥480px
+   tall. That does let a small laptop or a half-width desktop window into it,
+   which is deliberate — those get the desktop composition scaled down, which
+   is the same thing the band does for tablets and reads correctly.
+
+   JS caveat: under `zoom`, getBoundingClientRect() reports scaled px while
+   offsetWidth/offsetHeight report unscaled px. The scroll-driven sections read
+   both, so they normalise through zoomFactor() — see HomePage.jsx. */
+@media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
+  :root {
+    /* Viewport ÷ 1440 as a plain number. tan(atan2(a, b)) is the CSS idiom for
+       dividing one length by another — calc() cannot do it directly — but those
+       trig functions are Safari 15.4+, and below that they do not merely fail
+       quietly: the token stream is accepted into the custom property at parse
+       time and only breaks when substituted, which makes every declaration
+       reading it `unset` instead of ignored. ~270 lengths across six
+       stylesheets are written as `… / var(--tz)`, `… / var(--ts)` or
+       `…vw * var(--vfix)`, so on iPadOS 15.0-15.3 the entire tablet layer
+       collapsed at once — auto heights, auto widths, inherited font sizes.
+
+       The number therefore comes from the head script in index.html, which sets
+       --tz-js from window.innerWidth. The @supports block at the foot of this
+       file upgrades back to the native trig form wherever it parses, so modern
+       engines keep the pure-CSS path — including its automatic response to
+       resize — and this fallback is only load-bearing on the old ones.
+
+       The literal is a mid-band value for the case where neither is available
+       (no JS at all), which cannot really happen: this is a React SPA, so
+       nothing renders without JS. It is here so the property is never invalid. */
+    --tz: var(--tz-js, 0.711);
+
+    /* The band is the 1440 desktop composition, scaled — nothing in it is
+       sized for the tablet. On an iPad in "Request Desktop Website" Safari
+       lays the page out at 980px and magnifies it onto the screen; that
+       magnification is uniform, so a layout that is right at 980 is right on
+       the glass too, and nothing here measures the physical screen.
+
+       --ts is kept equal to --tz for the few lengths still written against it.
+
+       --vfix cancels the zoom for viewport units, which `zoom` does not scale:
+       `50vw` inside #root would otherwise paint at half the viewport times
+       --tz. Every `Nvw` / `Nvh` in the stylesheets is written
+       `calc(N * var(--vfix))`, so with this they come out exactly where they
+       sit on a 1440 desktop — the same scheme the >1440 page zoom in
+       index.css uses (--vfix = 1 / --pz). */
+    --ts: var(--tz);
+    --vfix: calc(1 / var(--tz));
+
+    /* Drives the word-wheel highlight band, which is painted by a
+       viewport-fixed gradient, and the header's trailing space. */
+    --start: calc(50vh / var(--tz));
+    --space: calc(50vh / var(--tz));
+  }
+
+  #root {
+    zoom: var(--tz);
+    min-height: calc(100vh / var(--tz));
+  }
+
+  main { min-height: calc(100vh / var(--tz) - 80px); }
+
+  /* The one fluid type scale on the page that is driven by 100vw. */
+  .fluid {
+    --fluid-type: clamp(
+      (var(--fluid-min) / 16) * 1rem,
+      ((var(--fluid-min) / 16) * 1rem) -
+        (((var(--fluid-preferred) * var(--font-width-min)) / 16) * 1rem) +
+        (var(--fluid-preferred) * 1440px),
+      (var(--fluid-max) / 16) * 1rem
+    );
+  }
+
+
+  /* ── Hero ───────────────────────────────────────────── */
+  .hero { width: min(100%, calc((100vh / var(--tz) - var(--hero-top, 96px)) * 1.8)); }
+  /* The fill-the-screen floor above, against the zoom-corrected height. */
+  .hero { min-height: calc(calc(100 * var(--svh)) / var(--tz) - var(--hero-top)); }
+
+  /* ── Who ────────────────────────────────────────────── */
+  .who-header-wrap { height: calc(100vh / var(--tz) * 2); }
+  /* The cue's foot-of-screen stop, against the zoom-corrected height — at
+     the base rule's length it sat a zoom's worth up, among the wheel words. */
+  .who-scroll--wheel { top: calc(calc(100 * var(--svh)) / var(--tz) - 92px); }
+
+  .who-header {
+    height: calc(100vh / var(--tz) * 3 + var(--who-lh));
+  }
+  .who-main section { gap: clamp(40px, calc(11vh * var(--vfix)), 95px); }
+
+  .who-main-wrap { height: calc((100vh + 80vh) / var(--tz)); }
+
+  .who-main {
+    height: calc(calc(100 * var(--svh)) / var(--tz) - 80px);
+    border-radius: 46.08px 46.08px 0 0; /* clamp(20px, 3.2vw, 50px) at 1440w */
+  }
+
+  .who-main__layer { border-radius: 46.08px 46.08px 0 0; }
+  .who-main__layer--white { padding: calc(15vh / var(--tz)) 2rem 2rem; }
+
+  /* ── Services ───────────────────────────────────────── */
+  .services-section__sticky { height: calc(100vh / var(--tz)); height: calc(calc(100 * var(--svh)) / var(--tz)); }
+  /* Same budget as the base rule, against the zoom-corrected viewport height. */
+  .services-card {
+    width: min(
+      var(--svc-card-w),
+      calc(
+        (100vh / var(--tz) - var(--nav-offset) - var(--svc-headfoot) -
+            2 * var(--svc-pad) - 2 * var(--svc-gap)) * (1120 / 577)
+      )
+    );
+  }
+
+  /* ── Roles ──────────────────────────────────────────── */
+  .roles__track { height: calc(220vh / var(--tz)); }
+  .roles { height: calc(100vh / var(--tz)); height: calc(calc(100 * var(--svh)) / var(--tz)); }
+
+  /* ── Roles ──────────────────────────────────────────── */
+
+  /* ── Psec (Product Sections) ─────────────────────────── */
+
+  /* ── Community preview: vw clamps restated at their 1440w values ── */
+  .comm-preview--home .comm-preview__stage { padding-bottom: 72px; }
+  .comm-preview--home .comm-preview__bottom { margin-top: 32px; }
+  .comm-preview--home .comm-preview__pin { width: 20px; height: 20px; }
+  .comm-preview--home .comm-preview__card { padding: 30px; }
+  /* (A `.comm-preview__header-subtitle` rule sat here targeting a class that
+     does not exist in the markup; removed rather than repointed, since the
+     element it meant — .comm-preview__tag — reads fine at its base size.) */
+}
+
+
+/* ══════════════════════════════════════════════════════
+   Roles arc on a SHORT viewport
+
+   The pinned stage is one screen tall, but the header, the arc's lead-in and
+   the cards are a fixed composition, so a laptop-height window clipped the
+   bottom of the middle cards (47px at 1440x800 even after an earlier
+   height-based clamp, which hard-coded where the header ends and went stale
+   when the nav clearance grew).
+
+   The effect in HomePage.jsx now measures the room left below the header and
+   publishes --roles-fit (≤ 1, never an enlargement); the arc scales from its
+   top edge to land inside it. Desktop only — the phone pans the row with its
+   own inline transform instead.
+   ══════════════════════════════════════════════════════ */
+@media (min-width: 769px) {
+  .roles__arc {
+    transform: scale(var(--roles-fit, 1));
+    transform-origin: 50% 0;
+  }
+}
+
+/* Below 900px of height every pixel the header and footroom give back goes
+   to the cards, so trim the spacing the tall composition can afford. */
+@media (min-width: 769px) and (max-height: 899px) {
+  .roles { padding-bottom: 28px; }
+  .roles__header { padding-bottom: 16px; }
+  .roles__built-for { margin-top: 28px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   Tablet landscape — container-query units under the zoom
+   WebKit (Safari, and every browser on an iPad) resolves cq units against
+   the container's zoomed size and then zooms the result again, so inside
+   the band's `#root { zoom }` each cqw/cqh length below came out --tz too
+   small: the hero copy and the service-card text read ~20% under the
+   desktop proportion on an iPad while Chromium drew them correctly. The head
+   script in index.html probes for it and sets data-cq-zoom; --cqfix undoes
+   the second zoom there and is 1 everywhere else. Each rule is its base
+   declaration verbatim with every cq length multiplied by --cqfix.
+   Gated on container queries, like --tab-label-w above: these declarations
+   carry var(), so an engine without cq units would make them `unset`.
+   ══════════════════════════════════════════════════════ */
+@media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
+  :root { --cqfix: 1; }
+  html[data-cq-zoom] { --cqfix: calc(1 / var(--tz)); }
+
+  /* Engines without container queries (Safari 15) paint the plain-vw twins
+     instead, and `zoom` does not scale vw either — the same twins, through
+     --vfix. The cq block below comes later and wins wherever cq parses. */
+  .hero__subtitle { font-size: max(16px, calc(1.46vw * var(--vfix))); margin: max(8px, calc(0.69vw * var(--vfix))) 0 0; }
+  .hero__heading { font-size: max(40px, calc(2.78vw * var(--vfix))); }
+  .hero__cta { padding: max(10px, calc(0.83vw * var(--vfix))) max(22px, calc(1.94vw * var(--vfix))); font-size: max(15px, calc(1.18vw * var(--vfix))); margin-top: max(10px, calc(0.76vw * var(--vfix))); box-shadow: 0 max(3px, calc(0.28vw * var(--vfix))) 0 #2b2b2b; }
+  .hero__cta:hover { box-shadow: 0 max(3px, calc(0.28vw * var(--vfix))) 0 #2b2b2b, 0 12px 28px rgba(255, 229, 80, 0.5); }
+  .hero__launch { font-size: max(15px, calc(1.39vw * var(--vfix))); margin: max(32px, calc(4.44vw * var(--vfix))) 0 0; }
+  .hero__arrow { width: calc(6.11vw * var(--vfix)); height: calc(5.9vw * var(--vfix)); }
+  .hero__tab { padding: max(6px, calc(0.56vw * var(--vfix))) max(7px, calc(0.69vw * var(--vfix))); }
+  .hero__tab-icon { width: max(24px, calc(2.22vw * var(--vfix))); height: max(24px, calc(2.22vw * var(--vfix))); margin: max(4px, calc(0.35vw * var(--vfix))); }
+  .hero__tab-label > span { padding-left: max(3px, calc(0.28vw * var(--vfix))); font-size: max(14px, calc(1.25vw * var(--vfix))); }
+  .services-card__slide { border-radius: min(calc(5.0051vw * var(--vfix)), 72px); }
+  .services-card__overlay { padding: calc(17.4496vw * var(--vfix)) calc(4.1694vw * var(--vfix)) 0; gap: calc(1.5892vw * var(--vfix)); }
+  .services-card__title { font-size: clamp(24px, calc(2.7826vw * var(--vfix)), 64px); }
+  .services-card__body { font-size: clamp(13px, calc(1.3868vw * var(--vfix)), 18px); max-width: calc(37.7825vw * var(--vfix)); }
+  .services-card__cta { font-size: clamp(14px, calc(1.3868vw * var(--vfix)), 30px); margin-top: calc(1.9053vw * var(--vfix)); }
+}
+@supports (container-type: inline-size) {
+  @media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
+    .hero__subtitle { font-size: max(16px, calc(1.46cqw * var(--cqfix))); margin: max(8px, calc(0.69cqw * var(--cqfix))) 0 0; }
+    .hero__heading { font-size: max(40px, calc(2.78cqw * var(--cqfix))); }
+    .hero__cta { padding: max(10px, calc(0.83cqw * var(--cqfix))) max(22px, calc(1.94cqw * var(--cqfix))); font-size: max(15px, calc(1.18cqw * var(--cqfix))); margin-top: max(10px, calc(0.76cqw * var(--cqfix))); box-shadow: 0 max(3px, calc(0.28cqw * var(--cqfix))) 0 #2b2b2b; }
+    .hero__cta:hover { box-shadow: 0 max(3px, calc(0.28cqw * var(--cqfix))) 0 #2b2b2b, 0 12px 28px rgba(255, 229, 80, 0.5); }
+    .hero__launch { font-size: max(15px, calc(1.39cqw * var(--cqfix))); margin: max(32px, calc(4.44cqw * var(--cqfix))) 0 0; }
+    .hero__arrow { width: calc(6.11cqw * var(--cqfix)); height: calc(5.9cqw * var(--cqfix)); }
+    .hero__tab { padding: max(6px, calc(0.56cqw * var(--cqfix))) max(7px, calc(0.69cqw * var(--cqfix))); }
+    .hero__tab-icon { width: max(24px, calc(2.22cqw * var(--cqfix))); height: max(24px, calc(2.22cqw * var(--cqfix))); margin: max(4px, calc(0.35cqw * var(--cqfix))); }
+    .hero__tab-label > span { padding-left: max(3px, calc(0.28cqw * var(--cqfix))); font-size: max(14px, calc(1.25cqw * var(--cqfix))); }
+    .hero__tab--1 .hero__tab-icon { width: max(30px, calc(2.92cqw * var(--cqfix))); height: max(30px, calc(2.92cqw * var(--cqfix))); }
+    .hero__tab--1 { --tab-label-w: max(48px, calc(4.31cqw * var(--cqfix))); }
+    .hero__tab--2 { --tab-label-w: max(48px, calc(4.31cqw * var(--cqfix))); }
+    .hero__tab--3 { --tab-label-w: max(53px, calc(4.72cqw * var(--cqfix))); }
+    .hero__tab--4 { --tab-label-w: max(66px, calc(5.90cqw * var(--cqfix))); }
+    .hero__tab--5 { --tab-label-w: max(54px, calc(4.86cqw * var(--cqfix))); }
+    .hero { --hero-h: calc(55.5556cqw * var(--cqfix)); }
+    .services-card__slide { border-radius: min(calc(5.63cqw * var(--cqfix)), 72px); }
+    .services-card__overlay { padding: calc(38.1cqh * var(--cqfix)) calc(4.69cqw * var(--cqfix)) 0; gap: calc(3.47cqh * var(--cqfix)); }
+    .services-card__title { font-size: clamp(24px, calc(3.13cqw * var(--cqfix)), 64px); }
+    .services-card__body { font-size: clamp(13px, calc(1.56cqw * var(--cqfix)), 18px); max-width: calc(42.5cqw * var(--cqfix)); }
+    .services-card__cta { font-size: clamp(14px, calc(1.56cqw * var(--cqfix)), 30px); margin-top: calc(4.16cqh * var(--cqfix)); }
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Tablet PORTRAIT only, section titles (769px – 1024px)
+
+   Landscape tablets never reach this rule: they match the zoom band above,
+   which the `not (...)` guard excludes. Their titles are set there instead,
+   via --tablet-title. This block therefore only serves portrait tablets
+   (iPad Air 820w, iPad Pro 11" 834w, …), where there is no zoom and the
+   fallback below applies literally.
+
+   Placed last so it wins over every earlier same-specificity rule
+   (base declarations included) within this exact width range.
+   ══════════════════════════════════════════════════════ */
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+  .hero__heading,
+  .services-section__heading,
+  .roles__heading,
+  .psec__heading,
+  .comm-preview--home .comm-preview__title {
+    font-size: var(--tablet-title, 36px);
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════
+   --tz, native form
+
+   Restores `tan(atan2(100vw, 1440px))` on every engine that can parse it, so
+   the zoom ratio is a live CSS value there and follows the viewport without JS.
+   The band above defines --tz from --tz-js for the engines that cannot; this
+   block comes later in source order and at equal specificity, so it wins
+   wherever it applies.
+
+   The test deliberately exercises the exact construct used — atan2() with
+   length arguments, wrapped so the result is a valid length — rather than
+   probing for trig support in general. An engine that ships tan()/atan2() but
+   rejects length arguments to atan2 therefore stays on the JS path instead of
+   claiming support it does not have.
+   ══════════════════════════════════════════════════════ */
+@supports (width: calc(1px * tan(atan2(1px, 1px)))) {
+  @media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
+    :root {
+      --tz: tan(atan2(100vw, 1440px));
+    }
+  }
+}
+
+
+/* Partners on a phone — Figma 3169:738: the card copy in the warm whites the
+   board uses over the photos. */
+@media (max-width: 768px) {
+  .psec__card-title { color: #fffaf0; }
+  .psec__card-desc { color: #fff1d9; }
+}

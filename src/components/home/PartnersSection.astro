@@ -1,0 +1,53 @@
+---
+/**
+ * "Professionally manage and grow your business." — every element enters and
+ * exits on its own scroll window (partners-scrub.js), with a slower parallax
+ * on each photograph.
+ */
+import PartnerCard from './PartnerCard.astro';
+import NavButton from '../ui/NavButton.astro';
+import photoCustomers from '../../assets/images/Partners/photo_customers.png';
+import photoChat from '../../assets/images/Partners/photo_chat.png';
+import photoChatMobile from '../../assets/images/Partners/photo_chat_mobile.png';
+import photoOneApp from '../../assets/images/Partners/photo_one_app.jpg';
+import photoTools from '../../assets/images/Partners/photo_tools.png';
+---
+
+<section class="psec" data-partners>
+  <!-- Phones use Figma 3169:738's own wording. -->
+  <h2 class="psec__heading"><template data-bp="desktop">Professionally manage and grow your business.</template><template data-bp="phone">Professionally manage and grow your Business</template></h2>
+  <div class="psec__grid">
+    <PartnerCard
+      id="moreCustomers"
+      tint="#dfa62c"
+      photo={photoCustomers}
+      title="Get more customers"
+      desc="Get discovered by pet parents nearby who don't know you yet, and turn them into regular jobs."
+    />
+    <PartnerCard
+      id="chat"
+      tint="#9cb69a"
+      photo={photoChat}
+      mobilePhoto={photoChatMobile}
+      title="Chat and meet before you accept"
+      desc="Ask your questions and meet in person, so there's trust on both sides before a booking."
+    />
+    <PartnerCard
+      id="oneApp"
+      tint="#d1452e"
+      photo={photoOneApp}
+      title="One app, not five"
+      desc="Stop bouncing between five apps to run one business. Pawfront is the only one you will ever need."
+    />
+    <PartnerCard
+      id="tools"
+      tint="#6fa1c2"
+      photo={photoTools}
+      title="Access to professional tools"
+      desc="Earnings tracking, analytics and customer management, so you always know how your business is doing."
+    />
+  </div>
+  <div class="psec__cta-row">
+    <NavButton href="/service-provider" class="psec__cta">Explore Pawfront Provider App</NavButton>
+  </div>
+</section>

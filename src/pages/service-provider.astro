@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToTopPill from '../components/layout/ToTopPill.astro';
+import SpHero from '../components/service-provider/SpHero.astro';
+import SpPartnerIntro from '../components/service-provider/SpPartnerIntro.astro';
+import SpAreYou from '../components/service-provider/SpAreYou.astro';
+import SpBenefits from '../components/service-provider/SpBenefits.astro';
+import SpInside from '../components/service-provider/SpInside.astro';
+import SpPricing from '../components/service-provider/SpPricing.astro';
+import SpSteps from '../components/service-provider/SpSteps.astro';
+import SpEarlyAccess from '../components/service-provider/SpEarlyAccess.astro';
+import SpFaqs from '../components/service-provider/SpFaqs.astro';
+---
+
+<BaseLayout>
+  <div class="service-provider-page" data-service-provider>
+    <SpHero />
+    <SpPartnerIntro />
+    <SpAreYou />
+    <SpBenefits />
+    <SpInside />
+    <SpPricing />
+    <SpSteps />
+    <SpEarlyAccess />
+    <SpFaqs />
+    <ToTopPill />
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/pages/service-provider/index.js';
+</script>

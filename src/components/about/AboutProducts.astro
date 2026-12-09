@@ -1,0 +1,77 @@
+---
+/** "One marketplace, three products." */
+import Img from '../ui/Img.astro';
+import phoneMockup from '../../assets/images/Mockups/about_us_phone_003.png';
+import tabLogo from '../../assets/images/Logos/pawfront_tab_logo.png';
+---
+
+<section class="au-products">
+  <div class="au-section-header rv-up" data-reveal>
+    <h2>One marketplace, three products.</h2>
+    <p>WHAT WE BUILD</p>
+  </div>
+  <div class="au-products-row" data-reveal>
+    <article class="au-product-card" style="--i: 0">
+      <p class="au-product-platform">iOS &amp; Android</p>
+      <h3 class="au-product-name">Pawfront</h3>
+      <p class="au-product-desc">
+        For pet parents and aspiring pet parents: book services, find pets for adoption or sale, join exclusive events
+        and meet other pet people.
+      </p>
+      <div class="au-product-mock">
+        <Img src={phoneMockup} alt="Pawfront app on a phone" class="au-product-phone" />
+      </div>
+    </article>
+
+    <article class="au-product-card" style="--i: 1">
+      <p class="au-product-platform">iOS &amp; Android</p>
+      <h3 class="au-product-name">Pawfront Provider</h3>
+      <p class="au-product-desc">
+        For providers, freelance or registered: marketplace jobs, agenda, earnings, chats and management platforms for
+        every kind of pet business.
+      </p>
+      <div class="au-product-mock">
+        <Img src={phoneMockup} alt="Pawfront Provider app on a phone" class="au-product-phone" />
+      </div>
+    </article>
+
+    <article class="au-product-card au-product-card--pro" style="--i: 2">
+      <div class="au-product-pro-top">
+        <p class="au-product-platform au-product-platform--dark">Web</p>
+        <p class="au-product-platform au-product-platform--dark">Coming Soon!</p>
+      </div>
+      <h3 class="au-product-name">Pawfront Professional</h3>
+      <p class="au-product-desc au-product-desc--pro">
+        For larger operations: everything in Partner, plus employee management, reception, pet inventory and analytics
+        - built for the front desk.
+      </p>
+      <div class="au-browser-clip">
+        <div class="au-browser">
+          <div class="au-browser-tabbar">
+            <span class="au-browser-chevron" aria-hidden="true">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="#BDBDBD" stroke-width="2" stroke-linecap="round"></path></svg>
+            </span>
+            <div class="au-browser-tab">
+              <Img src={tabLogo} alt="" class="au-browser-favicon" />
+              <span>Pawfront Professional</span>
+            </div>
+          </div>
+          <div class="au-browser-navbar">
+            <span class="au-browser-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 4.166L4.166 10L10 15.834M4.166 10H15.834" stroke="#49454F" stroke-width="2" stroke-linecap="round"></path></svg>
+            </span>
+            <span class="au-browser-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4.166 10H15.834M10 15.834L15.834 10L10 4.166" stroke="#49454F" stroke-width="2" stroke-linecap="round"></path></svg>
+            </span>
+            <span class="au-browser-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2.5 10C2.5 8.01088 3.29018 6.10322 4.6967 4.6967C6.10322 3.29018 8.01088 2.5 10 2.5C12.0967 2.50789 14.1092 3.32602 15.6167 4.78333L17.5 6.66667M13.3333 6.66667H17.5V2.5M17.5 10C17.5 11.9891 16.7098 13.8968 15.3033 15.3033C13.8968 16.7098 11.9891 17.5 10 17.5C7.90329 17.4921 5.89081 16.674 4.38333 15.2167L2.5 13.3333M2.5 17.5V13.3333H6.66667" stroke="#49454F" stroke-width="2" stroke-linecap="round"></path></svg>
+            </span>
+            <div class="au-browser-address">pawfront.com</div>
+            <span class="au-browser-spacer" aria-hidden="true"></span>
+          </div>
+          <div class="au-browser-viewport"></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

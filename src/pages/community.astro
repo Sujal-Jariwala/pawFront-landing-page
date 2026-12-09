@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToTopPill from '../components/layout/ToTopPill.astro';
+import CommHero from '../components/community/CommHero.astro';
+import CommIntroducing from '../components/community/CommIntroducing.astro';
+import CommPetLovers from '../components/community/CommPetLovers.astro';
+import CommEvents from '../components/community/CommEvents.astro';
+import CommSteps from '../components/community/CommSteps.astro';
+import CommHost from '../components/community/CommHost.astro';
+import CommUnlock from '../components/community/CommUnlock.astro';
+import CommFaqs from '../components/community/CommFaqs.astro';
+---
+
+<BaseLayout>
+  <div class="community-page" data-community>
+    <CommHero />
+    <CommIntroducing />
+    <CommPetLovers />
+    <CommEvents />
+    <CommSteps />
+    <CommHost />
+    <CommUnlock />
+    <CommFaqs />
+    <ToTopPill />
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/pages/community/index.js';
+</script>

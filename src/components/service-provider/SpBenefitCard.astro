@@ -1,0 +1,35 @@
+---
+/**
+ * A desktop "What's in it for you" photo card. Width, gutter and ratio ride
+ * in as custom properties (not inline declarations) so the stylesheet's
+ * breakpoints can still re-stack the cards.
+ */
+import type { ImageMetadata } from 'astro';
+import Img from '../ui/Img.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  desc: string;
+  photo: ImageMetadata;
+  imageAlt: string;
+  width: string;
+  gap: string;
+  ratio: string;
+  delay: number;
+}
+
+const { id, title, desc, photo, imageAlt, width, gap, ratio, delay } = Astro.props;
+---
+
+<figure
+  class={`sp__benefit-card sp__benefit-card--${id} sp__animate sp__animate--rise`}
+  data-animate
+  style={`--sp-card-w: ${width}; --sp-card-gap: ${gap}; --sp-card-ratio: ${ratio}; transition-delay: ${delay}ms`}
+>
+  <Img src={photo} alt={imageAlt} class="sp__benefit-photo" loading="lazy" />
+  <figcaption class="sp__benefit-text">
+    <h3 class="sp__benefit-title">{title}</h3>
+    <p class="sp__benefit-desc">{desc}</p>
+  </figcaption>
+</figure>

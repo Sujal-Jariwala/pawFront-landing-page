@@ -1,0 +1,91 @@
+---
+/**
+ * Site footer. Persisted across navigation (it sat outside the routed view
+ * before). [data-motion-phone] keeps its entrance phone-only: above 768px
+ * motion.css cancels the hidden state outright.
+ */
+import Img from '../ui/Img.astro';
+import logo from '../../assets/images/Logos/Logo.svg';
+import instagramIcon from '../../assets/images/Icons/instagram.svg';
+import linkedinIcon from '../../assets/images/Icons/linkedin-01.svg';
+import facebookIcon from '../../assets/images/Icons/facebook-01.svg';
+import xIcon from '../../assets/images/Icons/x.svg';
+---
+
+<footer class="footer" data-motion-phone transition:persist="footer" data-footer>
+  <div class="footer-container">
+    <div class="footer-content" data-motion-group>
+      <!-- Left: logo, tagline and social links -->
+      <div class="footer-left" data-motion="up">
+        <div class="logo-tagline">
+          <a href="/" class="footer-logo" aria-label="Pawfront home" data-footer-logo>
+            <Img src={logo} alt="Pawfront Logo" />
+          </a>
+          <!-- The "made with love" line always starts on its own line. -->
+          <p class="tagline">
+            Your one-stop pet services platform.
+            <br />
+            Made with love in Switzerland by LitterSoft GmbH.
+          </p>
+        </div>
+
+        <div class="social-icons">
+          <a href="https://www.instagram.com/pawfront_app/?hl=en" class="social-link" title="Instagram" target="_blank" rel="noopener noreferrer">
+            <Img src={instagramIcon} alt="Instagram" />
+          </a>
+          <a href="https://www.linkedin.com/showcase/pawfront-app/" class="social-link" title="LinkedIn" target="_blank" rel="noopener noreferrer">
+            <Img src={linkedinIcon} alt="LinkedIn" />
+          </a>
+          <a href="https://www.facebook.com/people/Pawfront-App/61592340901780/" class="social-link" title="Facebook" target="_blank" rel="noopener noreferrer">
+            <Img src={facebookIcon} alt="Facebook" />
+          </a>
+          <a href="https://x.com/Pawfront_App" class="social-link" title="X" target="_blank" rel="noopener noreferrer">
+            <Img src={xIcon} alt="X" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: link columns -->
+      <div class="footer-links">
+        <div class="footer-column" data-motion="up">
+          <h3 class="footer-heading">Products</h3>
+          <ul class="footer-list">
+            <li><a href="/pet-parents">For Pet Parents</a></li>
+            <li><a href="/service-provider">For Providers</a></li>
+            <li><a href="/community">Pawfront Community</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column" data-motion="up">
+          <h3 class="footer-heading">Company</h3>
+          <ul class="footer-list">
+            <li><a href="/about-us">About Us</a></li>
+            <li><a href="/legal">Legal</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-copyright" data-motion="fade">
+      <p>© 2026 LitterSoft GmbH, Zurich, Switzerland. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { initReveal } from '../../scripts/core/reveal.js';
+
+  const footer = document.querySelector('[data-footer]');
+  if (footer) {
+    initReveal(footer);
+
+    /* Already on the homepage, the logo link changes no route, so jump to the
+       top ourselves — instantly, like a route change does, rather than
+       smooth-scrolling back through every pinned section. */
+    footer.querySelector('[data-footer-logo]')?.addEventListener('click', (event) => {
+      if ((location.pathname.replace(/\/$/, '') || '/') !== '/') return;
+      event.preventDefault();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
+  }
+</script>

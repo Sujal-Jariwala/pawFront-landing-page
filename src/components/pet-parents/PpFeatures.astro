@@ -1,0 +1,102 @@
+---
+/**
+ * "What's Available on Pawfront App". Desktop: a tab row over one card.
+ * Phone (Figma 3299:387): the tabs and the card become one swipeable strip.
+ * The copy for each service is listed once here and feeds both variants.
+ */
+import FeatureCardCarousel from '../carousel/FeatureCardCarousel.astro';
+import Slide from './PpFeatureSlide.astro';
+import Card from './PpFeatureCard.astro';
+import grooming from '../../assets/images/Services/pp_grooming.jpg';
+import veterinary from '../../assets/images/Services/pp_vet_care.jpg';
+import petsitting from '../../assets/images/Services/pp_pet_sitting.jpg';
+import pettraining from '../../assets/images/Services/pp_pet_training.jpg';
+import petsale from '../../assets/images/Services/pp_pet_sale.jpg';
+import adoption from '../../assets/images/Services/pp_pet_adoption.jpg';
+
+const services = [
+  {
+    id: 'grooming',
+    image: grooming,
+    name: 'Grooming',
+    description: 'Book a professional groomer for any grooming need.',
+    features: ['Choose from 18 grooming services', 'Find groomers who specialise in your breed', 'Book a time that suits you and your pet'],
+  },
+  {
+    id: 'veterinary',
+    image: veterinary,
+    name: 'Veterinary Care',
+    description: "Get expert medical care to support your pet's overall health.",
+    features: ['Book a vet consultation whenever your pet needs one', 'Licensed vets, checked by Pawfront', 'Home visits, where the vet offers them'],
+  },
+  {
+    id: 'petsitting',
+    image: petsitting,
+    name: 'Pet Sitting',
+    description: "Leave your pet in good hands, whether you're at work or on holiday.",
+    features: ['Day Care for up to 12 hours', "Night Stay for when you're away overnight", "At the sitter's home, or in yours"],
+  },
+  {
+    id: 'pettraining',
+    image: pettraining,
+    name: 'Pet Training',
+    description: 'Help your pet learn good habits with a professional trainer.',
+    features: ['Meet the trainer before you book', "Lessons tailored to your pet's needs", 'Book private sessions with a local trainer'],
+  },
+  {
+    id: 'petsale',
+    image: petsale,
+    name: 'Buy a Pet',
+    description: 'Find the breed you want, from licensed shops.',
+    features: ['Rare and popular breeds', "Check out each pet's profile and health history", 'Meet the pet and seller to find the right match'],
+    comingSoon: 'Coming soon!',
+  },
+  {
+    id: 'adoption',
+    image: adoption,
+    name: 'Adopt a Pet',
+    description: 'Adopt your next pet from a shelter near you.',
+    features: ["Read each pet's story and personality", 'Visit them before you decide', 'Know the adoption terms before you commit'],
+    comingSoon: 'Coming Soon!',
+  },
+];
+---
+
+<section class="pp-features" data-pp-features>
+  <div class="pp-features__header pp-reveal" data-reveal>
+    <h2 class="pp-section-title">What’s Available on Pawfront App</h2>
+    <p class="pp-section-subtitle">
+      Explore the full range of pet services, offered by local providers who set their own prices and availability.
+    </p>
+  </div>
+
+  <template data-bp="phone">
+    <FeatureCardCarousel
+      class="pp-features__carousel"
+      label="Pawfront services"
+      autoplayMs={3000}
+      slideMs={600}
+      titles={services.map((service) => service.name)}
+    >
+      {services.map((service, index) => <Slide {...service} active={index === 0} />)}
+    </FeatureCardCarousel>
+  </template>
+
+  <template data-bp="desktop">
+    <div class="pp-features__tabs pp-reveal" data-reveal style="--reveal-delay: 60ms">
+      {
+        services.map((service, index) => (
+          <button
+            type="button"
+            class:list={['pp-features__tab', { 'pp-features__tab--active': index === 0 }]}
+            data-feature-tab={service.id}
+          >
+            {service.name}
+          </button>
+        ))
+      }
+    </div>
+    <span data-feature-card-slot hidden></span>
+    {services.map((service) => <Card {...service} />)}
+  </template>
+</section>

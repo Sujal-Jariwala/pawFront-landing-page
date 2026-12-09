@@ -1,0 +1,27 @@
+---
+/**
+ * The rising sheet (Figma 2663:12094): three full-width layers — teal, yellow,
+ * white — on a spring chain (scripts/pages/home/who-sheet.js), then the
+ * "built for everyone" line whose highlights sweep in while it is pinned.
+ * Layer tops are the stack's rest offsets; heights keep each flush with the
+ * card's bottom edge.
+ */
+import ScrollCue from '../ui/ScrollCue.astro';
+---
+
+<div class="who-main-wrap">
+  <main class="who-main" data-who-sheet>
+    <div class="who-main__layer who-main__layer--teal" style="height: 100%; top: 0%"></div>
+    <div class="who-main__layer who-main__layer--yellow" style="height: 97.21%; top: 2.79%"></div>
+    <div class="who-main__layer who-main__layer--white" style="height: 92.59%; top: 7.41%">
+      <section>
+        <p class="fluid">
+          <span class="who-hl who-hl-accent">Pawfront</span> is built for everyone in<br />the <span
+            class="who-hl who-hl-teal">pet world</span
+          >
+        </p>
+        <ScrollCue />
+      </section>
+    </div>
+  </main>
+</div>

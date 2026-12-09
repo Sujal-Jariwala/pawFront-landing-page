@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Img from '../components/ui/Img.astro';
+import PrivacyPolicy from '../components/legal/PrivacyPolicy.astro';
+import TermsOfService from '../components/legal/TermsOfService.astro';
+import CookiePolicy from '../components/legal/CookiePolicy.astro';
+import clockIcon from '../assets/images/Icons/clock.svg';
+
+/* The dates are facts, not copy: kept here and formatted once at build. */
+const formatDate = (iso: string) =>
+  new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
+
+const tabs = [
+  { id: 'privacy', label: 'Privacy Policy', updated: formatDate('2026-10-23') },
+  { id: 'terms', label: 'Terms of Usage', updated: formatDate('2026-10-21') },
+  { id: 'cookie', label: 'Cookies Policy', updated: formatDate('2026-10-23') },
+];
+---
+
+<BaseLayout>
+  <div class="legal-page" data-legal>
+    <div class="legal-container">
+      <h1 class="legal-heading">Legal</h1>
+
+      <div class="tabs-container">
+        <div class="tabs-wrapper">
+          {
+            tabs.map((tab, index) => (
+              <button class:list={['tab-button', { active: index === 0 }]} data-legal-tab={tab.id}>
+                {tab.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="update-status-chip">
+        <Img src={clockIcon} alt="Clock" class="clock-icon" />
+        <span class="update-text" data-legal-updated>Last Updated on {tabs[0].updated}</span>
+      </div>
+
+      <div class="policy-content">
+        <div class="legal-panel" data-legal-panel="privacy" data-updated={tabs[0].updated}>
+          <PrivacyPolicy />
+        </div>
+        <div class="legal-panel" data-legal-panel="terms" data-updated={tabs[1].updated} hidden>
+          <TermsOfService />
+        </div>
+        <div class="legal-panel" data-legal-panel="cookie" data-updated={tabs[2].updated} hidden>
+          <CookiePolicy />
+        </div>
+
+        <!-- A "To top" pill appears once the reader is well into a policy. -->
+        <button type="button" class="legal-to-top" tabindex="-1" aria-hidden="true" data-legal-to-top>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+          To top
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/pages/legal/index.js';
+</script>

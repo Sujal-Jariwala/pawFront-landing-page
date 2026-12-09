@@ -1,0 +1,2972 @@
+/* ================================================================
+   SERVICE PROVIDER PAGE — complete rewrite matching Figma design
+   ================================================================ */
+
+:root {
+  --sp-yellow: #ffe651;
+  --sp-yellow-card: #ffeb73;
+  --sp-yellow-section: #fffbe3;
+  --sp-text: #000000;
+  --sp-text-soft: #818181;
+  --sp-text-mid: #3e3e3e;
+  --sp-text-gray: #767676;
+  --sp-pill-border: #cecece;
+  --sp-pill-text: #262626;
+  --sp-radius-card: 54px;
+  --sp-radius-early: 72px;
+  --sp-shell: min(1440px, calc(100% - 80px));
+  --sp-shell-wide: min(1280px, calc(100% - 80px));
+}
+
+/* ── base ── */
+.service-provider-page {
+  width: 100%;
+  background: #fff;
+  color: var(--sp-text);
+  font-family: 'Poppins', sans-serif;
+  overflow-x: clip;
+}
+
+/* ================================================================
+   PHONE CARD — shared utility
+   ================================================================ */
+.sp__phone-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1736 / 3528;
+}
+
+.sp__phone-card__screen {
+  position: absolute;
+  left: 5.13%;
+  top: 2.15%;
+  width: 89.68%;
+  height: 95.66%;
+  border-radius: 16px;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.sp__phone-card__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ================================================================
+   ANIMATIONS
+   ================================================================ */
+/* Curves and durations come from the shared motion system (src/styles/motion.css). */
+.sp__animate {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0) scale(0.985);
+  filter: blur(8px);
+  transition:
+    opacity   var(--dur-lg) var(--ease-out-expo),
+    transform var(--dur-xl) var(--ease-out-expo),
+    filter    var(--dur-lg) var(--ease-out-expo);
+  transition-delay: var(--rv-delay, 0s);
+  will-change: opacity, transform;
+}
+
+.sp__animate--rise {
+  transform: translate3d(0, 42px, 0) scale(0.985);
+}
+
+.sp__animate--slide-right {
+  transform: translate3d(-56px, 0, 0) scale(0.99);
+  filter: blur(6px);
+}
+
+.sp__animate--slide-left {
+  transform: translate3d(56px, 0, 0) scale(0.99);
+  filter: blur(6px);
+}
+
+.sp__animate--zoom {
+  transform: translate3d(0, 28px, 0) scale(0.94);
+  filter: blur(10px);
+}
+
+.sp__animate.is-visible {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* ================================================================
+   CTA BUTTON — shared
+   ================================================================ */
+.sp__cta-btn {
+  appearance: none;
+  align-self: flex-start;
+  flex-shrink: 0;
+  border: 2px solid #151515;
+  border-radius: 999px;
+  background: var(--sp-yellow);
+  color: #111;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(0.95rem, calc(1.1vw * var(--vfix)), 1.25rem);
+  font-weight: 500;
+  padding: 16px 30px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sp__cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(255, 214, 0, 0.35);
+}
+
+/* ================================================================
+   SECTION TITLES
+   ================================================================ */
+.sp__section-title {
+  margin: 0;
+  font-size: clamp(1.8rem, calc(2.8vw * var(--vfix)), 2.5rem);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: var(--sp-text);
+}
+
+.sp__section-subtitle {
+  margin: 0;
+  font-size: clamp(0.95rem, calc(1.5vw * var(--vfix)), 1.3rem);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--sp-text-soft);
+}
+
+/* ================================================================
+   HERO
+   ================================================================ */
+/* One screenful below the nav rail, so the next section never peeks in
+   under the photo. The visual takes whatever height the copy leaves and
+   keeps the photo on its bottom edge, where the glow is. */
+.sp__hero {
+  position: relative;
+  background: #fff;
+  padding: clamp(40px, calc(6vw * var(--vfix)), 80px) clamp(20px, calc(5vw * var(--vfix)), 80px) 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  min-height: calc(calc(calc(100 * var(--svh)) * var(--vfix)) - var(--nav-offset));
+  box-sizing: border-box;
+}
+
+.sp__hero-inner {
+  text-align: center;
+  max-width: min(1116px, 100%);
+}
+
+.sp__hero-title {
+  margin: 0 0 20px;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(2rem, calc(4vw * var(--vfix)), 40px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #000000;
+  text-align: center;
+}
+
+.sp__hero-subtitle {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(1rem, calc(1.8vw * var(--vfix)), 21px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+  text-align: center;
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.sp__hero-visual {
+  /* z-index must beat .sp__hero-gradient's (a sibling, not a descendant, so
+     the image's own z-index:2 only wins fights inside this stacking
+     context — without this, .sp__hero-visual defaulted to z-index:auto and
+     the gradient (z-index:1) painted over the whole image). */
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: clamp(300px, calc(45vw * var(--vfix)), 420px);
+}
+
+/* Wrapper so the sparkle can be placed against the photo rather than the
+   section — Figma 2169:20048 pins it to the image, not the viewport. */
+.sp__hero-img-wrap {
+  position: relative;
+  z-index: 2;
+  width: clamp(220px, calc(28vw * var(--vfix)), 380px);
+}
+
+.sp__hero-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* The export carries its own 63.33 × 94.09 box, so only the scale and
+   Figma's -46.72° turn are applied here. */
+.sp__hero-sparkle {
+  position: absolute;
+  left: 62%;
+  top: 4%;
+  z-index: 3;
+  width: 18.6%;
+  height: auto;
+  transform: translate(-50%, -50%) rotate(-46.72deg);
+  pointer-events: none;
+}
+
+.sp__hero-gradient {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(-50%);
+  width: min(1546px, calc(120vw * var(--vfix)));
+  height: 288px;
+  background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(255, 235, 115, 0.55) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ================================================================
+   HERO — Mobile
+   Figma node 2302:11475 — 390 × 844 frame (minus the global navbar's
+   own height, which already renders above this section). Hidden on
+   desktop/tablet; swaps in for .sp__hero at the same ≤768px breakpoint
+   used elsewhere on this page.
+   ================================================================ */
+.sp__hero-mobile {
+  display: none;
+  position: relative;
+  width: 100%;
+  /* One screenful less the navbar rail, not a fixed 390/792 ratio — see the
+     matching note in PetParents.css. The mock's 792 is "viewport minus nav" on
+     a 390 × 844 device; as a ratio it scaled off the width and pushed the
+     image past the fold on every other phone. */
+  height: calc(calc(calc(100 * var(--svh)) * var(--vfix)) - var(--nav-offset));
+  min-height: 480px;
+  overflow: hidden;
+  /* The wash, sampled from Figma 2302:11475 down the phone's margin: white
+     until about half way, then yellow to full strength on the bottom edge. */
+  background: linear-gradient(to bottom, #ffffff 50%, #fefef9 55%, #fffae9 60%, #fff8db 65%, #fff5cd 70%, #fff2c0 75%, #feeeb0 80%, #ffeb9c 85%, #ffe888 90%, #fee271 95%, #ffe067 100%);
+  /* The photo's width, laid out like the Community hero's: 351 on a full
+     screen, giving a little back on a short one so it and its arrow stay
+     clear of the copy, never under 260. This photo stands taller than
+     Community's square one, so it gives back sooner (380 rather than 334). */
+  --sp-hero-photo-w: min(351px, max(260px, calc(100 * var(--svh) - 380px)));
+}
+
+.sp__hero-mobile__bloom {
+  display: none; /* the wash is the section's background (Figma 2302:11475) */
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: -12.63%;
+  transform: translateX(-50%);
+  width: 153.85%;
+  aspect-ratio: 600 / 400;
+  pointer-events: none;
+}
+
+.sp__hero-mobile__bloom img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Figma 2302:11475 ranges the hero copy left off the 24px gutter rather than
+   centring it the way the Pet Parents hero does.
+
+   Title and body sit in one block anchored by its top. They used to be
+   positioned separately, each centred on its own percentage, so the gap
+   between them opened and closed with however many lines the body wrapped to
+   — 15px at 390px wide, 6px at 360px. The block sits 33px under the nav, as
+   the Community hero's copy does, and the 12px below the title is fixed. */
+.sp__hero-mobile__content {
+  position: absolute;
+  z-index: 3;
+  left: 24px;
+  right: 24px;
+  top: 33px;
+  text-align: left;
+}
+
+.sp__hero-mobile__title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #000000;
+}
+
+.sp__hero-mobile__subtitle {
+  margin: 12px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+  text-align: left;
+}
+
+/* Figma's 342 x 340.368 box, scaled so the photo inside it (81.87% of its
+   width) comes out at --sp-hero-photo-w. Everything inside is placed in % of
+   the box, so the arrow scales with it. The photo is centred on the screen
+   (its middle is 54.39% across the box) and its bottom (97.65% down the box)
+   rests on the section's bottom edge. */
+.sp__hero-mobile__image-container {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--sp-hero-photo-w) / 0.8187);
+  aspect-ratio: 342 / 340.368;
+  transform: translate(-54.39%, 2.35%);
+}
+
+.sp__hero-mobile__img-wrap {
+  position: absolute;
+  left: 13.45%;
+  top: 3.53%;
+  width: 81.87%;
+  height: 94.12%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sp__hero-mobile__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* Percentages of .sp__hero-mobile__image-container, which is the 24px-gutter
+   342 × 340.368 box in Figma 2302:11475 — the arrow sits at x 158 / y 477 of
+   the 390-wide frame, so it clears the top edge of the photo. */
+.sp__hero-mobile__arrow {
+  /* The box is the drawing itself, 37.79 x 55.62 (the SVG's own viewBox),
+     rotated about its centre. It used to be the rotated drawing's 62 x 62
+     bounding box, which the SVG — preserveAspectRatio="none" — was then
+     stretched to fill before being rotated again. Centre: x 165.2 / y -4.2
+     of the 342 x 340.368 container. */
+  position: absolute;
+  z-index: 4;
+  left: 48.296%;
+  top: -1.243%;
+  width: 11.05%;
+  aspect-ratio: 37.7901 / 55.6248;
+  transform: translate(-50%, -50%) rotate(-46.72deg);
+  pointer-events: none;
+}
+
+.sp__hero-mobile__arrow img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .sp__hero        { display: none; }
+  .sp__hero-mobile { display: block; }
+}
+
+/* ================================================================
+   PARTNER INTRO — text + dot field carrying the phone
+   ================================================================ */
+.sp__partner-intro {
+  padding: clamp(48px, calc(7vw * var(--vfix)), 80px) clamp(20px, calc(5vw * var(--vfix)), 80px) clamp(24px, calc(4vw * var(--vfix)), 40px);
+}
+
+.sp__partner-intro-inner {
+  display: grid;
+  /* Figma 2967:14498 — copy leads, the dot field carrying the phone sits to its
+     right. The phone column keeps the width it had when it led, and matches
+     PetParents' .pp-app__inner, so the mockup renders at the same size in both. */
+  grid-template-columns: 1fr clamp(300px, 36.5%, 519px);
+  gap: clamp(40px, calc(6vw * var(--vfix)), 100px);
+  align-items: center;
+  max-width: var(--sp-shell);
+  margin: 0 auto;
+}
+
+/* Phone column. The static bg.png dot art is now drawn live by
+   <DotPatternCanvas>, matching the Pet Parents and Community sections — the
+   plate underneath is plain white. */
+.sp__partner-card {
+  position: relative;
+  background: #fff;
+  border-radius: 30px;
+  overflow: hidden;
+  aspect-ratio: 519 / 709;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sp__partner-phone {
+  width: 57%; /* same phone-to-card ratio as PetParents' .pp-app__phone-wrapper */
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 2px 18px rgba(0, 0, 0, 0.22));
+}
+
+/* Screen stack for the trade picker. The wrap repeats the geometry of
+   .sp__phone-card__screen — the shared utility positions a single screen, and
+   this section shows five stacked — so the clipping box stays identical to the
+   one the feature-section mockups use and the corners still follow the frame. */
+.sp__partner-screens {
+  position: absolute;
+  left: 5.13%;
+  top: 2.15%;
+  width: 89.68%;
+  height: 95.66%;
+  border-radius: 16px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.sp__partner-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-out-expo);
+}
+
+.sp__partner-screen--active {
+  opacity: 1;
+}
+
+/* Text content */
+.sp__partner-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(28px, calc(3.2vw * var(--vfix)), 40px);
+  min-width: 0;
+}
+
+.sp__partner-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Figma 2967:14503 — the one navy line on the page, set at the subtitle's
+   own size directly above the section title. */
+.sp__partner-eyebrow {
+  margin: 0;
+  font-size: clamp(0.95rem, calc(1.46vw * var(--vfix)), 1.3rem);
+  font-weight: 400;
+  line-height: 1.3;
+  color: #003d75;
+}
+
+.sp__built-for {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, calc(1.5vw * var(--vfix)), 20px);
+}
+
+.sp__built-for-label {
+  margin: 0;
+  font-size: clamp(1rem, calc(1.4vw * var(--vfix)), 1.35rem);
+  font-weight: 400;
+  color: var(--sp-text);
+}
+
+.sp__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(10px, calc(1.1vw * var(--vfix)), 16px);
+}
+
+/* "Coming Soon!" tag — Figma 3665:198. A 112 x 26 lime pill with a 4px white
+   ring, centred under its chip and straddling the chip's bottom edge: 10px
+   inside it, 16px below. Absolute, so the chip keeps its size. */
+.sp__chip-item,
+.sp__partner-mobile-pill {
+  position: relative;
+}
+
+.sp__chip-soon {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  transform: translateX(-50%);
+  /* Figma's ring is an inside stroke, so the 26px includes it. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 5px;
+  min-width: 112px;
+  box-sizing: border-box;
+  border: 4px solid #ffffff;
+  border-radius: 46px;
+  background: #cffe79;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: #0a1818;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* These pills pick the registration screen the mockup shows, matching the
+   Pet Parents and Community sections. Hover and the selected state share one
+   curve so the tint, the border and the lift land together. */
+.sp__chip-item {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(11px, calc(1.15vw * var(--vfix)), 16px) clamp(18px, calc(1.85vw * var(--vfix)), 26px);
+  border-radius: 999px;
+  border: 1px solid #cecece;
+  background: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(0.9rem, calc(1.65vw * var(--vfix)), 1.5rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #262626;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-sm) var(--ease-out-quart),
+    border-color     var(--dur-sm) var(--ease-out-quart),
+    box-shadow       var(--dur-sm) var(--ease-out-quart),
+    transform        var(--dur-sm) var(--ease-out-quart);
+}
+
+.sp__chip-item:hover:not(.sp__chip-item--active) {
+  background: var(--sp-yellow-section);
+  border-color: var(--sp-yellow);
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 10px 22px rgba(255, 230, 81, 0.4);
+}
+
+/* Fill only — the border stays 1px, as on .comm-intro__chip--active, so the
+   row does not reflow as the selection moves. */
+.sp__chip-item--active,
+.sp__chip-item--active:hover {
+  background: var(--sp-yellow);
+  border-color: var(--sp-yellow);
+  color: #111111;
+}
+
+.sp__chip-icon {
+  width: clamp(18px, calc(1.5vw * var(--vfix)), 22px);
+  height: clamp(18px, calc(1.5vw * var(--vfix)), 22px);
+  flex-shrink: 0;
+  object-fit: contain;
+  transition: transform var(--dur-sm) var(--ease-out-quart);
+}
+
+.sp__chip-item:hover .sp__chip-icon,
+.sp__chip-item--active .sp__chip-icon {
+  transform: scale(1.09);
+}
+
+/* ─── Mobile trade tags (hidden on desktop) — Figma 2597:12210 ───────────── */
+
+.sp__partner-mobile-carousel {
+  display: none;
+}
+
+/* Centred over the tag block and set in caps — the mock drops the left-ranged
+   label and the arrow doodle that used to point at the rail. */
+.sp__partner-mobile-features-label {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #000000;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* Wraps into three centred rows instead of scrolling sideways, so the whole
+   set of trades is on screen at once. */
+.sp__partner-mobile-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* Rows sit far enough apart for the coming-soon tag to hang below. */
+  gap: 18px 8px;
+  width: 100%;
+}
+
+/* 9px/15px against a 1px border reproduces the mock's 44px tag, whose stroke
+   is drawn inside the box: 16px from edge to icon across, 10px down. */
+.sp__partner-mobile-pill {
+  appearance: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #cecece;
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #262626;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The mock draws every tag unpicked; this is the tapped state, which chooses
+   the registration screen the mockup shows — same yellow as .sp__chip-item--active. */
+.sp__partner-mobile-pill--active {
+  border-color: #ffe027;
+  background: #fffdf0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.sp__partner-mobile-pill-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp__partner-mobile-pill {
+    transition: none;
+  }
+}
+
+/* ================================================================
+   ARE YOU A? SECTION — single flattened banner image
+   ================================================================ */
+.sp__are-you {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+  margin: clamp(40px, calc(6vw * var(--vfix)), 80px) 0;
+}
+
+.sp__are-you-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ================================================================
+   WHAT'S IN IT FOR YOU — Figma 3498:12622
+
+   Two rows whose columns do not line up, so each row is its own flex
+   line rather than a shared grid track. Every number below is read off
+   the 1284 x 845 Figma frame and expressed as a share of it, so the
+   composition holds at any viewport: a card's width is its Figma width
+   over 1284, the space before it is the Figma gutter over 1284, and its
+   aspect-ratio is its own width over the row height.
+   ================================================================ */
+.sp__benefits {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, calc(3vw * var(--vfix)), 40px);
+  /* 77px, not a round 80: Figma centres 1047px of content in a 1201px
+     frame, and that is the margin it leaves. */
+  padding: clamp(48px, calc(5.35vw * var(--vfix)), 77px) clamp(20px, calc(5vw * var(--vfix)), 80px);
+  background: #fff;
+}
+
+.sp__benefits-title {
+  margin: 0;
+  width: 100%;
+  font-size: clamp(1.8rem, calc(2.8vw * var(--vfix)), 2.5rem);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--sp-text);
+}
+
+.sp__benefits-grid {
+  display: flex;
+  flex-direction: column;
+  /* 397 - 381 = the 16px gutter between the two rows, tracked as a share
+     of the viewport rather than of this box: a percentage row-gap would
+     resolve against a height that is itself content-derived, which makes
+     it collapse to zero. */
+  gap: clamp(8px, calc(1.111vw * var(--vfix)), 16px);
+  width: 100%;
+  max-width: 1284px;
+}
+
+/* No gap of its own — the gutters are uneven (16, then 14), so each card
+   carries the space that precedes it. */
+.sp__benefits-row {
+  display: flex;
+  width: 100%;
+}
+
+.sp__benefit-card {
+  position: relative;
+  margin: 0 0 0 var(--sp-card-gap, 0);
+  width: var(--sp-card-w, 100%);
+  flex: none;
+  aspect-ratio: var(--sp-card-ratio, 1);
+  border-radius: 24px;
+  overflow: hidden;
+  /* The caption is the only thing above the photo; isolate so the card's
+     own stack never has to out-rank a neighbouring section's. */
+  isolation: isolate;
+}
+
+.sp__benefit-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Figma does not centre-crop these: it gives each card's fill its own
+   rectangle, scaled past the card and pulled off one edge. The four below
+   are those rectangles as shares of the card they sit in; each one's ratio
+   already matches its photograph, so `cover` crops nothing further. (The
+   fifth, "who", fills its card exactly and needs no rule.) */
+.sp__benefit-card--boss .sp__benefit-photo {
+  left: -20.05%;
+  width: 133.51%;
+}
+
+.sp__benefit-card--business .sp__benefit-photo {
+  top: 0.04%;
+  left: -15.89%;
+  width: 131.77%;
+}
+
+.sp__benefit-card--customers .sp__benefit-photo {
+  left: -2.27%;
+  width: 104.53%;
+  height: 111.61%;
+}
+
+/* Figma stretches this one 4% taller than its source ratio; the height is
+   kept so the framing matches, and `cover` takes the difference out of the
+   sides rather than distorting the walker. */
+.sp__benefit-card--bring .sp__benefit-photo {
+  top: -0.06%;
+  left: 0.06%;
+  height: 110.43%;
+}
+
+/* Copy sits in the photo's empty upper band. Every inset below is the
+   Figma text box measured against the card it belongs to, so each block
+   holds its place in the composition as the card scales. The two lines
+   butt together — the 36px title leading is the only space between
+   them. */
+.sp__benefit-text {
+  position: absolute;
+  z-index: 1;
+  top: 4.99%;
+  left: 11.08%;
+  right: 10.82%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  color: #ffffff;
+  text-align: center;
+}
+
+.sp__benefit-title {
+  margin: 0;
+  /* index.css colours every h1–h6 #222, and that beats the white this
+     block inherits — a declaration on the element always wins over an
+     inherited value, so the titles came out near-black on the photos.
+     `inherit` hands them back to .sp__benefit-text. */
+  color: inherit;
+  font-size: clamp(15px, calc(1.39vw * var(--vfix)), 20px);
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.sp__benefit-desc {
+  margin: 0;
+  font-size: clamp(11px, calc(0.83vw * var(--vfix)), 12px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.sp__benefit-card--business .sp__benefit-text { left: 11.46%; right: 11.46%; }
+
+/* Figma gives this one a wider title box than description box (326
+   against 296 of a 491 card) — exactly enough to hold "Know who you are
+   working with" on one line — and centres both 1.5px right of the card. */
+.sp__benefit-card--who .sp__benefit-text { left: 17.11%; right: 16.5%; }
+
+.sp__benefit-card--who .sp__benefit-desc {
+  width: 90.8%;
+  margin-inline: auto;
+}
+
+/* Row two: wider cards, larger type. */
+.sp__benefit-card--customers .sp__benefit-text,
+.sp__benefit-card--bring .sp__benefit-text {
+  top: 8.04%;
+}
+
+.sp__benefit-card--customers .sp__benefit-text { left: 19.41%; right: 19.25%; }
+
+.sp__benefit-card--customers .sp__benefit-title,
+.sp__benefit-card--bring .sp__benefit-title {
+  font-size: clamp(18px, calc(1.67vw * var(--vfix)), 24px);
+  line-height: 1.5;
+}
+
+.sp__benefit-card--customers .sp__benefit-desc,
+.sp__benefit-card--bring .sp__benefit-desc {
+  font-size: clamp(12px, calc(0.97vw * var(--vfix)), 14px);
+}
+
+/* The one right-ranged card — its copy clears the walker and the wagon
+   on the left of the photo. */
+.sp__benefit-card--bring .sp__benefit-text {
+  left: 26.87%;
+  right: 5.09%;
+  text-align: right;
+}
+
+.sp__benefit-card--bring .sp__benefit-desc {
+  width: 74.53%;
+  margin-left: auto;
+}
+
+/* ================================================================
+   A LOOK INSIDE THE APP — Figma 3519:12100
+
+   One section replaces the four alternating feature bands this page
+   used to run: a rail of six tabs picks the screen, and the panel beside
+   it carries the mockup, the heading and three bullets. The design ships
+   the Agenda state only — the other five read from inside.tabs in the
+   locale file.
+   ================================================================ */
+.sp__inside {
+  position: relative;
+  background: #fff;
+  /* The "Explore Pawfront Provider" button scrolls here, and the navbar
+     floats over the page — without this the heading lands underneath it. */
+  scroll-margin-top: clamp(80px, calc(9vw * var(--vfix)), 120px);
+  padding: clamp(48px, calc(7vw * var(--vfix)), 76px) clamp(20px, calc(5vw * var(--vfix)), 80px) clamp(40px, calc(5vw * var(--vfix)), 60px);
+}
+
+.sp__inside-title {
+  margin: 0 0 clamp(24px, calc(3vw * var(--vfix)), 40px);
+  font-size: clamp(1.8rem, calc(2.8vw * var(--vfix)), 2.5rem);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--sp-text);
+}
+
+/* Figma sizes this doodle 40.72 × 68.33 and turns it -144.62°; the
+   export carries those dimensions, so the rotation is all that is left
+   to apply. */
+.sp__inside-arrow {
+  position: absolute;
+  left: 62.5%;
+  top: 15%;
+  width: 40.72px;
+  height: 68.33px;
+  transform: rotate(-144.62deg);
+  pointer-events: none;
+}
+
+.sp__inside-layout {
+  display: grid;
+  grid-template-columns: clamp(160px, 18.2%, 227px) 1fr;
+  gap: clamp(24px, calc(3.7vw * var(--vfix)), 53px);
+  align-items: center;
+  max-width: 1244px;
+  margin: 0 auto;
+}
+
+.sp__inside-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Same pill spec as .sp__chip-item and the old feature tabs: the active
+   state takes its extra border pixel back out of the padding so the rail
+   never shifts as the selection moves. */
+.sp__inside-tab {
+  appearance: none;
+  width: 100%;
+  padding: 10px 22px;
+  border: 1px solid var(--sp-pill-border);
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(14px, calc(1.46vw * var(--vfix)), 21px);
+  font-weight: 500;
+  line-height: 1.62;
+  color: var(--sp-pill-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-sm) var(--ease-out-quart),
+    border-color     var(--dur-sm) var(--ease-out-quart),
+    transform        var(--dur-sm) var(--ease-out-quart);
+}
+
+.sp__inside-tab:hover:not(.sp__inside-tab--active) {
+  border-color: #9a9a9a;
+  transform: translate3d(0, -1px, 0);
+}
+
+.sp__inside-tab--active {
+  padding: 9px 21px;
+  border: 2px solid var(--sp-yellow);
+  background: var(--sp-yellow);
+  font-weight: 600;
+}
+
+/* No fill and no card edge: Figma 3519:12117 is an unfilled frame, so the
+   mockup and the copy sit directly on the section's white. The drop shadow
+   on it there follows the contents' own alpha — which is the phone's
+   shadow, below — rather than outlining a panel. */
+.sp__inside-panel {
+  display: grid;
+  grid-template-columns: clamp(150px, 27.5%, 265px) 1fr;
+  gap: clamp(20px, calc(3.1vw * var(--vfix)), 44px);
+  align-items: center;
+  padding: clamp(20px, calc(2.5vw * var(--vfix)), 36px) clamp(20px, calc(3.3vw * var(--vfix)), 48px);
+}
+
+/* Figma 3519:12118 "Phone Mockup": a 265 x 537 box holding the screen at
+   (19, 25), 228 x 489 with a 16px radius, and the hardware frame inset
+   3.02% / 2.98% / 3.17% (3519:12120). Every figure is a share of that box,
+   so the phone keeps its geometry at any width. */
+.sp__inside-phone {
+  width: 100%;
+  aspect-ratio: 265 / 537;
+  filter: drop-shadow(0 10px 19px rgba(0, 0, 0, 0.25));
+}
+
+.sp__inside-phone .sp__phone-card__frame {
+  inset: auto;
+  left: 3.02%;
+  top: 2.98%;
+  width: 93.96%;
+  height: 93.85%;
+  object-fit: fill;
+}
+
+.sp__inside-screens {
+  position: absolute;
+  left: 7.17%;
+  top: 4.66%;
+  width: 86.04%;
+  height: 91.06%;
+  /* 16px of a 228 x 489 screen, as a share of each side. */
+  border-radius: 7.02% / 3.27%;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.sp__inside-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-out-expo);
+}
+
+.sp__inside-screen--active {
+  opacity: 1;
+}
+
+.sp__inside-copy {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, calc(2.8vw * var(--vfix)), 40px);
+  min-width: 0;
+  animation: sp-fade-in 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sp__inside-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sp__inside-heading {
+  margin: 0;
+  font-size: clamp(1.5rem, calc(2.8vw * var(--vfix)), 2.5rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #262626;
+}
+
+.sp__inside-sub {
+  margin: 0;
+  font-size: clamp(1rem, calc(1.39vw * var(--vfix)), 1.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #404040;
+}
+
+.sp__inside-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sp__inside-point {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: clamp(0.95rem, calc(1.39vw * var(--vfix)), 1.25rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: #404040;
+}
+
+.sp__inside-bullet {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 0.1em;
+}
+
+/* ================================================================
+   PRICING — Figma 3801:288 ("Pricing · desktop (v4)")
+
+   On a #fffef8 ground, 112px top and bottom and a 140px side gutter on the
+   1440 board, so a 1160px column: the heading, two "what Pawfront charges"
+   cards side by side (16px apart), "How it's charged" beside a 420px
+   example booking (64px apart), and a closing line. 40px between blocks.
+
+   Static by request: no scroll-driven or play-through animation.
+   ================================================================ */
+.sp__pricing {
+  background: #fffef8;
+  padding: clamp(64px, calc(7.78vw * var(--vfix)), 112px) clamp(20px, calc(9.72vw * var(--vfix)), 140px);
+  font-family: 'Poppins', sans-serif;
+  color: #222222;
+}
+
+.sp__pricing-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.sp__pricing p,
+.sp__pricing h2,
+.sp__pricing h3 {
+  margin: 0;
+}
+
+.sp__pricing-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sp__pricing-eyebrow {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #34a853;
+}
+
+.sp__pricing-title {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.8px;
+  color: #222222;
+}
+
+.sp__pricing-sub {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #222222;
+}
+
+/* ── What Pawfront charges ── */
+.sp__pricing-charges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sp__charge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px;
+  border: 1px solid #f0f0f0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.sp__charge-rate {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sp__charge-pct {
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -1.68px;
+}
+
+.sp__charge-unit {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sp__charge-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sp__charge-desc {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #767676;
+}
+
+/* The yellow "During launch · CHF 0" stamp, tilted over the 5% card's top
+   right as the board draws it: centred 110px in from the card's right edge
+   and 15px below its top. */
+.sp__pricing-stamp {
+  position: absolute;
+  top: 15px;
+  right: 110px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: #ffe651;
+  color: #222222;
+  white-space: nowrap;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
+  transform: translate(50%, -50%) rotate(-12deg);
+}
+
+.sp__pricing-stamp-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.88px;
+  text-transform: uppercase;
+}
+
+.sp__pricing-stamp-amount {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+}
+
+/* ── How it's charged ── */
+.sp__pricing-how {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+}
+
+.sp__pricing-copy {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sp__pricing-how-title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #222222;
+}
+
+.sp__pricing-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sp__pricing-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.sp__pricing-step-text {
+  max-width: 470px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #222222;
+  padding-top: 4px;
+}
+
+.sp__pricing-num {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: #222222;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.sp__pricing-num--sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  font-size: 12px;
+}
+
+.sp__pricing-num--yellow {
+  background: #ffe651;
+  color: #222222;
+}
+
+/* ── Example booking ── */
+.sp__example {
+  flex: none;
+  width: 420px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid #f0f0f0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.16);
+}
+
+.sp__example-title {
+  margin-bottom: 12px !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #767676;
+}
+
+.sp__example-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.sp__example-row--total {
+  padding-bottom: 0;
+  border-top: 2px solid #222222;
+}
+
+.sp__example-label {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp__example-item {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #222222;
+}
+
+.sp__example-item--strong {
+  font-weight: 600;
+}
+
+.sp__example-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #767676;
+}
+
+.sp__example-amount {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.sp__example-amount--struck s {
+  color: #b8b8b8;
+}
+
+.sp__example-pill {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #e8f6ee;
+  color: #1f9d55;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.sp__example-total {
+  flex: none;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.sp__pricing-foot {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #000000;
+  text-align: center;
+}
+
+/* Narrower desktops and portrait tablets: the example card drops under the
+   steps rather than squeezing them. */
+@media (min-width: 769px) and (max-width: 1100px) and (max-width: 899.98px),
+  (min-width: 769px) and (max-width: 1100px) and (orientation: portrait) {
+  .sp__pricing-how {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 40px;
+  }
+
+  .sp__example {
+    width: 100%;
+    max-width: 520px;
+    align-self: center;
+  }
+}
+
+@keyframes sp-fade-in {
+  from { opacity: 0; filter: blur(4px); }
+  to   { opacity: 1; filter: blur(0); }
+}
+
+@keyframes sp-faq-section-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sp-faq-entry {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ================================================================
+   STEPS
+   ================================================================ */
+.sp__steps {
+  padding: clamp(64px, calc(8vw * var(--vfix)), 100px) clamp(20px, calc(5vw * var(--vfix)), 80px) clamp(64px, calc(8vw * var(--vfix)), 100px);
+}
+
+.sp__steps-header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: var(--sp-shell);
+  margin: 0 auto 44px;
+}
+
+.sp__steps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  max-width: var(--sp-shell);
+  margin: 0 auto;
+}
+
+.sp__step-card {
+  position: relative;
+  background: var(--sp-yellow);
+  border-radius: var(--sp-radius-card);
+  overflow: hidden;
+  aspect-ratio: 630 / 328;
+  padding: clamp(22px, calc(3vw * var(--vfix)), 34px) clamp(20px, calc(3vw * var(--vfix)), 34px);
+}
+
+.sp__step-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 44%;
+}
+
+.sp__step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(30px, calc(3vw * var(--vfix)), 40px);
+  height: clamp(30px, calc(3vw * var(--vfix)), 40px);
+  font-size: clamp(1rem, calc(1.6vw * var(--vfix)), 1.5rem);
+  font-weight: 700;
+  color: #222;
+}
+
+.sp__step-title {
+  margin: 0;
+  font-size: clamp(1.25rem, calc(2vw * var(--vfix)), 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--sp-text);
+}
+
+.sp__step-desc {
+  margin: 0;
+  font-size: clamp(0.82rem, calc(1vw * var(--vfix)), 0.95rem);
+  font-weight: 400;
+  line-height: 1.3;
+  color: rgba(21, 21, 21, 0.85);
+}
+
+.sp__step-mockup {
+  position: absolute;
+  top: 8.5%;
+  right: clamp(20px, calc(3vw * var(--vfix)), 34px);
+  width: 42%;
+  max-width: 265px;
+  z-index: 1;
+}
+
+.sp__step-mockup .sp__phone-card {
+  width: 100%;
+  filter: drop-shadow(0 2px 19px rgba(0, 0, 0, 0.25));
+}
+
+/* ================================================================
+   EARLY ACCESS
+   ================================================================ */
+.sp__early-access {
+  padding: clamp(48px, calc(7vw * var(--vfix)), 80px) clamp(20px, calc(5vw * var(--vfix)), 80px) clamp(24px, calc(4vw * var(--vfix)), 40px);
+}
+
+/* Figma node 2169:20333 — 1280 × 455 card, 72px radius */
+.sp__early-access-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: #f2f2f2;
+  border-radius: var(--sp-radius-early);
+  overflow: hidden;
+  /* The same shell as the steps grid above and the FAQs below, so all
+     three share one left and right edge at every width. A fixed 1280 sat
+     inside them at 1440 and fell short of them on large monitors, where the
+     shell grows with the zoomed page. aspect-ratio keeps the card's
+     proportion at either width. */
+  max-width: var(--sp-shell);
+  margin: 0 auto;
+  aspect-ratio: 1280 / 455;
+}
+
+.sp__early-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(16px, calc(2.5vw * var(--vfix)), 32px);
+  padding: clamp(24px, calc(3.9vw * var(--vfix)), 50px);
+  justify-content: space-between;
+  /* The artwork box starts at 53.125%, but its left ~15% is transparent —
+     the phone itself begins near 62% (Figma 2169:20397). The title of
+     2169:20338 runs to x 740 of 1280 on one line, so with the 50px padding
+     the column needs 63% (706px of text) to hold its 698px on one line. */
+  max-width: 63%;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* Figma 2172:21096: a 53 x 42 mark, 16px gap, 30.76px ExtraBold wordmark. */
+.sp__early-logo {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, calc(1.11vw * var(--vfix)), 16px);
+}
+
+.sp__early-logo-mark {
+  width: clamp(38px, calc(3.68vw * var(--vfix)), 53px);
+  height: auto;
+  transform: scaleX(-1);
+}
+
+.sp__early-logo-text {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(20px, calc(2.14vw * var(--vfix)), 30.76px);
+  font-weight: 800;
+  line-height: 1;
+  color: #000000;
+  white-space: nowrap;
+}
+
+.sp__early-text {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, calc(1.39vw * var(--vfix)), 20px);
+}
+
+.sp__early-title {
+  margin: 0;
+  font-size: clamp(1.6rem, calc(2.5vw * var(--vfix)), 2.25rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #222;
+}
+
+.sp__early-desc {
+  margin: 0;
+  font-size: clamp(0.95rem, calc(1.5vw * var(--vfix)), 1.3rem);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--sp-text-gray);
+  max-width: 652px;
+}
+
+/* Tilted phone artwork — pre-cropped to the card region it occupies in
+   Figma (x 680→1280, y 20→455 of the 1280×455 card), so it pins to the
+   bottom-right corner and scales with the card */
+.sp__early-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46.875%; /* 600 / 1280 */
+  aspect-ratio: 600 / 435;
+  pointer-events: none;
+}
+
+.sp__early-phone img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ================================================================
+   FAQS — new layout: number | question | answer
+   ================================================================ */
+.sp__faqs {
+  background: #fcfcfc;
+  padding: clamp(48px, calc(7vw * var(--vfix)), 100px) clamp(20px, calc(5vw * var(--vfix)), 80px);
+  animation: sp-faq-section-fade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.sp__faqs-inner {
+  max-width: var(--sp-shell);
+  margin: 0 auto;
+}
+
+.sp__faqs-title {
+  margin: 0 0 clamp(28px, calc(3.5vw * var(--vfix)), 40px);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--sp-text);
+  animation: sp-faq-section-fade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.sp__faqs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, calc(2.5vw * var(--vfix)), 40px);
+}
+
+.sp__faqs-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, calc(1.6vw * var(--vfix)), 20px);
+}
+
+.sp__faqs-col:nth-child(1) .sp__faq-item {
+  animation-delay: calc(0.1s * (var(--index, 0) + 1));
+}
+
+/* +2 picks up where the left column's two cards leave off (Figma 2169:20399
+   splits the five questions 2 / 3), so the stagger keeps running down the
+   page instead of restarting. */
+.sp__faqs-col:nth-child(2) .sp__faq-item {
+  animation-delay: calc(0.1s * (var(--index, 0) + 3));
+}
+
+.sp__faq-item {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease;
+  animation: sp-faq-entry 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+.sp__faq-item--open {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.11);
+}
+
+.sp__faq-question {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Poppins', sans-serif;
+  transition: background 0.2s ease;
+}
+
+.sp__faq-question:hover {
+  background: #fafafa;
+}
+
+.sp__faq-num {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(20px, calc(1.8vw * var(--vfix)), 26px);
+  font-weight: 700;
+  color: var(--sp-text);
+  flex-shrink: 0;
+  line-height: 1.4;
+  min-width: 28px;
+}
+
+.sp__faq-qtext {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--sp-text);
+  flex: 1;
+}
+
+.sp__faq-chevron {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: var(--sp-text-gray);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s ease;
+}
+
+.sp__faq-item--open .sp__faq-chevron {
+  transform: rotate(180deg);
+}
+
+/* grid-template-rows rather than max-height — see the full note in
+   HelpSupport.css. Animating to a guessed 600px ceiling made short answers
+   snap open and long ones appear to stall; the grid track interpolates to the
+   real content height, so every answer opens on identical timing. */
+/* minmax(0, Nfr), not a bare `Nfr`: bare `0fr` keeps an `auto` minimum that
+   the answer's 20px bottom padding holds open. */
+.sp__faq-answer-wrap {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows var(--dur-md) var(--ease-out-expo),
+    opacity var(--dur-sm) var(--ease-out-quart),
+    transform var(--dur-md) var(--ease-out-expo);
+  transform: translate3d(0, 8px, 0);
+}
+
+.sp__faq-answer-wrap > * {
+  min-height: 0;
+}
+
+.sp__faq-answer-wrap--open {
+  grid-template-rows: minmax(0, 1fr);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.sp__faq-answer {
+  padding: 0 20px 20px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 150%;
+  color: var(--Grey, #767676);
+  margin: 0;
+}
+
+/* ================================================================
+   RESPONSIVE — large screens (1440px+)
+   ================================================================ */
+@media (min-width: 1600px) {
+  :root {
+    --sp-shell: min(1600px, calc(100% - 120px));
+    --sp-shell-wide: min(1440px, calc(100% - 120px));
+  }
+
+  .sp__hero-subtitle {
+    max-width: 1100px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --sp-shell: min(1760px, calc(100% - 160px));
+    --sp-shell-wide: min(1600px, calc(100% - 160px));
+  }
+}
+
+/* ================================================================
+   RESPONSIVE — tablets / medium
+
+   Guarded off inside the tablet-landscape band, like every other narrow
+   breakpoint below 1400px (see the band's own note at the foot of
+   HomePage.css: what it scales has to be the real desktop composition, not a
+   half-collapsed intermediate).
+
+   It is also what made one iPad render two different layouts. Media queries
+   answer to the layout viewport, and in "Request Desktop Website" Safari lays
+   out at a fixed 980px — so this block applied there while the same tablet in
+   mobile view, at 1180px, took the desktop composition instead. With the
+   guard both modes are inside the band, both skip this block, and the two
+   agree.
+   ================================================================ */
+@media (max-width: 1100px) and (max-width: 899.98px),
+       (max-width: 1100px) and (min-width: 1400.02px),
+       (max-width: 1100px) and (orientation: portrait),
+       (max-width: 1100px) and (max-height: 479.98px){
+  :root {
+    --sp-shell: min(1280px, calc(100% - 48px));
+    --sp-shell-wide: min(1100px, calc(100% - 48px));
+  }
+
+  .sp__partner-intro-inner {
+    grid-template-columns: 1fr clamp(300px, 36.5%, 519px);
+    gap: 40px;
+  }
+}
+
+/* ================================================================
+   RESPONSIVE — Tablet only, section titles (769px – 1024px)
+
+   Band-guarded for the reason given on the ≤1100px block above; landscape
+   tablets take their title size from --tablet-title inside the band.
+   ================================================================ */
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+  .sp__section-title,
+  .sp__hero-title,
+  .sp__early-title,
+  .sp__faqs-title {
+    /* See AboutUs.css: --tablet-title cancels the site-wide #root zoom that
+       HomePage.css applies on tablet landscape. */
+    font-size: var(--tablet-title, 36px);
+  }
+}
+
+
+/* ================================================================
+   RESPONSIVE — tablets, the new photo-card and app-tour sections
+
+   Guarded off inside the tablet-landscape band for the reason given on the
+   ≤1100px block above: there the page renders the real desktop composition
+   under #root's zoom, and only type needs touching.
+   ================================================================ */
+@media (min-width: 769px) and (max-width: 1100px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1100px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1100px) and (max-height: 479.98px) {
+  /* Three cards across leaves each one about 230px wide here, which the
+     captions overrun. Two across, and the rows wrap. */
+  .sp__benefits-grid {
+    gap: 16px;
+  }
+
+  .sp__benefits-row {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  /* The custom properties the JSX sets are taken back here, not
+     overridden inline, so these two declarations are all it costs to
+     drop out of the Figma composition. */
+  .sp__benefit-card {
+    width: calc(50% - 8px);
+    margin-left: 0;
+    aspect-ratio: 360 / 300;
+  }
+
+  /* Two-up leaves the third card of the top row on its own; it takes the
+     full width instead, which reads as a deliberate band rather than an
+     orphan — and echoes its being the widest card of that row in Figma. */
+  .sp__benefit-card--who {
+    width: 100%;
+    aspect-ratio: 736 / 320;
+  }
+
+  /* The Figma fill rectangles are tuned to the desktop card ratios; a
+     portrait card wants a plain centred crop instead. */
+  .sp__benefit-photo,
+  .sp__benefit-card--boss .sp__benefit-photo,
+  .sp__benefit-card--business .sp__benefit-photo,
+  .sp__benefit-card--customers .sp__benefit-photo,
+  .sp__benefit-card--bring .sp__benefit-photo {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-position: center;
+  }
+
+  /* Same scrim the phone layout uses, and for the same reason: the crop is
+     horizontal, so a narrower card gives the caption no extra clear sky. */
+  .sp__benefit-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 46%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0));
+    pointer-events: none;
+  }
+
+  .sp__benefit-text,
+  .sp__benefit-card--business .sp__benefit-text,
+  .sp__benefit-card--who .sp__benefit-text,
+  .sp__benefit-card--customers .sp__benefit-text,
+  .sp__benefit-card--bring .sp__benefit-text {
+    top: 6%;
+    left: 8%;
+    right: 8%;
+    text-align: center;
+  }
+
+  .sp__benefit-title,
+  .sp__benefit-card--customers .sp__benefit-title,
+  .sp__benefit-card--bring .sp__benefit-title {
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  .sp__benefit-desc,
+  .sp__benefit-card--customers .sp__benefit-desc,
+  .sp__benefit-card--bring .sp__benefit-desc {
+    font-size: 13px;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  /* The heading grows into the space the doodle sits in once the section
+     narrows, so it steps aside rather than crossing the last word. */
+  .sp__inside-arrow {
+    display: none;
+  }
+}
+
+/* ================================================================
+   RESPONSIVE — mobile
+   ================================================================ */
+@media (max-width: 768px) {
+  :root {
+    --sp-shell: calc(100% - 32px);
+    --sp-shell-wide: calc(100% - 32px);
+  }
+
+  .sp__hero {
+    padding: 48px 20px 0;
+    gap: 28px;
+  }
+
+  .sp__hero-visual {
+    min-height: 280px;
+  }
+
+  .sp__hero-img {
+    width: clamp(200px, calc(70vw * var(--vfix)), 300px);
+  }
+
+  /* Every two-column section is a centred single column here, so the sideways
+     reveals no longer have a side to come from — they just push the phone off
+     the edge until they land. Rise instead. */
+  .sp__animate--slide-right,
+  .sp__animate--slide-left {
+    transform: translate3d(0, 42px, 0) scale(0.985);
+    filter: blur(8px);
+  }
+
+  /* ── PARTNER INTRO — Figma node 2597:12210 ──
+     The mobile design drops the yellow plate entirely: a bare phone standing
+     on white with its own drop shadow, then one centred column of copy —
+     phone leads, matching the PetParents and Community mobile sections. */
+  .sp__partner-intro {
+    padding: 64px 24px;
+  }
+
+  /* 64px gutters top and bottom, 32px between each of the three blocks —
+     the mock's header ends at 128, the phone runs 160→561, the tags open at
+     594 and the frame closes at 779 of 844. Copy ranges left; only the
+     "BUILT FOR" block re-centres itself. */
+  .sp__partner-intro-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    text-align: left;
+    /* The section's own 24px padding is the gutter here; --sp-shell would
+       inset a further 16px a side and pinch the copy off the mock's 342. */
+    max-width: none;
+  }
+
+  /* The card keeps its centring flexbox but loses the plate itself — no
+     background, no radius, and no ratio of its own so the phone sets height. */
+  .sp__partner-card {
+    order: 2;
+    width: 100%;
+    background: none;
+    border-radius: 0;
+    overflow: visible;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  /* The plate is gone here, so the dot field goes with it — without a ratio to
+     fill, the canvas would collapse onto a tight box behind the phone. */
+  .sp__partner-card .dot-pattern {
+    display: none;
+  }
+
+  /* 198px of the mock's 390 — held as a share of the width so narrower
+     phones shrink the mockup rather than crowding the gutters. */
+  .sp__partner-phone {
+    width: min(198px, calc(51vw * var(--vfix)));
+    filter: drop-shadow(0 20px 20px rgba(0, 0, 0, 0.15));
+  }
+
+  /* Unwrapped so the header can sit above the phone while the trade pills
+     stay below it — .sp__partner-intro-inner's own gap/align-items takes
+     over spacing and centering for all three. */
+  .sp__partner-content {
+    display: contents;
+  }
+
+  .sp__partner-header {
+    order: 1;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .sp__partner-header .sp__section-title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  /* Full gutter-to-gutter, so the second line breaks after "is" as it does in
+     the mock rather than being pinched into a centred 270px column. */
+  .sp__partner-header .sp__section-subtitle {
+    font-size: 12px;
+    line-height: 1.3;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .sp__partner-mobile-carousel {
+    order: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+
+  /* The mobile crop (Figma 3247:12506) is a full 390 × 844 board rather than
+     the desktop strip, so it carries its own breathing room and takes the
+     page's whole width — no margin of its own. */
+  .sp__are-you {
+    margin: 0;
+  }
+
+  /* ── WHAT'S IN IT FOR YOU ──
+     The two Figma rows become one column, and every card takes the same
+     portrait crop so a 379-wide and a 639-wide card read alike here. */
+  .sp__benefits {
+    gap: 28px;
+    padding: 56px 20px;
+  }
+
+  .sp__benefits-grid {
+    gap: 16px;
+  }
+
+  .sp__benefits-title {
+    font-size: clamp(2rem, calc(8vw * var(--vfix)), 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .sp__benefits-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* flex and aspect-ratio arrive as custom properties rather than inline
+     declarations precisely so this block can take them back — an inline
+     `aspect-ratio` would outrank it. */
+  .sp__benefit-card {
+    width: 100%;
+    margin-left: 0;
+    aspect-ratio: 342 / 300;
+  }
+
+  /* The Figma fill rectangles are tuned to the desktop card ratios; a
+     portrait card wants a plain centred crop instead. */
+  .sp__benefit-photo,
+  .sp__benefit-card--boss .sp__benefit-photo,
+  .sp__benefit-card--business .sp__benefit-photo,
+  .sp__benefit-card--customers .sp__benefit-photo,
+  .sp__benefit-card--bring .sp__benefit-photo {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-position: center;
+  }
+
+  /* Each photo shows its full height at any card size — the crop is
+     horizontal — so a portrait card gives the caption no more clear sky
+     than a wide one, and the copy wraps to more lines here. This scrim is
+     what keeps it readable over the subject. */
+  .sp__benefit-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 46%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0));
+    pointer-events: none;
+  }
+
+  .sp__benefit-text,
+  .sp__benefit-card--business .sp__benefit-text,
+  .sp__benefit-card--who .sp__benefit-text,
+  .sp__benefit-card--customers .sp__benefit-text,
+  .sp__benefit-card--bring .sp__benefit-text {
+    top: 6%;
+    left: 7%;
+    right: 7%;
+    text-align: center;
+  }
+
+  .sp__benefit-title,
+  .sp__benefit-card--customers .sp__benefit-title,
+  .sp__benefit-card--bring .sp__benefit-title {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .sp__benefit-desc,
+  .sp__benefit-card--customers .sp__benefit-desc,
+  .sp__benefit-card--bring .sp__benefit-desc {
+    font-size: 12.5px;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  /* ── A LOOK INSIDE THE APP ──
+     The vertical rail turns into a scrolling row of pills above the panel,
+     which then stacks: mockup, heading, bullets. */
+  .sp__inside {
+    padding: 56px 20px;
+  }
+
+  .sp__inside-title {
+    margin-bottom: 24px;
+    font-size: clamp(2rem, calc(8vw * var(--vfix)), 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .sp__inside-arrow {
+    display: none;
+  }
+
+  .sp__inside-layout {
+    display: flex;
+    flex-direction: column;
+    /* Explicit: the desktop rule centres these, which in a column flex
+       container sizes the tab rail to its own content — 677px of pills
+       hanging off both gutters instead of a 350px scroller. */
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  /* Bled to the gutters so the first and last pill can sit flush with the
+     copy either side of the rail. */
+  .sp__inside-tabs {
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+
+  .sp__inside-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sp__inside-tab {
+    flex: none;
+    width: auto;
+    padding: 9px 15px;
+    font-size: 14px;
+    scroll-snap-align: start;
+  }
+
+  .sp__inside-tab--active {
+    padding: 8px 14px;
+  }
+
+  .sp__inside-panel {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 4px 0 0;
+  }
+
+  .sp__inside-mockup {
+    display: flex;
+    justify-content: center;
+  }
+
+  .sp__inside-phone {
+    width: min(198px, calc(52vw * var(--vfix)));
+  }
+
+  .sp__inside-copy {
+    gap: 18px;
+  }
+
+  .sp__inside-heading {
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .sp__inside-sub {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .sp__inside-list {
+    gap: 12px;
+  }
+
+  .sp__inside-point {
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .sp__inside-bullet {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ── PRICING ── one column on a phone. */
+  .sp__pricing {
+    padding: 48px 16px;
+  }
+
+  .sp__pricing-inner {
+    gap: 28px;
+  }
+
+  .sp__pricing-title {
+    font-size: 30px;
+  }
+
+  .sp__pricing-sub {
+    font-size: 18px;
+  }
+
+  .sp__pricing-charges {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .sp__charge {
+    padding: 20px;
+  }
+
+  .sp__charge-pct {
+    font-size: 44px;
+  }
+
+  .sp__charge-unit {
+    font-size: 18px;
+  }
+
+  .sp__charge-title {
+    font-size: 16px;
+  }
+
+  .sp__charge-desc {
+    font-size: 14px;
+  }
+
+  .sp__pricing-stamp {
+    top: 8px;
+    right: 64px;
+    padding: 8px 14px;
+  }
+
+  .sp__pricing-stamp-amount {
+    font-size: 24px;
+  }
+
+  .sp__pricing-how {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+  }
+
+  .sp__pricing-how-title {
+    font-size: 20px;
+  }
+
+  .sp__pricing-step-text {
+    font-size: 15px;
+  }
+
+  .sp__example {
+    width: 100%;
+    padding: 20px;
+  }
+
+  .sp__example-total {
+    font-size: 24px;
+  }
+
+  .sp__pricing-foot {
+    font-size: 18px;
+  }
+
+  /* Matches the Community steps header's mobile scale (.community__section-title/
+     -subtitle) so the three "steps to get started" sections read the same size —
+     this header otherwise falls through to the desktop clamp() unlike
+     .sp__partner-header, which already has its own mobile override. */
+  .sp__steps-header .sp__section-title {
+    font-size: clamp(2rem, calc(8vw * var(--vfix)), 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .sp__steps-header .sp__section-subtitle {
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  /* Mobile: the step card matches the Pet Parents step card (.pp-steps__card)
+     one-to-one — portrait card, copy stacked at the top, one phone centred
+     below and bleeding off the bottom edge. Yellow fill + dark text kept. */
+  .sp__steps-grid {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .sp__step-card {
+    aspect-ratio: 412 / 574;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    border-radius: 24px;
+    padding: clamp(18px, calc(1.75vw * var(--vfix)), 22px);
+  }
+
+  .sp__step-content {
+    position: relative;
+    max-width: none;
+    width: 100%;
+    flex: none;
+    gap: 12px;
+  }
+
+  /* Plain bold numeral, no filled square — matches .pp-steps__number. */
+  .sp__step-number {
+    width: auto;
+    height: auto;
+    justify-content: flex-start;
+    font-size: clamp(20px, calc(1.9vw * var(--vfix)), 24px);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .sp__step-title {
+    font-size: clamp(20px, calc(2.2vw * var(--vfix)), 28px);
+    line-height: 1.22;
+  }
+
+  .sp__step-desc {
+    font-size: clamp(13px, calc(1.15vw * var(--vfix)), 15px);
+    line-height: 1.3;
+  }
+
+  /* Phone centred under the copy, bleeding off the bottom edge — the
+     .pp-steps__mockup geometry. */
+  .sp__step-mockup {
+    position: absolute;
+    left: 50%;
+    right: auto;
+    top: 41.46%;
+    transform: translateX(-50%);
+    width: 64.32%;
+    max-width: none;
+    align-self: auto;
+  }
+
+  .sp__step-card:nth-child(3) .sp__step-mockup {
+    top: 44.25%;
+  }
+
+  /* early access */
+  .sp__early-access-card {
+    flex-direction: column;
+    border-radius: 32px;
+    aspect-ratio: auto;
+  }
+
+  .sp__early-content {
+    max-width: 100%;
+    gap: 20px;
+  }
+
+  /* Stacked under the copy: keep the artwork's own 1200×870 ratio and contain
+     it, so the phone is never cropped at any width. */
+  .sp__early-phone {
+    position: static;
+    width: min(100%, 420px);
+    height: auto;
+    aspect-ratio: 1200 / 870;
+    align-self: center;
+    margin-top: clamp(12px, calc(3vw * var(--vfix)), 24px);
+  }
+
+  .sp__early-phone img {
+    object-fit: contain;
+    object-position: center bottom;
+  }
+
+  /* FAQ stacks to a single column, on the same gutter as PetParents and
+     Community — those pages pad the section once and let the cards run to it. */
+  .sp__faqs {
+    padding: clamp(48px, calc(5.5vw * var(--vfix)), 64px) clamp(20px, calc(5.5vw * var(--vfix)), 80px);
+  }
+
+  /* --sp-shell is `calc(100% - 32px)` here, which would inset the cards a
+     second time inside the section's own padding and leave them narrower than
+     the other two FAQ pages'. */
+  .sp__faqs-inner {
+    max-width: 100%;
+  }
+
+  .sp__faqs-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* FAQs — mobile type, matched to the Community FAQ section's scale so all
+     three pages read the same at phone widths. */
+  .sp__faqs-title {
+    font-size: clamp(2rem, calc(8vw * var(--vfix)), 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .sp__faq-num {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .sp__faq-qtext {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .sp__faq-answer {
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+}
+
+@media (max-width: 480px) {
+  .sp__steps-header .sp__section-title {
+    font-size: clamp(1.5rem, calc(7vw * var(--vfix)), 2rem);
+  }
+
+  .sp__steps-header .sp__section-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .sp__early-access-card {
+    border-radius: 24px;
+  }
+
+  .sp__step-card {
+    border-radius: 22px;
+    padding: 16px;
+  }
+
+  .sp__steps-grid {
+    max-width: 100%;
+    gap: 14px;
+  }
+
+  /* FAQ card spec, kept identical to .pp-faqs__* and the Community FAQ so all
+     three pages read the same at phone widths. */
+  .sp__faqs {
+    padding: 48px 16px;
+  }
+
+  .sp__faqs-title {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .sp__faq-question {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .sp__faq-num {
+    font-size: 16px;
+  }
+
+  .sp__faq-qtext {
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  .sp__faq-answer {
+    padding: 0 14px 14px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .sp__faq-chevron {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ================================================================
+   REDUCED MOTION
+   ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .sp__animate,
+  .sp__inside-copy {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ================================================================
+   FAQS — TABLET (Figma "iPad Pro 11", node 2874:287)
+
+   Both tablet bands share one card spec, read from the --faq-* tokens in
+   index.css; only the column count differs. Landscape keeps the two columns
+   the design shows. Portrait drops to one — this page previously kept two all
+   the way down to 768px, which at 834px leaves roughly 190px of text width and
+   wraps most questions onto four lines; the other FAQ pages already collapse
+   here.
+
+   Placed at the end of the file so these win over the ≤1100px and 769–1024px
+   blocks above, which they refine rather than replace.
+   ================================================================ */
+
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px) {
+  .sp__faqs {
+    padding: var(--faq-section-pad-y) var(--faq-section-pad-x);
+  }
+
+  /* --sp-shell is `calc(100% - 80px)` here, which would add a second 40px
+     gutter inside the section's own padding. The design has one. */
+  .sp__faqs-inner {
+    max-width: 100%;
+  }
+
+  .sp__faqs-title {
+    font-size: var(--faq-title-size);
+    line-height: 1.5;
+    margin-bottom: var(--faq-title-gap);
+  }
+
+  .sp__faqs-grid {
+    grid-template-columns: 1fr;
+    column-gap: var(--faq-col-gap);
+    row-gap: var(--faq-card-gap);
+  }
+
+  .sp__faqs-col {
+    gap: var(--faq-card-gap);
+  }
+
+  .sp__faq-item {
+    border-radius: var(--faq-radius);
+  }
+
+  .sp__faq-question {
+    padding: var(--faq-card-pad-y) var(--faq-card-pad-x);
+    gap: var(--faq-head-gap);
+  }
+
+  .sp__faq-num {
+    font-size: var(--faq-num-size);
+    font-weight: 600;
+    min-width: var(--faq-num-width);
+  }
+
+  .sp__faq-qtext {
+    font-size: var(--faq-q-size);
+    font-weight: 400;
+  }
+
+  .sp__faq-chevron {
+    width: var(--faq-chevron);
+    height: var(--faq-chevron);
+  }
+
+  /* The design's 20px step is measured from the bottom of the question row,
+     but the question button already contributes its own 15px of bottom
+     padding — so only the remaining 5px belongs to the answer. It has to be
+     padding on the answer rather than a gap on the card, because it must
+     collapse with the answer when the card closes. */
+  .sp__faq-answer {
+    padding: calc(var(--faq-answer-gap) - var(--faq-card-pad-y))
+      var(--faq-card-pad-x) var(--faq-card-pad-y);
+    font-size: var(--faq-answer-size);
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TABLET LANDSCAPE — full-screen hero
+
+   Under the band's #root zoom a plain 100svh paints at only --tz of the
+   screen, so divide it back out, as the homepage's pinned stages do.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
+  .sp__hero {
+    min-height: calc(calc(calc(100 * var(--svh)) / var(--tz)) - var(--nav-offset));
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PHONES — What's in it for you (Figma 3592:183 + 3592:239/268/287/293) and
+   A look inside the app (Figma 3592:294)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  .sp__benefits {
+    padding: 64px 24px 56px;
+    gap: 37px;
+  }
+
+  .sp__benefits-title,
+  .sp__inside-title {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* The five cards in the shared phone strip (FeatureCardCarousel), laid out
+     per Figma 3565:20298: the photo across the top, then the title and copy
+     on the card's off-white below it. The photo band takes the phone photos'
+     own 684:538 proportion, so the whole picture shows with nothing cut. The
+     copy area (padding included) is held at the tallest card's — a two-line
+     title over three lines of copy — so every photo in the strip lines up. */
+  .sp__benefits-carousel {
+    width: 100%;
+    --sp-bm-photo-h: calc((var(--fcc-card-w) - 2px) * 538 / 684);
+    --sp-bm-copy-h: 153px;
+    --fcc-card-h: calc(var(--sp-bm-photo-h) + var(--sp-bm-copy-h) + 2px);
+    --fcc-card-pad: 0px;
+    --fcc-card-bg: #fcfcfc;
+    --fcc-card-border: #cecece;
+    --fcc-card-radius: 20px;
+    --fcc-bleed: 24px;
+    --fcc-dots-gap: 24px;
+  }
+
+  .sp__benefit-m {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .sp__benefit-m-photo {
+    flex: 0 0 var(--sp-bm-photo-h);
+    width: 100%;
+    height: var(--sp-bm-photo-h);
+    object-fit: cover;
+    display: block;
+  }
+
+  .sp__benefit-m-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: var(--sp-bm-copy-h);
+    padding: 20px 20px 30px;
+    text-align: left;
+    font-family: 'Poppins', sans-serif;
+    word-break: break-word;
+  }
+
+  .sp__benefit-m-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #262626;
+  }
+
+  .sp__benefit-m-desc {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: #818181;
+  }
+
+  /* ── A look inside the app ── */
+  .sp__inside {
+    padding: 64px 0 94px;
+    gap: 39px;
+  }
+
+  .sp__inside-carousel {
+    --fcc-card-h: 568px;
+    --fcc-card-pad: 20px;
+    --fcc-dots-gap: 39px;
+    --fcc-card-bg: #ffffff;
+    --fcc-card-border: #e5e7eb;
+    --fcc-title: #262626;
+    --fcc-desc: #676452;
+    --fcc-blob: #ffe550;
+  }
+
+  /* Figma 3592:294: copy 20px in, the phone's top at 257 and the circle's
+     at 382 of the 568 card, with the phone running off the card's bottom
+     edge rather than standing on its bottom padding. */
+  .sp__inside-carousel .fcc__card {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    justify-content: flex-start;
+  }
+
+  .sp__inside-carousel .fcc__blob {
+    top: 382px;
+  }
+
+  .sp__inside-carousel .fcc__card-title {
+    font-size: 20px;
+  }
+
+  .sp__inside-carousel .fcc__phone {
+    position: absolute;
+    left: 50%;
+    top: 257px;
+    transform: translateX(-50%);
+  }
+
+  /* 39px either side of the card, as the board spaces title, card and dots. */
+  .sp__inside-title {
+    margin-bottom: 39px;
+  }
+
+  .sp__inside-m-sub {
+    margin: 0 0 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #676452;
+  }
+
+  .sp__inside-m-list {
+    margin: 0;
+    padding-left: 18px;
+    list-style: disc;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: #676452;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STEPS ON PHONES — Figma 3924:533 ("How Pawfront app works"), shared by the
+   Pet Parents, Service Provider and Community steps so the three read alike.
+   A 342 x 440 card: copy 28px down and 34px in (18px numeral, 16px title,
+   12px line), the 265px phone at 149px from the top running off the card's
+   bottom edge. Each page keeps its own card colour.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sp__steps {
+    padding-top: 42px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  /* No --sp-shell inset: the section's 24px is the gutter. */
+  .sp__steps-header {
+    gap: 8px;
+    max-width: none;
+    margin-bottom: 24px;
+  }
+
+  .sp__steps-header .sp__section-title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  .sp__steps-header .sp__section-subtitle {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .sp__steps-grid {
+    max-width: 342px;
+    gap: 16px;
+  }
+
+  .sp__step-card {
+    aspect-ratio: auto;
+    height: 440px;
+    padding: 28px 34px;
+    border-radius: 24px;
+  }
+
+  .sp__step-content {
+    gap: 10px;
+  }
+
+  /* The board gives the numeral a 16px row. */
+  .sp__step-number {
+    height: 16px;
+    font-size: 18px;
+    line-height: 16px;
+  }
+
+  .sp__step-title {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  /* 4px under the title, not the 10 between the numeral and the title. */
+  .sp__step-desc {
+    margin-top: -6px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .sp__step-mockup,
+  .sp__step-card:nth-child(3) .sp__step-mockup {
+    left: 34px;
+    right: auto;
+    top: 149px;
+    transform: none;
+    width: 265px;
+    max-width: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STAY-UP-TO-DATE CARD ON PHONES — Figma 3899:432. The same card on every page
+   (Community's is 3365:19538): a flat #f2f2f2 card, 20px padding and 20px
+   gaps, the cat mark beside the name in 16px ExtraBold, a 20px title on a
+   34px line, a 12px line under it, and a 44px button. No phone image.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sp__early-access {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  /* No --sp-shell inset: the section's 20px is the gutter. */
+  .sp__early-access .sp__early-access-card {
+    max-width: none;
+    margin: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    padding: 20px;
+    border-radius: 24px;
+    background: #f2f2f2;
+    overflow: hidden;
+  }
+
+  .sp__early-access .sp__early-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    max-width: none;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+  }
+
+  .sp__early-access .sp__early-logo {
+    gap: 9px;
+    height: 30px;
+  }
+
+  .sp__early-access .sp__early-logo-mark {
+    width: 32px;
+    height: 25px;
+  }
+
+  .sp__early-access .sp__early-logo-text {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 27.14px;
+  }
+
+  .sp__early-access .sp__early-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sp__early-access .sp__early-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 34px;
+    letter-spacing: normal;
+    color: #222222;
+  }
+
+  .sp__early-access .sp__early-desc {
+    margin: 0;
+    max-width: none;
+    font-size: 12px;
+    line-height: 1.3;
+    color: #767676;
+  }
+
+  .sp__early-access .sp__early-phone {
+    display: none;
+  }
+
+  /* 44px, as drawn — under the site-wide register pill's 52 (index.css,
+     !important), so this has to be too. Text stays at the phone's 15px. */
+  html .sp__early-access .pf-register-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    width: fit-content !important;
+    height: 44px !important;
+    padding: 0 16px !important;
+  }
+}

@@ -1,0 +1,729 @@
+.legal-page {
+  width: 100%;
+  background-color: #fafafa;
+  padding: 0;
+}
+
+.legal-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 80px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* Page Heading */
+.legal-heading {
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #000000;
+  margin: 0;
+  padding: 60px 0 0 0;
+  text-align: left;
+}
+
+/* Tabs Container */
+.tabs-container {
+  display: flex;
+  width: 100%;
+  border-bottom: none;
+}
+
+.tabs-wrapper {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  width: 100%;
+  border-bottom: 1px solid #e0e0e0;
+  overflow-x: auto;
+}
+
+.tab-button {
+  flex: 0 0 auto;
+  padding: 16px 20px;
+  border: none;
+  border-bottom: 2px solid #e0e0e0;
+  background-color: transparent;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #b7b7b7;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--dur-sm) var(--ease-out-quart),
+    border-bottom-color var(--dur-sm) var(--ease-out-quart);
+}
+
+.tab-button:hover {
+  color: #666666;
+}
+
+.tab-button.active {
+  color: #000000;
+  border-bottom-color: #ffe651;
+  font-weight: 500;
+}
+
+/* Update Status Chip */
+.update-status-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 26px;
+  background-color: #fafafa;
+  border: 1px solid #c9c9c9;
+  border-radius: 999px;
+  width: fit-content;
+}
+
+.clock-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.update-text {
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #000000;
+  white-space: nowrap;
+}
+
+/* Policy Content */
+.policy-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.policy-header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.policy-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #000000;
+  margin: 0;
+  padding: 0;
+}
+
+.effective-date {
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #717171;
+  margin: 0;
+  padding: 0;
+}
+
+.policy-introduction {
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #717171;
+  margin: 0;
+  padding: 0;
+}
+
+/* Policy Sections */
+.policy-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-heading {
+  font-family: 'Poppins', sans-serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #000000;
+  margin: 0;
+  padding: 0;
+}
+
+.section-content {
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #717171;
+  margin: 0;
+  padding: 0;
+}
+
+.section-list {
+  list-style-type: disc;
+  margin: 0;
+  padding-left: 25.5px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #717171;
+}
+
+.section-list li {
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.section-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  .legal-container {
+    padding: 0 40px;
+  }
+
+  .tabs-wrapper {
+    gap: 0;
+  }
+
+  .tab-button {
+    padding: 14px 16px;
+    font-size: 16px;
+  }
+
+  .tab-button.active {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+  .legal-heading,
+  .policy-title {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .legal-page {
+    padding: 20px 0;
+  }
+
+  .legal-container {
+    padding: 0 20px;
+    gap: 30px;
+  }
+
+  .legal-heading {
+    font-size: 32px;
+  }
+
+  .tab-button {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  .tab-button.active {
+    font-size: 16px;
+  }
+
+  .update-status-chip {
+    padding: 12px 20px;
+    flex-wrap: wrap;
+  }
+
+  .policy-title {
+    font-size: 18px;
+  }
+
+  .section-heading {
+    font-size: 18px;
+  }
+
+  .policy-introduction,
+  .section-content {
+    font-size: 15px;
+  }
+
+  .update-text {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .legal-container {
+    padding: 0 16px;
+    gap: 20px;
+  }
+
+  .legal-heading {
+    font-size: 28px;
+  }
+
+  .tabs-wrapper {
+    gap: 0;
+  }
+
+  .tab-button {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .tab-button.active {
+    font-size: 14px;
+  }
+
+  .update-status-chip {
+    padding: 10px 16px;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .policy-title {
+    font-size: 16px;
+  }
+
+  .section-heading {
+    font-size: 16px;
+  }
+
+  .policy-introduction,
+  .section-content {
+    font-size: 14px;
+  }
+
+  .update-text {
+    font-size: 12px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Terms of Usage — the long, numbered document
+   Same type scale as the policies above (17px body, #717171 copy, 21px
+   headings), with the clause numbers held in their own column so every
+   clause's text starts on one left edge however long its number is.
+   ══════════════════════════════════════════════════════ */
+.terms-doc {
+  --terms-num-w: 4.4em; /* fits "9.2.12" with room to spare */
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* In-page jumps land clear of the floating nav. */
+.terms-doc [id] {
+  scroll-margin-top: calc(var(--nav-offset) + 16px);
+}
+
+.terms-link {
+  color: #02a29f;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+/* ── Contents ── */
+.terms-toc {
+  border: 1px solid #e0e0e0;
+  border-radius: 24px;
+  background: #ffffff;
+  padding: 28px 32px;
+}
+
+.terms-toc__title {
+  margin: 0 0 18px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #000000;
+}
+
+.terms-toc__groups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 48px;
+}
+
+.terms-toc__group {
+  break-inside: avoid;
+  margin: 0 0 18px;
+}
+
+.terms-toc__group-link,
+.terms-toc__link {
+  display: grid;
+  align-items: baseline;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color 0.2s ease;
+}
+
+.terms-toc__group-link {
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #000000;
+}
+
+/* Labels ("Part A", "Annex 3") share one column width, so the titles after
+   them line up down the list. */
+.terms-toc__label {
+  min-width: 4.6em;
+  color: #02a29f;
+  font-weight: 600;
+}
+
+.terms-toc__sections {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 0 0 calc(4.6em + 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.terms-toc__group:not(:has(.terms-toc__label)) .terms-toc__sections {
+  padding-left: 0;
+}
+
+.terms-toc__link {
+  grid-template-columns: 2.2em 1fr;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #717171;
+}
+
+.terms-toc__num {
+  font-variant-numeric: tabular-nums;
+  color: #9a9a9a;
+}
+
+.terms-toc__group-link:hover,
+.terms-toc__link:hover,
+.terms-toc__link:hover .terms-toc__num {
+  color: #02a29f;
+}
+
+.terms-toc__group-link:focus-visible,
+.terms-toc__link:focus-visible,
+.terms-back:focus-visible,
+.terms-link:focus-visible {
+  outline: 2px solid #02a29f;
+  outline-offset: 2px;
+}
+
+/* ── Parts, sections, clauses ── */
+.terms-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 28px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.terms-group__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #000000;
+}
+
+.terms-section-title,
+.terms-subheading {
+  display: grid;
+  grid-template-columns: var(--terms-num-w) 1fr;
+  align-items: baseline;
+  margin: 0;
+  color: #000000;
+}
+
+.terms-section-title {
+  margin-top: 12px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.terms-subheading {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.terms-section-title__num,
+.terms-subheading__num,
+.terms-clause__num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A heading without a number still starts on the text column. */
+.terms-subheading > span:only-child {
+  grid-column: 2;
+}
+
+.terms-minor {
+  margin: 6px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #000000;
+}
+
+.terms-lead,
+.terms-p,
+.terms-clause__text,
+.terms-list {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #717171;
+}
+
+.terms-lead {
+  font-style: italic;
+}
+
+.terms-clause {
+  display: grid;
+  grid-template-columns: var(--terms-num-w) 1fr;
+  align-items: baseline;
+}
+
+.terms-clause__num {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #222222;
+}
+
+/* (a) (b) (c) under a clause sit on that clause's text column. */
+.terms-clause--sub {
+  padding-left: var(--terms-num-w);
+  grid-template-columns: 2.4em 1fr;
+}
+
+.terms-list {
+  padding-left: calc(var(--terms-num-w) + 1.1em);
+  list-style: '–  ';
+}
+
+.terms-list li + li {
+  margin-top: 6px;
+}
+
+/* ── Tables ── */
+.terms-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.terms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #555555;
+  text-align: left;
+}
+
+.terms-table th,
+.terms-table td {
+  padding: 12px 16px;
+  vertical-align: top;
+  border-bottom: 1px solid #ececec;
+}
+
+.terms-table tbody tr:last-child th,
+.terms-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.terms-table thead th {
+  background: #f4f4f4;
+  font-weight: 600;
+  color: #000000;
+  white-space: nowrap;
+}
+
+.terms-table tbody th,
+.terms-table td:first-child {
+  font-weight: 500;
+  color: #222222;
+}
+
+/* Two-column tables are term → meaning: hold the term column narrow. */
+.terms-table--cols-2 td:first-child,
+.terms-table--meta tbody th {
+  width: 28%;
+  min-width: 160px;
+}
+
+/* The wide reason tables keep readable columns and scroll sideways on
+   narrow screens instead of crushing to a word per line. */
+.terms-table--cols-4,
+.terms-table--cols-5,
+.terms-table--cols-6 {
+  min-width: 760px;
+}
+
+/* ── Note boxes ── */
+.terms-box {
+  border-left: 4px solid #02a29f;
+  border-radius: 12px;
+  background: #eef9f8;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.terms-box__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #000000;
+}
+
+.terms-box__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #555555;
+}
+
+.terms-back {
+  align-self: flex-end;
+  font-size: 14px;
+  font-weight: 500;
+  color: #02a29f;
+  text-decoration: none;
+}
+
+.terms-back:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .terms-toc__groups { columns: 1; }
+}
+
+@media (max-width: 768px) {
+  .terms-doc { --terms-num-w: 3.6em; }
+  .terms-toc { padding: 20px 18px; border-radius: 18px; }
+  .terms-group__title { font-size: 20px; }
+  .terms-section-title { font-size: 18px; }
+  .terms-subheading,
+  .terms-minor { font-size: 16px; }
+  .terms-lead,
+  .terms-p,
+  .terms-clause__text,
+  .terms-clause__num,
+  .terms-list { font-size: 15px; }
+  .terms-toc__group-link { font-size: 16px; }
+  .terms-toc__link { font-size: 14px; }
+  .terms-toc__sections { padding-left: 0; }
+  .terms-table { font-size: 14px; }
+  .terms-table th,
+  .terms-table td { padding: 10px 12px; }
+  .terms-table--cols-2 td:first-child,
+  .terms-table--meta tbody th { min-width: 120px; }
+}
+
+/* "To top" pill for the long Terms of Usage: dark slate, white label and
+   arrow, fixed bottom right; fades in once the reader is a screen down. */
+.legal-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px 12px 18px;
+  border: none;
+  border-radius: 999px;
+  background: #2a2e3b;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+}
+
+.legal-to-top--visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.legal-to-top:hover {
+  background: #3a3f4f;
+}
+
+.legal-to-top:focus-visible {
+  outline: 2px solid #02a29f;
+  outline-offset: 3px;
+}
+
+.legal-to-top svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 768px) {
+  .legal-to-top {
+    right: 16px;
+    padding: 10px 18px 10px 14px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-to-top { transition: none; }
+}
+
+/* Each policy ships pre-rendered in its own panel; only the active one shows.
+   `contents` keeps the panel out of the layout, so its children sit straight
+   in .policy-content's gap-based column, exactly as before. */
+.legal-panel { display: contents; }
+.legal-panel[hidden] { display: none; }

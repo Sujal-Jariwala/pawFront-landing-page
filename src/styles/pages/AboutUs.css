@@ -1,0 +1,1803 @@
+/* ═══════════════════════════════════════════════════
+   ABOUT US PAGE STYLES — Figma "About Us" design
+   (node 2524:17778 · desktop reference width 1440px)
+   ═══════════════════════════════════════════════════ */
+
+:root {
+  --primary-yellow: #ffe550;
+  --light-yellow-bg: #fffce9;
+  --black: #000000;
+  --grey: #767676;
+  --text-grey: #818181;
+  --light-border: #e0e0e0;
+  --chip-border: #cecece;
+  --font-family: 'Poppins', sans-serif;
+  --page-gutter: clamp(1rem, calc(4vw * var(--vfix)), 5rem);
+  --section-gap: clamp(3rem, calc(7vw * var(--vfix)), 6.25rem);
+  --card-radius: 24px;
+  --card-shadow: 0 22px 60px rgba(17, 17, 17, 0.08);
+}
+
+.about-us {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  font-family: var(--font-family);
+  background: #ffffff;
+  color: var(--black);
+  overflow-x: clip;
+}
+
+.about-us section {
+  box-sizing: border-box;
+}
+
+.about-us *,
+.about-us *::before,
+.about-us *::after {
+  box-sizing: border-box;
+}
+
+/* ═══════════════════════════════════════════════════
+   ENTRY REVEALS
+   Elements with [data-reveal] get .is-visible from an
+   IntersectionObserver; rv-* classes pick the motion.
+   ═══════════════════════════════════════════════════ */
+
+/* Curves and durations come from the shared motion system (src/styles/motion.css)
+   so this page glides on exactly the same timing as the rest of the site. */
+.rv-up,
+.rv-left,
+.rv-right,
+.rv-pop {
+  opacity: 0;
+  transition:
+    opacity   var(--dur-lg) var(--ease-out-expo),
+    transform var(--dur-xl) var(--ease-out-expo),
+    filter    var(--dur-lg) var(--ease-out-expo);
+  transition-delay: var(--rv-delay, 0s);
+  will-change: opacity, transform;
+}
+
+/* translate3d (not translateY) to force GPU compositing, plus a slight scale
+   and defocus so elements settle into place rather than sliding flatly. */
+.rv-up    { transform: translate3d(0, 42px, 0) scale(0.985); filter: blur(8px); }
+.rv-left  { transform: translate3d(-56px, 0, 0) scale(0.99); filter: blur(6px); }
+.rv-right { transform: translate3d(56px, 0, 0) scale(0.99); filter: blur(6px); }
+
+.rv-pop {
+  transform: scale(0.72);
+  transition:
+    opacity   var(--dur-md) var(--ease-out-quart),
+    transform var(--dur-lg) var(--ease-spring);
+  transition-delay: var(--rv-delay, 0s);
+}
+
+.rv-up.is-visible,
+.rv-left.is-visible,
+.rv-right.is-visible,
+.rv-pop.is-visible {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* ═══════════════════════════════════════════════════
+   HERO
+   ═══════════════════════════════════════════════════ */
+
+.au-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 80px 197px;
+  text-align: center;
+}
+
+.au-hero-title {
+  font-family: var(--font-family);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--black);
+  margin: 0;
+}
+
+.au-hero-description {
+  font-family: var(--font-family);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--grey);
+  text-align: center;
+  max-width: 1042px;
+  margin: 16px 0 0;
+}
+
+.au-hero-image-wrap {
+  width: 1140px;
+  max-width: 100%;
+  height: 400px;
+  margin-top: 60px;
+  overflow: hidden;
+}
+
+.au-hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 49%;
+}
+
+/* ═══════════════════════════════════════════════════
+   STORY — WHY WE EXIST (yellow band)
+   ═══════════════════════════════════════════════════ */
+
+.au-story {
+  background: #ffe651;
+  padding: 120px 80px 80px;
+}
+
+.au-story-inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 35px;
+}
+
+.au-story-quote {
+  display: block;
+  width: 123px;
+  height: 94.5px;
+}
+
+.au-story-text {
+  width: 100%;
+  font-family: var(--font-family);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 42px;
+  color: var(--black);
+}
+
+.au-story-text p {
+  line-height: inherit; /* the global `p { line-height: 1.6 }` would override inheritance */
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   VALUES — WHAT WE STAND FOR
+   Sticky scroll story: the chapter is tall, the stage
+   pins, and JS slides the cards in from the sides as
+   the user scrolls (mobile/reduced-motion get .static).
+   ═══════════════════════════════════════════════════ */
+
+.au-values-chapter {
+  height: calc(320vh * var(--vfix));
+}
+
+.au-values-stage {
+  position: sticky;
+  top: 0;
+  height: calc(calc(100 * var(--dvh)) * var(--vfix));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 80px; /* keep content clear of the sticky navbar */
+  overflow: hidden;
+}
+
+.au-values-chapter:not(.static) .au-values {
+  width: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.au-values-chapter:not(.static) .au-values-title,
+.au-values-chapter:not(.static) .au-value-card {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.au-values-chapter.static {
+  height: auto;
+}
+
+.au-values-chapter.static .au-values-stage {
+  position: static;
+  height: auto;
+  padding-top: 0;
+  overflow: visible;
+}
+
+/* shorter screens: compact the pinned content so it fits the stage */
+@media (max-height: 760px) and (min-width: 769px) and (max-width: 899.98px),
+       (max-height: 760px) and (min-width: 769px) and (min-width: 1400.02px),
+       (max-height: 760px) and (min-width: 769px) and (orientation: portrait),
+       (max-height: 760px) and (min-width: 769px) and (max-height: 479.98px){
+  .au-values-chapter:not(.static) .au-values { gap: 32px; }
+  .au-values-chapter:not(.static) .au-values-title { font-size: 32px; line-height: 1.3; }
+  .au-values-chapter:not(.static) .au-values-grid { gap: 20px; }
+  .au-values-chapter:not(.static) .au-value-card { padding: 20px 24px; }
+  .au-values-chapter:not(.static) .au-value-card h3 { font-size: 20px; }
+  .au-values-chapter:not(.static) .au-value-card p { font-size: 14px; line-height: 1.5; }
+}
+
+.au-values {
+  background: #ffffff;
+  padding: 100px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+}
+
+.au-values-title {
+  font-family: var(--font-family);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--black);
+  text-align: center;
+  margin: 0;
+}
+
+.au-values-grid {
+  width: 100%;
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+  align-items: stretch;
+}
+
+.au-value-card {
+  background: #ffffff;
+  border: 1px solid #e1e1e1;
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.au-value-card h3 {
+  font-family: var(--font-family);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--black);
+  margin: 0;
+}
+
+.au-value-card p {
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #757575;
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION HEADER (shared: Products / Team)
+   ═══════════════════════════════════════════════════ */
+
+.au-section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.au-section-header h2 {
+  font-family: var(--font-family);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--black);
+  margin: 0;
+}
+
+.au-section-header p {
+  font-family: var(--font-family);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--text-grey);
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   PRODUCTS — WHAT WE BUILD
+   ═══════════════════════════════════════════════════ */
+
+.au-products {
+  background: #ffffff;
+  padding: 100px 80px 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 60px;
+  overflow: clip;
+}
+
+.au-products-row {
+  display: flex;
+  gap: 66px;
+  align-items: flex-start;
+  justify-content: center;
+  perspective: 1400px;
+}
+
+/* cards flip in one by one, left to right, once the row scrolls into view */
+.au-products-row .au-product-card {
+  opacity: 0;
+  transform: rotateY(-90deg) scale(0.95);
+  transition:
+    opacity 0.5s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 0.22s);
+  backface-visibility: hidden;
+  will-change: opacity, transform;
+}
+
+.au-products-row.is-visible .au-product-card {
+  opacity: 1;
+  transform: none;
+}
+
+.au-product-card {
+  width: 382px;
+  background: #ffffff;
+  border: 1px solid var(--light-border);
+  /* Figma 2524:17828. The only rule that sets it, so mobile, tablet and
+     desktop all take this one value — the --pro card included, since it adds
+     its gradient over this class rather than replacing it. */
+  border-radius: 24px;
+  padding: 24px 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.au-product-platform {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: 1.2px;
+  color: var(--grey);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.au-product-platform--dark {
+  color: var(--black);
+}
+
+.au-product-name {
+  font-family: var(--font-family);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: normal;
+  color: var(--black);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.au-product-desc {
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--grey);
+  margin: 0;
+}
+
+.au-product-desc--pro {
+  color: #73591a;
+}
+
+/* cropped phone mock at the bottom of the first two cards.
+   342px at the 382px design width; calc keeps it shrinkable on mobile.
+
+   The phone inside is sized and offset in % of THIS box's width, so the crop
+   geometry scales with the card. The window's height has to scale with it too
+   — a fixed px height kept exposing more of the (shrunk) phone on a narrower
+   card until it met the card's bottom edge as a hard horizontal cut through
+   the icons. aspect-ratio 344/212 = the design box, so the peek stays
+   identical at every card size. */
+.au-product-mock {
+  position: relative;
+  width: calc(100% + 10px);
+  aspect-ratio: 344 / 212;
+  margin-right: -10px;
+  overflow: hidden;
+  flex: none;
+}
+
+/* Safari 15.0–15.3 shipped aspect-ratio with flex-item bugs; the CSS floor is
+   safari15, so give that sliver a fixed height matching the design box. */
+@supports not (aspect-ratio: 1) {
+  .au-product-mock {
+    height: 212px;
+  }
+}
+
+.au-product-phone {
+  position: absolute;
+  width: 312.2%;
+  height: auto;
+  max-width: none;
+  left: -104.73%;
+  top: -41.65%;
+}
+
+/* third card — yellow gradient + browser-window mock */
+.au-product-card--pro {
+  position: relative;
+  height: 424px;
+  border: none;
+  background: linear-gradient(133deg, #fdec89 4.5%, #e9c90b 115.5%);
+  overflow: hidden;
+}
+
+.au-product-pro-top {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.au-browser-clip {
+  position: absolute;
+  left: 60px;
+  top: 237.5px;
+  width: 322px;
+  height: 187px;
+  overflow: hidden;
+  border-top-left-radius: 12px;
+  border-bottom-right-radius: 8px;
+  filter: drop-shadow(-2px -1px 6.5px rgba(0, 0, 0, 0.09));
+}
+
+.au-browser {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1200px;
+  height: 600px;
+  background: #ffffff;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.au-browser-tabbar {
+  height: 40px;
+  flex: none;
+  background: #f2f2f2;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px 0;
+}
+
+.au-browser-chevron {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.au-browser-tab {
+  height: 32px;
+  background: #ffffff;
+  border-radius: 8px 8px 0 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+.au-browser-favicon {
+  width: 21px;
+  height: 16px;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.au-browser-navbar {
+  height: 48px;
+  flex: none;
+  border-bottom: 1px solid var(--light-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+}
+
+.au-browser-navbar .au-browser-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.au-browser-navbar .au-browser-icon + .au-browser-icon {
+  margin-left: -4px; /* nav icons sit in an 8px-gap group, tighter than the 12px bar gap */
+}
+
+.au-browser-address {
+  flex: 1;
+  min-width: 1px;
+  height: 32px;
+  background: #f1f3f4;
+  border-radius: 16px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #70757a;
+}
+
+.au-browser-spacer {
+  width: 40px;
+  height: 32px;
+  flex: none;
+}
+
+.au-browser-viewport {
+  flex: 1;
+  background: #fff6c3;
+}
+
+/* ═══════════════════════════════════════════════════
+   COMPANY — SMALL TEAM. SWISS MADE. FOUNDER-LED.
+   ═══════════════════════════════════════════════════ */
+
+.au-company {
+  background: linear-gradient(180deg, #04b5b1 0%, #008785 110.37%);
+  padding: 80px;
+}
+
+.au-company-inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+}
+
+.au-company-copy {
+  flex: 1;
+  min-width: 1px;
+  padding-right: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 48px;
+  color: #ffffff;
+}
+
+.au-company-copy h2 {
+  font-family: Helvetica, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 80px;
+  font-weight: 400;
+  line-height: 0.93;
+  color: #ffffff;
+  max-width: 624px;
+  margin: 0;
+}
+
+.au-company-copy p {
+  font-family: var(--font-family);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #ffffff;
+  max-width: 624px;
+  margin: 0;
+}
+
+/* Figma text box is 624px and overlaps the 120px column gap slightly.
+   Only force it once the copy column is actually wide enough — below
+   1400px the fixed width ran underneath the fact card */
+@media (min-width: 1400px) and (max-width: 899.98px),
+       (min-width: 1400px) and (min-width: 1400.02px),
+       (min-width: 1400px) and (orientation: portrait),
+       (min-width: 1400px) and (max-height: 479.98px){
+  .au-company-copy p {
+    width: 624px;
+    max-width: none;
+  }
+}
+
+.au-fact-card {
+  width: 560px;
+  height: 578px;
+  flex: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 40px;
+  background: linear-gradient(129.93deg, #02a6a3 7.46%, #008e8c 90.39%);
+  padding: 39px 64px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.au-fact-list {
+  width: 432px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: 0;
+}
+
+.au-fact-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.au-fact-row:not(:last-child)::after {
+  content: '';
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.125);
+}
+
+.au-fact-row dt {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: normal;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.au-fact-row dd {
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   PET WELFARE PLEDGE
+   ═══════════════════════════════════════════════════ */
+
+.au-pledge {
+  /* Flush under the teal company section, as the design draws it. */
+  padding: 0;
+}
+
+/* Full width at the photo's own 2:1. The copy starts 47.9% across and runs
+   45.9% wide, centred vertically; --pu is one 1440-board px at the current
+   width (held to 1.6x on very wide screens), so the type keeps its place
+   against the photo as the page widens. */
+.au-pledge-card {
+  --pu: min(1.6px, calc(100vw * var(--vfix) / 1440));
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: #cd8f60;
+  display: flex;
+  align-items: center;
+}
+
+/* Mirrored: the source photo has the woman on the right. */
+.au-pledge-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scaleX(-1);
+}
+
+/* Yellow crown doodle on the puppy's head — Figma 3828:211, 73 x 63 at
+   (324, 188.5) on the 1440 x 720 photo. The vector is exported in its drawn
+   orientation, so it needs no rotation here. */
+.au-pledge-crown {
+  position: absolute;
+  z-index: 1;
+  left: 22.5%;
+  top: 26.18%;
+  width: 5.07%;
+  height: auto;
+  aspect-ratio: 73 / 63;
+  fill: none;
+  stroke: #ffcc00;
+  stroke-width: 5;
+  pointer-events: none;
+}
+
+.au-pledge-text {
+  position: relative;
+  z-index: 1;
+  margin-left: 47.92%;   /* Figma: x 690 of 1440 */
+  width: 46.46%;         /* 669 */
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--pu));
+  color: #ffffff;
+}
+
+.au-pledge-card h2 {
+  font-family: var(--font-family);
+  font-size: max(22px, calc(40 * var(--pu)));
+  font-weight: 500;
+  line-height: 1.2;
+  color: #ffffff;
+  margin: 0;
+}
+
+.au-pledge-card p {
+  font-family: var(--font-family);
+  font-size: max(13px, calc(17 * var(--pu)));
+  font-weight: 400;
+  line-height: max(1.45em, calc(26 * var(--pu)));
+  color: #ffffff;
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   CONTACT — LET'S TALK
+   ═══════════════════════════════════════════════════ */
+
+.au-contact {
+  padding: 100px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.au-contact-title-wrap {
+  position: relative;
+}
+
+.au-contact-title {
+  font-family: var(--font-family);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--black);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.au-contact-arrow {
+  position: absolute;
+  left: -103px;
+  top: -21px;
+  width: 83px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.au-contact-arrow img {
+  width: 43px;
+  height: 88.85px;
+  transform: rotate(40.02deg) scaleY(-1);
+}
+
+.au-contact-chips {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.au-contact-chip {
+  background: #ffffff;
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+  padding: 16px 26px;
+  font-family: var(--font-family);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #262626;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.au-contact-chip:hover {
+  background: #f7f7f7;
+  text-decoration: none;
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════ */
+
+@media (max-width: 1350px) and (max-width: 899.98px),
+       (max-width: 1350px) and (min-width: 1400.02px),
+       (max-width: 1350px) and (orientation: portrait),
+       (max-width: 1350px) and (max-height: 479.98px){
+  .au-products-row {
+    gap: 32px;
+  }
+
+  .au-company-copy {
+    padding-right: 60px;
+  }
+
+  .au-company-copy h2 {
+    font-size: 64px;
+  }
+}
+
+@media (max-width: 1350px) and (max-width: 899.98px),
+       (max-width: 1350px) and (min-width: 1400.02px),
+       (max-width: 1350px) and (orientation: portrait),
+       (max-width: 1350px) and (max-height: 479.98px){
+  .au-company-copy h2 {
+    font-size: 60px;
+  }
+}
+
+@media (max-width: 1240px) and (max-width: 899.98px),
+       (max-width: 1240px) and (min-width: 1400.02px),
+       (max-width: 1240px) and (orientation: portrait),
+       (max-width: 1240px) and (max-height: 479.98px){
+  .au-products-row {
+    flex-wrap: wrap;
+  }
+
+  .au-company-inner {
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .au-company-copy {
+    padding-right: 0;
+  }
+
+  .au-company-copy h2 {
+    font-size: 52px;
+    line-height: 1;
+  }
+
+  .au-fact-card {
+    width: min(560px, 100%);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  .au-hero {
+    padding: 40px 40px 120px;
+  }
+
+  .au-story {
+    padding: 80px 40px 60px;
+  }
+
+  .au-values,
+  .au-products,
+  .au-company,
+  .au-contact {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .au-products-row {
+    gap: 24px;
+  }
+
+  .au-story-text {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  .au-company-inner {
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .au-company-copy {
+    padding-right: 0;
+  }
+
+  .au-company-copy h2 {
+    font-size: 48px;
+    line-height: 1.1;
+  }
+
+  .au-fact-card {
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .au-hero {
+    padding: 32px 16px 80px;
+  }
+
+  .au-hero-title {
+    font-size: 32px;
+  }
+
+  .au-hero-description {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .au-hero-image-wrap {
+    height: auto;
+    aspect-ratio: 57 / 20;
+    margin-top: 40px;
+  }
+
+  .au-story {
+    padding: 64px 16px 48px;
+  }
+
+  .au-story-inner {
+    gap: 24px;
+  }
+
+  .au-story-quote {
+    width: 90px;
+    height: 69px;
+  }
+
+  .au-story-text {
+    font-size: 20px;
+    line-height: 30px;
+  }
+
+  .au-values,
+  .au-products,
+  .au-contact {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .au-values {
+    padding-top: 64px;
+    padding-bottom: 64px;
+    gap: 40px;
+  }
+
+  .au-values-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .au-values-title,
+  .au-section-header h2,
+  .au-contact-title {
+    font-size: 30px;
+  }
+
+  .au-section-header p {
+    font-size: 17px;
+  }
+
+  .au-products {
+    padding-top: 64px;
+    padding-bottom: 80px;
+    gap: 40px;
+  }
+
+  .au-product-card {
+    width: min(382px, 100%);
+  }
+
+  .au-company {
+    padding: 64px 16px;
+  }
+
+  .au-company-copy h2 {
+    font-size: 44px;
+  }
+
+  .au-company-copy p {
+    font-size: 17px;
+  }
+
+  .au-fact-card {
+    height: auto;
+    padding: 32px 24px;
+    border-radius: 24px;
+  }
+
+  /* Phone: the photo's plain left half is too narrow to hold the copy, so
+     the card turns tall: copy on the photo's own backdrop colour at the
+     top, the photo below, cropped to the woman and the puppy. */
+  .au-pledge-card {
+    aspect-ratio: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .au-pledge-photo {
+    position: static;
+    order: 2;
+    height: 260px;
+    object-position: 80% center;
+  }
+
+  /* Its spot is placed against the full-width photo; the phone crop moves
+     the puppy, so the doodle goes. */
+  .au-pledge-crown {
+    display: none;
+  }
+
+  .au-pledge-text {
+    order: 1;
+    width: auto;
+    margin: 0;
+    padding: 28px 24px 8px;
+    gap: 10px;
+  }
+
+  .au-pledge-card h2 {
+    font-size: 24px;
+  }
+
+  .au-pledge-card p {
+    font-size: 15px;
+  }
+
+  .au-contact {
+    padding: 64px 16px;
+  }
+
+  .au-contact-arrow {
+    left: -78px;
+    top: -28px;
+    transform: scale(0.75);
+  }
+
+  .au-contact-chip {
+    font-size: 17px;
+    padding: 13px 22px;
+  }
+}
+
+/* ── Mobile: the values chapter falls back to a static section
+      (JS also toggles .static; this covers the no-JS moment) ── */
+@media (max-width: 768px) {
+  .au-values-chapter:not(.static) {
+    height: auto;
+  }
+
+  .au-values-chapter:not(.static) .au-values-stage {
+    position: static;
+    height: auto;
+    padding-top: 0;
+    overflow: visible;
+  }
+
+  .au-values-chapter:not(.static) .au-values {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .au-values-chapter:not(.static) .au-values-title,
+  .au-values-chapter:not(.static) .au-value-card {
+    opacity: 1;
+    will-change: auto;
+  }
+}
+
+/* ── Reduced motion: everything visible, nothing moves ── */
+@media (prefers-reduced-motion: reduce) {
+  .rv-up,
+  .rv-left,
+  .rv-right,
+  .rv-pop,
+  .au-products-row .au-product-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .au-values-chapter {
+    height: auto !important;
+  }
+
+  .au-values-stage {
+    position: static !important;
+    height: auto !important;
+    padding-top: 0 !important;
+    overflow: visible !important;
+  }
+
+  .au-values-chapter .au-values-title,
+  .au-values-chapter .au-value-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LEGACY STYLES — hero reveal animation + "Why we exist" scroll story.
+   Kept for later use; matches the commented-out legacy component at the
+   bottom of AboutUs.jsx. Inner comment markers were flattened to ── text ──
+   so this whole block stays one valid CSS comment. Restore by uncommenting
+   (and re-adding inner comment markers if desired).
+   ═══════════════════════════════════════════════════════════════════════
+
+.hero-section {
+  position: relative;
+  width: min(1280px, calc(100% - (var(--page-gutter) * 2)));
+  margin: 0 auto;
+}
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(44px) scale(0.985);
+  transition:
+    opacity 0.75s ease,
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--stagger-delay, 0s);
+  will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+── HERO SECTION (legacy) ──
+
+.hero-section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 5vw, 3.75rem);
+  align-items: center;
+  padding: clamp(4rem, 10vw, 6rem) 0 clamp(4.5rem, 8vw, 6.5rem);
+  text-align: center;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  max-width: 1042px;
+}
+
+.hero-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(2rem, 3.3vw, 40px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #000000;
+  text-align: center;
+  margin: 0;
+}
+
+.hero-description {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(0.98rem, 1.35vw, 21px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+  text-align: center;
+  margin: 0;
+  max-width: 920px;
+}
+
+.hero-image-container {
+  width: 100%;
+  min-height: clamp(240px, 48vw, 520px);
+  border-radius: clamp(24px, 4vw, 38px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(135deg, rgba(255, 229, 80, 0.18), rgba(115, 210, 222, 0.12)),
+    #f4f4f4;
+  box-shadow: 0 28px 80px rgba(21, 21, 21, 0.12);
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.02);
+  transition: transform 0.8s ease;
+}
+
+.hero-image-container:hover .hero-image {
+  transform: scale(1.06);
+}
+
+── DECORATIVE ARROWS (legacy) ──
+
+.arrow-1-container {
+  position: absolute;
+  right: clamp(0.5rem, 4vw, 5rem);
+  bottom: clamp(-4rem, -5vw, -2rem);
+  width: clamp(72px, 10vw, 165px);
+  height: auto;
+  aspect-ratio: 165 / 181;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.arrow-1 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: driftArrow 5.5s ease-in-out infinite;
+}
+
+═══════════ (legacy hero styles end here; more legacy below the story) ═══ */
+
+/* ═══════════════════════════════════════════════════
+   "WHY WE EXIST" SCROLL STORY — restored from legacy;
+   pinned chapters driven by the scroll effect in
+   AboutUs.jsx (storyRef)
+   ═══════════════════════════════════════════════════ */
+
+.about-story {
+  --yellow: #FFDE3D;
+  --ink: #17150F;
+  --paper: #FFFDF7;
+  --amber-deep: #7A5E00;
+  --coral: #FF6B57;
+  --teal: #1D9E75;
+
+  width: 100%;
+  font-family: 'Poppins', 'Avenir Next', 'Futura', 'Trebuchet MS', system-ui, sans-serif;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.about-story * {
+  box-sizing: border-box;
+}
+
+.about-story .eyebrow {
+  font-size: clamp(0.75rem, calc(1.6vw * var(--vfix)), 0.9rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ── Story intro hero (quote) ── */
+.about-story .story-hero {
+  min-height: calc(calc(100 * var(--dvh)) * var(--vfix));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(1.5rem, calc(6vw * var(--vfix)), 5rem);
+  position: relative;
+  background: var(--yellow);
+}
+.about-story .story-hero .quote {
+  font-size: clamp(5rem, calc(12vw * var(--vfix)), 9rem);
+  font-weight: 800;
+  line-height: 0.6;
+  margin: 0 0 2.5rem;
+  font-family: Georgia, serif;
+}
+.about-story .story-hero .eyebrow {
+  margin-bottom: 1rem;
+  color: var(--amber-deep);
+}
+.about-story .story-hero h2 {
+  font-size: clamp(1.9rem, calc(5.4vw * var(--vfix)), 4.1rem);
+  font-weight: 600;
+  line-height: 1.15;
+  max-width: 18ch;
+  text-wrap: balance;
+  margin: 0;
+}
+.about-story .scroll-cue {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  opacity: 0.8;
+}
+.about-story .scroll-cue svg { animation: au-bob 1.6s ease-in-out infinite; }
+@keyframes au-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+
+/* ── Chapters ── */
+.about-story .chapter {
+  position: relative;
+  background: var(--yellow);
+}
+.about-story #ch-routine { height: calc(420vh * var(--vfix)); }
+.about-story #ch-provider { height: calc(340vh * var(--vfix)); background: var(--ink); }
+.about-story #ch-resolve { height: calc(340vh * var(--vfix)); }
+
+.about-story .stage {
+  position: sticky;
+  top: 0;
+  height: calc(calc(100 * var(--dvh)) * var(--vfix));
+  overflow: hidden;
+}
+
+.about-story .fx { will-change: transform, opacity; opacity: 0; }
+
+.about-story .ch-title {
+  position: absolute;
+  top: calc(9vh * var(--vfix));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(92vw * var(--vfix)), 820px);
+  text-align: center;
+  font-size: clamp(1.6rem, calc(4.6vw * var(--vfix)), 3.1rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0;
+  z-index: 5;
+}
+
+/* ── chaos cards ── */
+.about-story .card {
+  position: absolute;
+  width: clamp(230px, calc(34vw * var(--vfix)), 320px);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 5px 6px 0 rgba(23, 21, 15, 0.9);
+  padding: 0;
+  overflow: hidden;
+  z-index: 2;
+}
+.about-story .card p.msg {
+  padding: 0.8rem 1rem 0.95rem;
+  font-size: clamp(0.88rem, calc(1.9vw * var(--vfix)), 1.02rem);
+  font-weight: 500;
+  line-height: 1.35;
+  margin: 0;
+}
+.about-story .card .bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.5rem 0.9rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #5c584d;
+  background: #F4EFDF;
+}
+.about-story .card .bar .dots { display: flex; gap: 4px; }
+.about-story .card .bar .dots span { width: 8px; height: 8px; border-radius: 50%; background: #cfc9b4; }
+.about-story .card .bubble {
+  margin: 0.75rem 1rem 0;
+  background: #EFE9D6;
+  border-radius: 12px 12px 12px 3px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.8rem;
+  color: #55503f;
+  width: fit-content;
+}
+.about-story .card.call .bar { background: #FFE9E4; color: #a03422; }
+.about-story .card.call .bar svg { flex: none; }
+
+.about-story #c1 { left: 8%;  top: 30%; }
+.about-story #c2 { right: 6%; top: 26%; }
+.about-story #c3 { left: 12%; top: 56%; }
+.about-story #c4 { right: 9%; top: 58%; }
+
+.about-story .beat {
+  position: absolute;
+  bottom: calc(12vh * var(--vfix));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(90vw * var(--vfix)), 700px);
+  text-align: center;
+  font-size: clamp(1.25rem, calc(3.4vw * var(--vfix)), 2.1rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  margin: 0;
+  z-index: 6;
+}
+.about-story .beat em {
+  font-style: normal;
+  background-image: linear-gradient(rgba(255, 253, 247, 0.9), rgba(255, 253, 247, 0.9));
+  background-repeat: no-repeat;
+  background-position: 0 74%;
+  background-size: calc(var(--u, 0) * 100%) 0.45em;
+}
+
+/* ── Provider chapter (dark) ── */
+.about-story .dark-stage { color: var(--paper); }
+.about-story .dark-stage .eyebrow { color: var(--yellow); }
+.about-story .flip-label {
+  position: absolute;
+  top: calc(11vh * var(--vfix));
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: calc(90vw * var(--vfix));
+}
+.about-story .dark-stage .ch-title { top: calc(16vh * var(--vfix)); color: var(--paper); }
+.about-story .pain-list {
+  position: absolute;
+  top: calc(34vh * var(--vfix));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(88vw * var(--vfix)), 560px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  z-index: 3;
+}
+.about-story .pain-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 0.2rem;
+  border-bottom: 1px solid rgba(255, 253, 247, 0.18);
+  font-size: clamp(1.15rem, calc(3.2vw * var(--vfix)), 1.8rem);
+  font-weight: 500;
+  color: var(--paper);
+}
+.about-story .pain-list li .x {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  border: 2px solid var(--coral);
+  color: var(--coral);
+  display: grid;
+  place-items: center;
+  font-size: 0.7em;
+  font-weight: 700;
+}
+.about-story .tools-line {
+  position: absolute;
+  bottom: calc(11vh * var(--vfix));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(90vw * var(--vfix)), 720px);
+  text-align: center;
+  font-size: clamp(1.3rem, calc(3.6vw * var(--vfix)), 2.2rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--paper);
+  text-wrap: balance;
+  margin: 0;
+}
+.about-story .tools-line em {
+  font-style: normal;
+  color: var(--yellow);
+  background-image: linear-gradient(var(--yellow), var(--yellow));
+  background-repeat: no-repeat;
+  background-position: left 55%;
+  background-size: calc(var(--u, 0) * 100%) 1.2em;
+  padding: 0 0.25em;
+  border-radius: 4px;
+  transition: color 0.25s ease;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.about-story .tools-line em.lit { color: var(--ink); }
+.about-story .flip-sub {
+  position: absolute;
+  top: calc(27vh * var(--vfix));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(88vw * var(--vfix)), 620px);
+  text-align: center;
+  font-size: clamp(0.95rem, calc(2.2vw * var(--vfix)), 1.15rem);
+  color: rgba(255, 253, 247, 0.75);
+  margin: 0;
+}
+
+/* ── Resolution chapter ── */
+.about-story .chip {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  background: var(--ink);
+  color: var(--yellow);
+  font-size: clamp(0.72rem, calc(1.7vw * var(--vfix)), 0.92rem);
+  font-weight: 600;
+  padding: 0.45em 1em;
+  border-radius: 999px;
+  white-space: nowrap;
+  z-index: 2;
+}
+.about-story .app-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(calc(88vw * var(--vfix)), 420px);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 8px 9px 0 rgba(23, 21, 15, 0.9);
+  padding: 1.4rem 1.5rem 1.5rem;
+  z-index: 4;
+}
+.about-story .app-card .brand-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.about-story .app-card .paw {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--ink); color: var(--yellow);
+  display: grid; place-items: center;
+}
+.about-story .app-card .wordmark { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; }
+.about-story .app-card .app-card-logo {
+  height: 28px;
+  width: auto;
+  max-width: 140px;
+}
+.about-story .app-card .search {
+  display: flex; align-items: center; gap: 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.6rem 1rem;
+  font-size: 0.92rem;
+  color: #6b6552;
+  margin-bottom: 0.9rem;
+  background: #fff;
+}
+.about-story .app-card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+.about-story .app-card .tags span {
+  font-size: 0.75rem; font-weight: 600;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.25em 0.8em;
+}
+.about-story .app-card .promise { display: flex; flex-direction: column; gap: 0.35rem; }
+.about-story .app-card .promise div { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 500; }
+.about-story .app-card .promise .tick { color: var(--teal); font-weight: 700; }
+.about-story #resolve-title { top: calc(8vh * var(--vfix)); }
+.about-story .resolve-para {
+  position: absolute;
+  bottom: calc(8vh * var(--vfix));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(90vw * var(--vfix)), 640px);
+  text-align: center;
+  font-size: clamp(0.98rem, calc(2.3vw * var(--vfix)), 1.2rem);
+  line-height: 1.6;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* ── Outro ── */
+.about-story .outro {
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(4rem, calc(10vw * var(--vfix)), 7rem) clamp(1.5rem, calc(6vw * var(--vfix)), 5rem);
+  text-align: center;
+}
+.about-story .outro h2 {
+  font-size: clamp(1.7rem, calc(4.6vw * var(--vfix)), 3rem);
+  font-weight: 600;
+  line-height: 1.2;
+  max-width: 22ch;
+  margin: 0 auto 2.2rem;
+  text-wrap: balance;
+}
+.about-story .outro h2 em { font-style: normal; color: var(--yellow); }
+.about-story .cta-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.about-story .cta {
+  display: inline-block;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.85rem 1.8rem;
+  border-radius: 999px;
+  border: 2px solid var(--yellow);
+  background: var(--yellow);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+.about-story .cta.ghost { background: transparent; color: var(--yellow); }
+.about-story .cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+
+/* ── Short viewports ── */
+@media (max-height: 620px) and (max-width: 899.98px),
+       (max-height: 620px) and (min-width: 1400.02px),
+       (max-height: 620px) and (orientation: portrait),
+       (max-height: 620px) and (max-height: 479.98px){
+  .about-story .pain-list { top: calc(36vh * var(--vfix)); }
+  .about-story .pain-list li { font-size: 1.05rem; padding: 0.55rem 0.2rem; }
+  .about-story #resolve-title { top: calc(4vh * var(--vfix)); }
+  .about-story .resolve-para { font-size: 0.85rem; bottom: calc(4vh * var(--vfix)); }
+}
+
+/* ── Reduced motion / static fallback ── */
+.about-story.static .chapter { height: auto !important; }
+.about-story.static .stage {
+  position: relative;
+  height: auto;
+  overflow: visible;
+  padding: 4rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+}
+.about-story.static .stage > * {
+  position: static !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+/* The rule above only reaches DIRECT children of the stage, but `.fx` marks
+   anything the scroll scrub fades in, and four of them (#p1-#p4, the provider
+   pain list) sit one level deeper inside .pain-list. In the static fallback the
+   scrub never runs, so nothing ever writes their inline opacity and they stayed
+   at the `opacity: 0` set above — "Finding customers / Managing bookings /
+   Chasing payments / Keeping paperwork straight" were invisible for every
+   visitor with Reduce Motion switched on.
+
+   Scoped to .fx rather than to every descendant on purpose: `position: static`
+   on all of them would flatten card interiors that are deliberately positioned. */
+.about-story.static .fx {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.about-story.static .beat em,
+.about-story.static .tools-line em { --u: 1; }
+.about-story.static .tools-line em { color: var(--ink); }
+.about-story.static .scroll-cue svg { animation: none; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LEGACY STYLES (continued) — hero responsive rules + keyframes for the
+   commented-out hero version at the bottom of AboutUs.jsx.
+   ═══════════════════════════════════════════════════════════════════════
+
+── Legacy responsive + reduced motion ──
+
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  .hero-section {
+    width: min(100%, calc(100% - (var(--page-gutter) * 2)));
+  }
+}
+
+@media (max-width: 768px) {
+  .
+  hero-section {
+    padding-top: 3.5rem;
+    padding-bottom: 4rem;
+  }
+
+  .hero-copy {
+    gap: 0.9rem;
+  }
+
+  .hero-description {
+    line-height: 1.65;
+  }
+
+  .hero-image-container {
+    min-height: 220px;
+    border-radius: 24px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .arrow-1-container {
+    right: 0.15rem;
+    bottom: -2.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    letter-spacing: -0.02em;
+  }
+
+  .hero-description {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll,
+  .reveal-on-scroll.is-visible,
+  .hero-image,
+  .arrow-1 {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+── KEYFRAMES (legacy) ──
+
+@keyframes driftArrow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(14deg);
+  }
+}
+
+═══════════ END LEGACY STYLES ═══════════ */
+
+/* ══════════════════════════════════════════════════════
+   Responsive – Tablet only, section titles (769px – 1024px)
+   Placed last so it wins over every earlier same-specificity rule
+   (base declarations included) within this exact width range.
+   ══════════════════════════════════════════════════════ */
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+  .au-hero-title,
+  .au-values-title,
+  .au-contact-title,
+  .about-story .ch-title {
+    /* --tablet-title is defined by HomePage.css's tablet-landscape zoom band,
+       which puts `zoom` on #root site-wide. Reading it here keeps these titles
+       at a true 36px on screen inside that band; the fallback covers every
+       other tablet, where there is no zoom. */
+    font-size: var(--tablet-title, 36px);
+  }
+}
+

@@ -1,0 +1,2555 @@
+/* ==================== COMMUNITY PAGE ==================== */
+
+.community-page {
+  font-family: 'Poppins', sans-serif;
+  background-color: #ffffff;
+  width: 100%;
+  overflow-x: clip;
+}
+
+/* ==================== HERO SECTION (comm-preview) ==================== */
+
+.community-page .comm-preview {
+  width: 100%;
+  background: #ffffff;
+  padding: 80px 80px;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  align-items: center;
+  position: relative;
+}
+
+/* ── Header ─────────────────────────────────────────── */
+
+.community-page .comm-preview__header {
+  width: 100%;
+  max-width: 974px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.community-page .comm-preview__tag {
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 44px;
+  margin: 0;
+  background: linear-gradient(172deg, #ee2c46 20.38%, #b01227 115.2%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  width: fit-content;
+}
+
+.community-page .comm-preview__title {
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.5;
+  color: #000000;
+  margin: 0;
+  text-align: center;
+}
+
+.community-page .comm-preview__subtitle {
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.3;
+  color: #818181;
+  margin: 0;
+  width: 974px;
+  text-align: center;
+}
+
+.community-page .comm-preview__dots {
+  background: linear-gradient(169deg, #ee2c46 20.38%, #b01227 115.2%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Mobile-only decorative glow behind the header — Figma 3375:21272's
+   "bg-bloom". Only ever mounted under 768px (see the isMobileHost guard in
+   Community.jsx), so this is unscoped to a media query on purpose. */
+/* The design's bloom box is 600x400 centred 22px right of the frame's middle,
+   but it draws the SVG at its natural 680x480 — inset -6.67%/-10%, i.e.
+   overflowing that box by 40px on every side. Stating the painted size
+   directly is the same picture: 680x480 whose centre sits where the 600x400
+   box's centre would (hence bottom: -40px against the section's edge, since
+   the design's box bottom sits on it). It is wider than the phone on purpose;
+   .community-page's overflow-x: clip takes care of that.
+
+   The section now ends on the mascot's bottom edge, exactly where the design's
+   frame does, with the glow still at full strength there. So the design's box
+   bottom sits 91px past the section edge, and the painted element another 40px
+   past that — hence bottom: -131px. The mask drops precisely that 131px of
+   overhang, so the glow stops dead on the section's edge instead of carrying
+   into the white section below. Stated as a length from the bottom rather than
+   a percentage so it stays the overhang whatever the element's height. */
+.community-page .comm-preview__bloom {
+  position: absolute;
+  left: calc(50% + 22px);
+  bottom: -131px;
+  transform: translateX(-50%);
+  width: 680px;
+  height: 480px;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to top, transparent 131px, #000 131px);
+  mask-image: linear-gradient(to top, transparent 131px, #000 131px);
+}
+
+/* Mobile-only hero mascot — Figma 3375:21272's "image 569" (cat + megaphone +
+   golden retriever) with its red sunburst sticker ("078"). Same node as the
+   bloom above: only ever mounted under 768px, unscoped to a media query.
+
+   The sticker sits fully inside this container's own box (via top padding)
+   rather than poking above it with a negative offset — a negative offset
+   only paints correctly for as long as every ancestor stays
+   overflow:visible, and silently gets clipped the moment one doesn't. */
+/* 351 wide in the design's 390 frame — 9px wider than the 342 text column, so
+   it reaches past the section's own gutter. align-self centres it even where
+   the cap makes it narrower than that. */
+.community-page .comm-preview__mascot {
+  position: relative;
+  align-self: center;
+  width: calc(100% + 9px);
+  max-width: 351px;
+  /* On a screen shorter than the board (Safari's bars leave ~660px) the photo
+     gives up a little size so it still ends on the bottom edge: what is left
+     after the nav, the copy (~157) and the gaps, never under 260. */
+  max-width: min(351px, max(260px, calc(100 * var(--svh) - 334px)));
+  /* Takes the leftover height — on the board's 844 that is 183px, putting the
+     sticker on y437 and the photo on y493 under a subtitle ending on y254.
+     The header's margin-bottom is the floor for short screens. */
+  margin-top: auto;
+  padding-top: 56px;
+  z-index: 1;
+}
+
+.community-page .comm-preview__mascot-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.community-page .comm-preview__mascot-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The design draws this 66.954 x 93.798 and rotates it -57.2deg about its own
+   centre, which lands that centre at (305.1, 53.5) from this container's
+   top-left. Width and offset are percentages of the 351 container so the
+   sticker tracks the mascot; the ratio is the design's own stretch of the
+   source SVG, which carries preserveAspectRatio="none" for exactly that. */
+.community-page .comm-preview__mascot-burst {
+  position: absolute;
+  left: 77.386%;
+  top: 6.6px;
+  width: 19.076%;
+  aspect-ratio: 66.954 / 93.798;
+  transform: rotate(-57.2deg);
+  pointer-events: none;
+}
+
+/* ── Stage ──────────────────────────────────────────── */
+
+/* Just the banner now. It used to be 1331 x 646 to leave room for the
+   pinned cards hanging off the banner's left edge and bottom. */
+.community-page .comm-preview__stage {
+  width: 1280px;
+  max-width: 100%;
+  position: relative;
+  overflow: visible;
+}
+
+/* ── Banner ─────────────────────────────────────────── */
+
+.community-page .comm-preview__banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1280 / 548;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.community-page .comm-preview__banner-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border-radius: 24px;
+}
+
+.community-page .comm-preview__banner-text {
+  position: absolute;
+  left: 81px;
+  top: 28px;
+  width: 430px;
+  height: 187px;
+  pointer-events: none;
+}
+
+/* ── CTA column ─────────────────────────────────────── */
+
+.community-page .comm-preview__cta-col {
+  flex-shrink: 0;
+  padding-bottom: 12px;
+}
+
+.community-page .comm-preview__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 62px;
+  padding: 8px 20px;
+  background: #222222;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: 17px;
+  line-height: normal;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, background, box-shadow;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.community-page .comm-preview__cta:hover {
+  background: #111111;
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* ==================== HIGHLIGHTS CAROUSEL (mobile only) ====================
+   Figma 3379:21301 (assembled) / 3355:297, 3355:18385, 3358:19280 (cards).
+   The hero's three pinned cards, re-presented as their own "Introducing
+   Pawfront Community" section: one full-photo card at a time, swiped via the
+   shared FeatureCardCarousel, with dot pagination. Only ever mounted under
+   768px (see the isMobileHost guard in Community.jsx), so unscoped to a
+   media query like .comm-preview__bloom above. */
+
+.comm-highlights {
+  position: relative;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 64px 20px 94px; /* Figma 3379:21301 */
+}
+
+.comm-highlights__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+}
+
+.comm-highlights__eyebrow {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #d14255;
+}
+
+.comm-highlights__title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #000000;
+}
+
+.comm-highlights__subtitle {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+}
+
+.comm-highlights__carousel {
+  --fcc-card-h: 360px;
+  --fcc-card-pad: 0px;
+  --fcc-card-bg: #fcfcfc;
+  --fcc-card-border: #cecece;
+  --fcc-dots-gap: 32px;
+}
+
+.comm-highlights__carousel .fcc__card {
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 0 0 20px;
+}
+
+.comm-highlights__slide-image {
+  width: 100%;
+  height: 221px;
+  flex: none;
+  overflow: hidden;
+}
+
+.comm-highlights__slide-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.comm-highlights__slide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 0 20px;
+  text-align: left;
+}
+
+.comm-highlights__slide-title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #262626;
+}
+
+.comm-highlights__slide-desc {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+}
+
+/* ==================== BUILT FOR PET LOVERS ====================
+   Figma 3384:435 (desktop) / 3384:508 (mobile). New section, both
+   breakpoints: a red hand-holding-phone banner with two headline overlays.
+   Desktop lays the two headlines side by side, absolutely positioned as
+   percentages of the card so they scale with it; mobile stacks them at the
+   top of the card inside their own wrapper (see the ≤768px block below). */
+
+.comm-pet-lovers {
+  padding: 80px;
+  max-width: 1440px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.comm-pet-lovers__card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1280 / 680;
+  border-radius: 72px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #d13a4e 0%, #7a1224 100%);
+}
+
+/* The hand-holding-phone photo is wider than either card, so Figma's own
+   crop is reproduced directly as width/height percentages rather than
+   object-fit — its ratio already matches each card's box almost exactly
+   (1.142 vs the photo's own 1.143), so this is a plain crop, not a stretch.
+   Desktop values here; the ≤768px block overrides all four for the mobile
+   card, which needs a different crop of the same photo. */
+.comm-pet-lovers__image {
+  position: absolute;
+  display: block;
+  max-width: none;
+  left: 0;
+  top: -35.11%;
+  width: 100%;
+  height: 164.69%;
+}
+
+.comm-pet-lovers__heading {
+  position: absolute;
+  top: 41.3%;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: clamp(28px, calc(3.8vw * var(--vfix)), 55px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.comm-pet-lovers__heading--left {
+  left: 5.8%;
+}
+
+.comm-pet-lovers__heading--right {
+  left: 74.3%;
+  width: 25%;
+}
+
+/* ==================== SHARED TYPOGRAPHY ==================== */
+
+.community__section-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(28px, calc(3.4vw * var(--vfix)), 40px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #000000;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.community__section-subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(16px, calc(1.85vw * var(--vfix)), 21px);
+  font-weight: 400;
+  line-height: 1.45;
+  color: #818181;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* Red "Introducing" / "For Hosts" line over a section title — Figma 3565:20293. */
+.comm-eyebrow {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(16px, calc(1.46vw * var(--vfix)), 21px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: #d14255;
+}
+
+/* ==================== INTRODUCING PAWFRONT COMMUNITY ====================
+   Figma 3565:20290. Three 399 x 380 photo cards, 42px apart, on the 1280
+   content width. The photo fills the top 256px (its Figma frame is offset
+   upward and taller than the card shows, hence the off-centre crop) and the
+   copy sits 30px under it with 30px below. The photo is in flow rather than
+   pinned, so copy that wraps on narrower screens grows the card instead of
+   running up into the photo; at 1440 the sum is still exactly 380.
+   ======================================================================== */
+
+.comm-discover {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px clamp(20px, calc(5.56vw * var(--vfix)), 80px);
+  box-sizing: border-box;
+}
+
+.comm-discover__header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 60px;
+}
+
+/* Figma sets these two headings at 1.5 rather than the shared 1.2. */
+.comm-discover__header .community__section-title,
+.comm-host__header .community__section-title {
+  line-height: 1.5;
+}
+
+.comm-discover__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, calc(2.92vw * var(--vfix)), 42px);
+}
+
+.comm-discover__card {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 1px solid #cecece;
+  border-radius: 20px;
+  background: #fcfcfc;
+  overflow: hidden;
+}
+
+.comm-discover__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 398 / 256;
+  object-fit: cover;
+  object-position: center 27%;
+}
+
+.comm-discover__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 64px;
+  padding: 30px 20px;
+}
+
+.comm-discover__card-title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(15px, calc(1.39vw * var(--vfix)), 20px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #262626;
+}
+
+.comm-discover__card-body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(12px, calc(0.97vw * var(--vfix)), 14px);
+  line-height: 1.3;
+  color: #818181;
+}
+
+/* ==================== EVENTS FOR EVERY PET LOVER ====================
+   Layout Figma 3565:20317, photos 3597:18705. One row of ten categories;
+   the arrows step through them and the effect in Community.jsx slides the
+   row to centre the current one.
+
+   Every figure is the 1440 board's px times --u (1px at 1440, shrinking with
+   the viewport): the current card is 638 x 477 with its label across its
+   bottom edge, and cards sit 667.5px apart centre to centre, which is where
+   the board draws the two peeks at their 516/638 size.
+   ======================================================================== */
+
+.comm-events-track {
+  position: relative;
+}
+
+.comm-events {
+  --u: min(1px, calc(100vw * var(--vfix) / 1440));
+  /* One motion for the whole carousel: the row's slide and each card's
+     grow/shrink share it, so they move as one. An even ease-in-out reads as
+     a slide; the old ease-out spent most of its distance in the first frames
+     and looked like a jump. */
+  /* The site's shared 0.3s card change, on a soft ease-in-out so even a
+     quick move starts and lands gently. */
+  --ev-dur: 300ms;
+  --ev-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative;
+  padding: calc(59 * var(--u)) 0 calc(72 * var(--u));
+  overflow: hidden;
+}
+
+.comm-events__title {
+  margin: 0 0 calc(78 * var(--u));
+  padding: 0 20px;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(28px, calc(50 * var(--u)), 50px);
+  font-weight: 600;
+  line-height: 1.24;
+  color: #000000;
+  text-align: center;
+}
+
+.comm-events__viewport {
+  position: relative;
+  width: 100%;
+  /* Mouse drag moves the row; it should not select text or images. */
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.comm-events__viewport:active {
+  cursor: grabbing;
+}
+
+/* Cards are 512 wide and 557 apart centre to centre (Figma 3755:298), so a
+   45 gap; the row is padded so the first card can centre. */
+.comm-events__row {
+  display: flex;
+  align-items: center;
+  gap: calc(45 * var(--u));
+  width: max-content;
+  margin: 0;
+  padding: 0 calc(50vw * var(--vfix) - 256 * var(--u));
+  list-style: none;
+  transition: transform var(--ev-dur) var(--ev-ease);
+  will-change: transform;
+}
+
+/* The current card is 512 x 487; its neighbours are drawn 398 x 380, the
+   same card at 0.777. */
+.comm-events__card {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: calc(512 * var(--u));
+  height: calc(487 * var(--u));
+  box-sizing: border-box;
+  border: 1px solid #cecece;
+  border-radius: calc(20 * var(--u));
+  background: #fcfcfc;
+  overflow: hidden;
+  transform: scale(0.777);
+  cursor: pointer;
+  transition: transform var(--ev-dur) var(--ev-ease);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.comm-events__card--active {
+  transform: none;
+  cursor: default;
+}
+
+.comm-events__media {
+  flex: none;
+  height: calc(358 * var(--u));
+  overflow: hidden;
+}
+
+.comm-events__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* A slow drift in: the photo settles from a touch of zoom over the whole
+     time its card is in front, and backs off again as it leaves. */
+  transform: scale(1.08);
+  transition: transform calc(var(--ev-hold, 1500ms) + var(--ev-dur)) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.comm-events__card--active .comm-events__image {
+  transform: scale(1);
+}
+
+.comm-events__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(8 * var(--u));
+  padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(30 * var(--u));
+  font-family: 'Poppins', sans-serif;
+}
+
+.comm-events__label {
+  margin: 0;
+  font-size: max(15px, calc(20 * var(--u)));
+  font-weight: 600;
+  line-height: 1.2;
+  color: #262626;
+}
+
+.comm-events__desc {
+  margin: 0;
+  font-size: max(12px, calc(14 * var(--u)));
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The controls row under the cards: an arrow either side of the dots. */
+.comm-events__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  margin-top: calc(60 * var(--u));
+}
+
+.comm-events__arrow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #e5e5e5;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #262626;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.comm-events__arrow svg {
+  width: 45%;
+  height: 45%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.comm-events__arrow:hover:not(:disabled) {
+  border-color: #cecece;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.comm-events__arrow:focus-visible {
+  outline: 2px solid #d14255;
+  outline-offset: 3px;
+}
+
+.comm-events__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* One dot per category; the current one stretches and darkens. */
+.comm-events__dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.comm-events__dot {
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #d9d9d9;
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.comm-events__dot:hover {
+  background: #bdbdbd;
+}
+
+.comm-events__dot--active,
+.comm-events__dot--active:hover {
+  position: relative;
+  overflow: hidden;
+  width: 32px;
+  background: #d9d9d9;
+}
+
+/* The active dot is the countdown: it fills left to right over the hold and
+   the carousel moves on when it is full (Community.jsx). Paused, and so is
+   the carousel, while the section is off screen or under the mouse. */
+.comm-events__dot-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #262626;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: comm-events-fill var(--ev-hold, 1500ms) linear forwards;
+  animation-play-state: paused;
+}
+
+.comm-events.is-playing .comm-events__dot-fill {
+  animation-play-state: running;
+}
+
+@keyframes comm-events-fill {
+  to { transform: scaleX(1); }
+}
+
+.comm-events__dot:focus-visible {
+  outline: 2px solid #d14255;
+  outline-offset: 2px;
+}
+
+/* Read out the current category to assistive tech; not shown. */
+.comm-events__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comm-events__row,
+  .comm-events__card,
+  .comm-events__dot,
+  .comm-events__arrow,
+  .comm-events__image {
+    transition: none;
+  }
+
+  /* No countdown, so no autoplay: the active dot is simply full. */
+  .comm-events__dot-fill {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ==================== HOST YOUR OWN PET EVENTS ====================
+   Figma 3565:20424. A full-width "reach" card (1280 x 360) with the map
+   bleeding off its right edge, then four 630 x 360 step cards 20px apart.
+   The map and pin are placed with margin-top percentages because those
+   resolve against the card's width, so they hold their place on the board
+   as the card scales.
+   ======================================================================== */
+
+.comm-host {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 80px clamp(20px, calc(5.56vw * var(--vfix)), 80px);
+  box-sizing: border-box;
+}
+
+.comm-host__header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 80px;
+}
+
+.comm-host__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.comm-host__reach {
+  position: relative;
+  grid-column: 1 / -1;
+}
+
+.comm-host__reach-card,
+.comm-host__step {
+  position: relative;
+  border: 1px solid #e5e7eb;
+  border-radius: 54px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.comm-host__reach-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 360px;
+  padding: 39px 46px 46px;
+}
+
+.comm-host__map {
+  position: absolute;
+  top: 0;
+  left: 41.56%;
+  display: block;
+  width: 88.67%;
+  max-width: none;
+  height: auto;
+  margin-top: -24.84%;
+  pointer-events: none;
+}
+
+.comm-host__reach-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 47.5%;
+}
+
+.comm-host__reach-title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(24px, calc(2.5vw * var(--vfix)), 36px);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.04em;
+  color: #000000;
+  white-space: nowrap;
+}
+
+.comm-host__reach-body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(16px, calc(1.46vw * var(--vfix)), 21px);
+  line-height: 1.3;
+  color: #818181;
+}
+
+.comm-host__cta {
+  position: relative;
+  margin-top: auto;
+}
+
+/* Figma 3565:20473: 442 x 248, standing 99px proud of the card's top edge. */
+.comm-host__pin {
+  position: absolute;
+  top: 0;
+  left: 65%;
+  z-index: 2;
+  display: block;
+  width: 34.53%;
+  height: auto;
+  margin-top: -7.73%;
+  pointer-events: none;
+}
+
+.comm-host__step {
+  display: flex;
+  /* flex-start, not the default stretch: stretching made the phone as tall
+     as the card, which overrides its aspect-ratio and squashed it (0.88
+     wide-to-tall instead of 0.49). It must keep its shape and run off the
+     card's bottom edge, as Figma 3565:20437 crops it. */
+  align-items: flex-start;
+  gap: 10px;
+  height: 360px;
+  padding: 28px 34px;
+}
+
+.comm-host__step-copy {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.comm-host__step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 34px;
+  color: #d14255;
+}
+
+.comm-host__step-title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(20px, calc(1.94vw * var(--vfix)), 28px);
+  font-weight: 600;
+  line-height: 1.21;
+  color: #000000;
+}
+
+.comm-host__step-desc {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #000000;
+}
+
+/* 265 x 537 at full size; the card's 360px height crops its lower half. */
+.comm-host__phone {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  /* Against the card rather than the viewport, so the tablet band's zoom
+     gets the board's 265px back; narrower desktop cards give up phone
+     before they give up copy width. */
+  width: min(265px, 48%);
+  aspect-ratio: 265 / 537;
+  filter: drop-shadow(0 0.1px 18.9px rgba(0, 0, 0, 0.25));
+}
+
+.comm-host__phone-screen {
+  position: absolute;
+  top: 4.66%;
+  left: 7.92%;
+  width: 84.15%;
+  height: 89.94%;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.comm-host__phone-frame {
+  position: absolute;
+  top: 2.98%;
+  left: 3.02%;
+  width: 93.96%;
+  height: 93.85%;
+  pointer-events: none;
+}
+
+/* Portrait tablets and narrow windows outside the landscape zoom band:
+   one column, so the step cards keep room for both copy and phone. */
+@media (min-width: 769px) and (max-width: 899.98px),
+  (min-width: 900px) and (max-width: 1100px) and (orientation: portrait) {
+  .comm-host__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comm-host__reach-copy {
+    max-width: 60%;
+  }
+
+  .comm-host__reach-title {
+    white-space: normal;
+  }
+}
+
+/* ==================== STEPS SECTION ==================== */
+
+.community__steps {
+  background-color: #ffffff;
+  padding: clamp(56px, calc(6vw * var(--vfix)), 80px) clamp(20px, calc(5vw * var(--vfix)), 80px);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.community__steps-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 40px;
+}
+
+.community__steps-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.community__step-card {
+  background: linear-gradient(113.278deg, #ee2c46 20.378%, #b01227 115.2%);
+  border-radius: 54px;
+  padding: 28px 34px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  /* Figma 3565:20332: 630 x 328, the phone cropped at the bottom edge. */
+  height: 328px;
+  overflow: hidden;
+  position: relative;
+}
+
+.community__step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 238px;
+  flex-shrink: 0;
+  z-index: 2;
+  position: relative;
+}
+
+/* A plain bold white numeral in a 40px box — Figma 3565:20334 has no disc. */
+.community__step-number {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 34px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.community__step-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.community__step-description {
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #ffffff;
+  margin: 0;
+}
+
+.community__step-mockup {
+  width: 265px;
+  height: 537px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Phone rendered like the partner page's .sp__phone-card: a screen image with
+   the phone frame composited on top, so the device is complete. Screen insets
+   match the phone-frame window (same pp_phone_frame.png). */
+.community__phone-card {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0.1px 18.9px rgba(0, 0, 0, 0.25));
+}
+
+/* Figma 3565:20338: in the 265 x 537 phone box the screen sits at (21, 25),
+   223 x 483, and the hardware frame is inset 3.02% / 2.98% / 3.17%. All as
+   shares of the box, so the phone holds its geometry at any size. */
+.community__phone-card__screen {
+  position: absolute;
+  left: 7.92%;
+  top: 4.66%;
+  width: 84.15%;
+  height: 89.94%;
+  border-radius: 7.17% / 3.31%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 1;
+}
+
+.community__phone-card__frame {
+  position: absolute;
+  left: 3.02%;
+  top: 2.98%;
+  width: 93.96%;
+  height: 93.85%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Step 1's drawn screen: the Pawfront lockup at (44, 111) of the 223 x 483
+   screen, the two 156px store badges from (34, 168), 11.7px apart. */
+.community__step1-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.43%;
+  padding-top: 23%;
+  background: #ffffff;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.community__step1-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12%;
+}
+
+.community__step1-logo img {
+  width: 36px;
+  height: auto;
+}
+
+.community__step1-logo span {
+  font-family: 'Nunito', 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #000000;
+}
+
+.community__step1-badge {
+  display: block;
+  width: 70%;
+  height: auto;
+}
+
+/* The Google Play export is width/height 100% with preserveAspectRatio none,
+   so it has no intrinsic ratio of its own to scale by — give it the one its
+   viewBox carries (see ServiceProvider.css .sp__step1-badge--google). */
+.community__step1-badge--google {
+  aspect-ratio: 155.391 / 46.0855;
+}
+
+.community__step1-badge--apple {
+  aspect-ratio: 157 / 53;
+}
+
+/* ==================== UNLOCK EARLY ACCESS SECTION ==================== */
+
+.sp__unlock {
+  background-color: #ffffff;
+  padding: clamp(56px, calc(6vw * var(--vfix)), 80px) clamp(20px, calc(5vw * var(--vfix)), 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.sp__unlock-card {
+  background-color: #f2f2f2;
+  border-radius: 72px;
+  padding: 50px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.sp__unlock-content {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  position: relative;
+  z-index: 2;
+  /* never run under the right-anchored image: card width (100% + 50px
+     left padding) minus the image's clamp width minus a 24px buffer */
+  max-width: min(600px, calc(100% + 50px - clamp(280px, calc(30vw * var(--vfix)), 511px) - 24px));
+}
+
+/* Figma 3565:20476: a 53 x 42 mark (mirrored), 16px gap, then the
+   30.76px ExtraBold "Pawfront & Pawfront Provider" wordmark. */
+.sp__unlock-logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sp__unlock-logo .sp__unlock-logo-mark {
+  width: 53px;
+  height: auto;
+  transform: scaleX(-1);
+}
+
+.sp__unlock-logo-text {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(20px, calc(2.14vw * var(--vfix)), 30.76px);
+  font-weight: 800;
+  line-height: 1;
+  color: #000000;
+}
+
+.sp__unlock-text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sp__unlock-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 34px;
+  color: #222222;
+  margin: 0;
+}
+
+.sp__unlock-description {
+  font-family: 'Poppins', sans-serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #767676;
+  max-width: 652px;
+  margin: 0;
+}
+
+.sp__unlock-button {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  padding: 16px 30px;
+  background-color: #ffe550;
+  border: 2px solid #4b4b4b;
+  border-radius: 999px;
+  cursor: pointer;
+  width: fit-content;
+  transition: all 0.2s ease;
+}
+
+.sp__unlock-button:hover {
+  background-color: #ffd700;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 230, 23, 0.3);
+}
+
+/* Transparent cut-out artwork — the box carries the image's own 736×704 ratio
+   and is capped by the card height, so `contain` always shows the whole cat. */
+.sp__unlock-image {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(280px, calc(30vw * var(--vfix)), 511px);
+  height: auto;
+  aspect-ratio: 736 / 704;
+  max-height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sp__unlock-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: scaleX(-1);
+}
+
+/* ==================== FAQs SECTION ==================== */
+
+.community__faqs {
+  background-color: #fcfcfc;
+  padding: 64px clamp(20px, calc(5vw * var(--vfix)), 80px);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.community__faqs-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #000000;
+  margin: 0 0 40px;
+}
+
+.community__faqs-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.community__faqs-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Entry is now the shared scroll reveal (data-motion="up" + the stagger the
+   hook writes from [data-motion-group]) rather than a load-time keyframe. The
+   old one ran on mount with a hand-written per-column delay, so by the time
+   anyone had scrolled this far down the page it had already been spent and the
+   cards simply appeared. */
+.community__faq-item {
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.community__faq-item--expanded {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.community__faq-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.2s ease;
+  font-family: 'Poppins', sans-serif;
+}
+
+.community__faq-header:hover {
+  background-color: #fafafa;
+}
+
+.community__faq-number {
+  font-family: 'Poppins', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #000000;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.community__faq-question {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #000000;
+  margin: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.community__faq-chevron {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: #767676;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform 0.35s ease;
+}
+
+.community__faq-chevron polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.community__faq-item--expanded .community__faq-chevron {
+  transform: rotate(180deg);
+}
+
+/* grid-template-rows rather than max-height — see the matching note in
+   HelpSupport.css. Animating to a guessed 800px ceiling makes short answers
+   snap open and long ones appear to stall; the grid track interpolates to the
+   real content height, so every answer opens on identical timing. */
+/* minmax(0, Nfr), not a bare `Nfr` — see the note in HelpSupport.css: a bare
+   `0fr` keeps an `auto` minimum that the answer's padding holds open. */
+.community__faq-body-wrap {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows var(--dur-md) var(--ease-out-expo),
+    opacity var(--dur-sm) var(--ease-out-quart),
+    transform var(--dur-md) var(--ease-out-expo);
+  transform: translate3d(0, 8px, 0);
+}
+
+.community__faq-body-wrap--open {
+  grid-template-rows: minmax(0, 1fr);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.community__faq-body-wrap > * {
+  min-height: 0;
+}
+
+.community__faq-answer {
+  padding: 0 20px 20px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 150%;
+  color: var(--Grey, #767676);
+  margin: 0;
+}
+
+/* ==================== SCROLL REVEAL INTEGRATION ====================
+
+   Three elements on this page both reveal (data-motion) and carry a transition
+   of their own for hover / expand. motion.css declares its reveal transition at
+   `html [data-motion]` = (0,1,1), which outscores a single-class rule like
+   `.sp__unlock-button` (0,1,0) — so on those elements the page's own transition
+   would simply be dropped and the hover would land instantly. Re-declaring both
+   halves in one list at (0,3,0) keeps the glide on the way in and the hover
+   feel afterwards. The motion tokens are reused rather than re-timed so these
+   stay in step with the rest of the system.
+
+   Elements whose base rule declares no transition need nothing here — the
+   reveal primitive applies to them untouched. */
+
+.community-page .sp__unlock-button[data-motion] {
+  transition:
+    opacity          var(--dur-lg) var(--ease-out-expo),
+    transform        var(--dur-xl) var(--ease-out-expo),
+    filter           var(--dur-lg) var(--ease-out-expo),
+    background-color var(--dur-sm) var(--ease-out-quart),
+    box-shadow       var(--dur-sm) var(--ease-out-quart);
+}
+
+.community-page .community__faq-item[data-motion] {
+  transition:
+    opacity    var(--dur-lg) var(--ease-out-expo),
+    transform  var(--dur-xl) var(--ease-out-expo),
+    filter     var(--dur-lg) var(--ease-out-expo),
+    box-shadow var(--dur-sm) var(--ease-out-quart);
+}
+
+/* ==================== RESPONSIVE — ≤1400px ==================== */
+
+@media (max-width: 1400px) and (max-width: 899.98px),
+       (max-width: 1400px) and (min-width: 1400.02px),
+       (max-width: 1400px) and (orientation: portrait),
+       (max-width: 1400px) and (max-height: 479.98px) {
+  .community-page .comm-preview {
+    padding: 80px 56px;
+  }
+
+  .community-page .comm-preview__stage {
+    width: 100%;
+    height: auto;
+    position: relative;
+  }
+
+  .community-page .comm-preview__banner {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1680 / 720; /* comm_hero_car.png native ratio */
+    position: relative;
+    left: 0;
+  }
+
+
+}
+
+/* ==================== RESPONSIVE — ≤1024px ====================
+
+   Guarded off inside the tablet-landscape band, like every other narrow
+   breakpoint below 1400px (see the band's own note at the foot of
+   HomePage.css: what it scales has to be the real desktop composition, not a
+   half-collapsed intermediate).
+
+   It is also what made one iPad render two different layouts. Media queries
+   answer to the layout viewport, and in "Request Desktop Website" Safari lays
+   out at a fixed 980px — so this block applied there while the same tablet in
+   mobile view, at 1180px, took the desktop composition instead. With the
+   guard both modes are inside the band, both skip this block, and the two
+   agree. */
+
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  .community-page .comm-preview {
+    padding: 56px 32px;
+  }
+
+  .community-page .comm-preview__header {
+    gap: 12px;
+  }
+
+  .community-page .comm-preview__title {
+    font-size: 32px;
+    line-height: 44px;
+  }
+
+  .community-page .comm-preview__subtitle {
+    font-size: 18px;
+    max-width: 100%;
+  }
+
+  .community-page .comm-preview__tag {
+    font-size: 18px;
+  }
+
+  .community-page .comm-preview__stage {
+    width: 100%;
+    height: auto;
+  }
+
+  .community-page .comm-preview__banner {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1680 / 720; /* comm_hero_car.png native ratio */
+  }
+
+
+}
+
+/* ==================== RESPONSIVE — ≤900px ==================== */
+
+@media (max-width: 900px) {
+  .community-page .comm-preview {
+    padding: 40px 20px;
+  }
+
+  .community-page .comm-preview__header {
+    margin-bottom: 28px;
+  }
+
+  .community-page .comm-preview__title {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .community-page .comm-preview__tag {
+    font-size: 16px;
+  }
+
+  .community-page .comm-preview__banner {
+    aspect-ratio: 1680 / 720; /* comm_hero_car.png native ratio */
+    border-radius: 16px;
+  }
+
+  .community-page .comm-preview__banner-text {
+    width: 45%;
+    left: 3%;
+    top: 8%;
+  }
+
+
+}
+
+/* ==================== RESPONSIVE — ≤1024px ====================
+   Band-guarded for the reason given on the ≤1024px block above. */
+
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  .community__faqs {
+    padding: 40px clamp(20px, calc(5vw * var(--vfix)), 80px);
+  }
+
+  .community__faqs-container {
+    grid-template-columns: 1fr;
+  }
+
+  .community__steps {
+    padding: clamp(56px, calc(6vw * var(--vfix)), 80px) clamp(20px, calc(5vw * var(--vfix)), 80px);
+  }
+
+  /* Keep side-by-side layout on tablet */
+  .community__steps-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .community__step-card {
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 210px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .community__step-content {
+    width: 160px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 2;
+    position: relative;
+  }
+
+  .community__step-number {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+
+  .community__step-title {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .community__step-description {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .community__step-mockup {
+    width: 150px;
+    height: 310px;
+    flex-shrink: 0;
+    position: relative;
+    top: 6px;
+    z-index: 1;
+  }
+}
+
+/* ==================== RESPONSIVE — Tablet only, section titles (769px – 1024px) ====================
+   Band-guarded for the reason given on the ≤1024px block above; landscape
+   tablets take their title size from --tablet-title inside the band. */
+
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+  .community__section-title,
+  .community__faqs-title,
+  .community-page .comm-preview__title {
+    /* See AboutUs.css: --tablet-title cancels the site-wide #root zoom that
+       HomePage.css applies on tablet landscape. */
+    font-size: var(--tablet-title, 36px);
+  }
+}
+
+
+/* ==================== RESPONSIVE — ≤768px ==================== */
+
+@media (max-width: 768px) {
+  /* Hero — mobile layout per Figma (390px frame): centred header, 350x200
+     banner, then flat full-width cards stacked with decorative stickers.
+     The desktop pinboard (pins, black borders, swing physics) is dropped. */
+  /* Figma 3375:21272 is a 390x844 board: the heading's text starts at y97,
+     the 342-wide text column at x24, and the mascot at y493 running to the
+     frame's own bottom edge at y844. The section starts under the 64px nav
+     offset, so 33px here puts the heading on y97. Nothing below the mascot:
+     the design's frame ends on its bottom edge, so the section does too.
+     Spacing is stated once, as the mascot's own margin, rather than split
+     between that and a flex gap. */
+  .community-page .comm-preview {
+    padding: 33px 24px 0;
+    gap: 0;
+    align-items: flex-start;
+    /* One screen under the nav, so the mascot (pushed down by its auto
+       margin) always ends on the screen's bottom edge — 183px under the copy
+       on the board's 844, less on a phone whose Safari bars eat into that. */
+    min-height: calc(100 * var(--svh) - var(--nav-offset));
+  }
+
+  .community-page .comm-preview__header {
+    gap: 16px;
+    width: 100%;
+    max-width: 342px;
+    margin: 0; /* the ≤900px block adds 28px that the flex gap covers */
+    align-items: flex-start;
+    text-align: left;
+    position: relative;
+    z-index: 1; /* sit above .comm-preview__bloom */
+    margin-bottom: 24px;
+  }
+
+  /* Both carry their own text-align: center in the desktop rules above, which
+     inheriting from the header can't undo. */
+  .community-page .comm-preview__title {
+    font-size: 25px;
+    line-height: 1.15;
+    width: 100%;
+    text-align: left;
+  }
+
+  .community-page .comm-preview__subtitle {
+    font-size: 14px;
+    line-height: 1.3;
+    width: 100%;
+    max-width: 342px;
+    text-align: left;
+  }
+
+  .community-page .comm-preview__tag {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .community-page .comm-preview__stage {
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .community-page .comm-preview__banner {
+    width: 100%;
+    height: auto;
+    /* The design's 350x200 crop only reads well at phone widths; wider than
+       that it zooms the car photo hard, so keep its native ratio there. */
+    aspect-ratio: 1680 / 720; /* comm_hero_car.png native ratio */
+    border-radius: 24px;
+    position: relative;
+    left: 0;
+    top: 0;
+  }
+
+  .community-page .comm-preview__banner-bg {
+    border-radius: 24px;
+  }
+
+  .community-page .comm-preview__banner-text {
+    width: 48%;
+    left: 3.5%;
+    top: 8%;
+    height: auto;
+  }
+
+
+  
+
+
+  /* Built For Pet Lovers — mobile (Figma 3384:508). Full bleed and square
+     cornered: the red ground runs edge to edge, 390x712 on the board. The
+     image is the board's background and hand composited at that ratio. */
+  .comm-pet-lovers {
+    padding: 0;
+  }
+
+  .comm-pet-lovers__card {
+    aspect-ratio: 390 / 712;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .comm-pet-lovers__image {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .comm-pet-lovers__copy {
+    position: absolute;
+    left: 34px;
+    top: 43px;
+    width: 245px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .comm-pet-lovers__copy-line {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    color: #ffffff;
+  }
+
+  /* Steps */
+  .community__steps {
+    padding: 40px 20px;
+  }
+
+  .community__steps-header {
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  /* Mobile: the step card matches the Pet Parents step card (.pp-steps__card)
+     one-to-one — portrait card, copy stacked at the top, one phone centred
+     below and bleeding off the bottom edge. Red fill + white text kept. */
+  .community__step-card {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    height: auto;
+    aspect-ratio: 412 / 574;
+    border-radius: 24px;
+    padding: clamp(18px, calc(1.75vw * var(--vfix)), 22px);
+    gap: 0;
+    /* Clips the phone where it runs past the card edge, like Pet Parents */
+    overflow: hidden;
+  }
+
+  .community__step-content {
+    width: 100%;
+    flex-shrink: 0;
+    gap: 12px;
+    align-self: auto;
+  }
+
+  /* Plain bold numeral, no filled disc — matches .pp-steps__number. */
+  .community__step-number {
+    width: auto;
+    height: auto;
+    background: transparent;
+    border-radius: 0;
+    justify-content: flex-start;
+    font-size: clamp(20px, calc(1.9vw * var(--vfix)), 24px);
+    font-weight: 700;
+    line-height: 1.4;
+    color: #ffffff;
+  }
+
+  .community__step-title {
+    font-size: clamp(20px, calc(2.2vw * var(--vfix)), 28px);
+    font-weight: 600;
+    line-height: 1.22;
+    color: #ffffff;
+  }
+
+  .community__step-description {
+    font-size: clamp(13px, calc(1.15vw * var(--vfix)), 15px);
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  /* Phone centred under the copy, bleeding off the bottom edge — the
+     .pp-steps__mockup geometry. */
+  .community__step-mockup {
+    position: absolute;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 41.46%;
+    transform: translateX(-50%);
+    width: 64.32%;
+    height: auto;
+    align-self: auto;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .community__step-card:nth-child(3) .community__step-mockup {
+    top: 44.25%;
+  }
+
+  .community__phone-card {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 265 / 537;
+  }
+
+  /* Stack the cards, same column width as .pp-steps__grid */
+  .community__steps-container {
+    grid-template-columns: 1fr;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+    gap: clamp(16px, calc(2vw * var(--vfix)), 20px);
+  }
+
+  /* Unlock — Figma 3365:19538. A compact, left-aligned card: icon+wordmark
+     lockup, tight title/description, pill CTA. No illustration on mobile —
+     the cat-megaphone cutout that fills the desktop card's right side is
+     dropped, so the section no longer needs room reserved for it. */
+  .sp__unlock-card {
+    border-radius: 24px;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  .sp__unlock-content {
+    gap: 20px;
+    max-width: 100%;
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .sp__unlock-logo {
+    gap: 9px;
+    height: 30px;
+  }
+
+  .sp__unlock-logo .sp__unlock-logo-mark {
+    width: 32px;
+    height: 25px;
+  }
+
+  .sp__unlock-logo-text {
+    font-size: 18px;
+  }
+
+  .sp__unlock-text {
+    gap: 6px;
+  }
+
+  .sp__unlock-title {
+    font-size: 20px;
+    line-height: 34px;
+    font-weight: 600;
+    letter-spacing: normal;
+    color: #222222;
+  }
+
+  /* Beats the shared ".sp__unlock-description" rule in the "Shared text
+     scales" block further down this media query (same specificity, later
+     source order would otherwise win) — this card's copy is smaller. */
+  .community-page .sp__unlock-description {
+    font-size: 12px;
+    line-height: 1.3;
+    color: #767676;
+  }
+
+  .sp__unlock-button {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 500;
+    width: fit-content;
+  }
+
+  .sp__unlock-image {
+    display: none;
+  }
+
+  /* FAQs */
+  .community__faqs {
+    padding: 40px 20px;
+  }
+
+  .community__faqs-container {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .community__faqs-column {
+    gap: 16px;
+  }
+
+  .community__faqs-title {
+    font-size: 28px;
+    margin-bottom: 28px;
+  }
+
+  .community__faq-item {
+    border-radius: 12px;
+  }
+
+  .community__faq-header {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .community__faq-number {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .community__faq-question {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .community__faq-answer {
+    font-size: 14px;
+    padding: 0 14px 14px;
+  }
+
+  /* Shared text scales */
+  .community__section-title,
+  .community__faqs-title {
+    font-size: clamp(2rem, calc(8vw * var(--vfix)), 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .community__section-subtitle,
+  .community__hero-subtitle,
+  .community__faq-answer,
+  .sp__unlock-description {
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .community__hero-title {
+    font-size: clamp(2.2rem, calc(10vw * var(--vfix)), 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+}
+
+/* ==================== RESPONSIVE — ≤480px ==================== */
+
+@media (max-width: 480px) {
+  /* The hero is designed at 390px, so the max-width: 768px block already holds
+     the intended values here — the banner crop and lockup are the phone-only
+     ones, since both stretch badly on a tablet-width banner. */
+  .community-page .comm-preview__banner {
+    aspect-ratio: 350 / 200;
+  }
+
+  .community-page .comm-preview__banner-text {
+    width: 56.28%;
+    left: 4.29%;
+    top: 7%;
+  }
+
+  .community-page .comm-preview__cta {
+    height: auto;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  /* FAQs */
+  .community__faqs {
+    padding: 28px 16px;
+  }
+
+  .community__faqs-title {
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+
+  .community__faq-header {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .community__faq-number {
+    font-size: 16px;
+  }
+
+  .community__faq-question {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .community__faq-answer {
+    font-size: 13px;
+    padding: 0 12px 12px;
+    line-height: 1.45;
+  }
+
+  .community__section-title {
+    font-size: clamp(1.5rem, calc(7vw * var(--vfix)), 2rem);
+  }
+
+  .community__section-subtitle,
+  .sp__unlock-description {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .community__steps,
+  .community__faqs {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* Same radius/padding trim as .pp-steps__card at this width; the ≤768px
+     rules above carry the rest. */
+  .community__step-card {
+    border-radius: 22px;
+    padding: 16px;
+  }
+
+  .community__steps-container {
+    max-width: 100%;
+    gap: 14px;
+  }
+
+  /* Figma 3365:19328: the same 20px padding, 20px title and fit-content
+     button the ≤768px block sets — nothing here to trim. */
+  .sp__unlock-logo-text {
+    font-size: 16px;
+  }
+
+  .sp__unlock-image {
+    width: min(100%, 240px);
+    margin: 20px -20px -24px auto; /* matches this breakpoint's card padding */
+  }
+
+  .community__faq-header {
+    padding: 14px;
+  }
+
+  .community__faq-question {
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+}
+
+/* ==================== FAQs — TABLET (Figma "iPad Pro 11", node 2874:287) ====================
+
+   Both tablet bands share one card spec, read from the --faq-* tokens in
+   index.css; only the column count differs. Landscape keeps the two columns
+   the design shows. Portrait keeps the single column the ≤1024px block above
+   already sets — at 834px two columns leave roughly 190px of text width, which
+   wraps most questions onto four lines.
+
+   Placed at the end of the file so these win over the ≤1024px and 769–1024px
+   blocks above, which they refine rather than replace.
+   ================================================================ */
+
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px) {
+  .community__faqs {
+    padding: var(--faq-section-pad-y) var(--faq-section-pad-x);
+  }
+
+  .community__faqs-title {
+    font-size: var(--faq-title-size);
+    line-height: 1.5;
+    margin-bottom: var(--faq-title-gap);
+  }
+
+  .community__faqs-container {
+    column-gap: var(--faq-col-gap);
+    row-gap: var(--faq-card-gap);
+  }
+
+  .community__faqs-column {
+    gap: var(--faq-card-gap);
+  }
+
+  .community__faq-item {
+    border-radius: var(--faq-radius);
+  }
+
+  .community__faq-header {
+    padding: var(--faq-card-pad-y) var(--faq-card-pad-x);
+    gap: var(--faq-head-gap);
+  }
+
+  .community__faq-number {
+    font-size: var(--faq-num-size);
+    font-weight: 600;
+    min-width: var(--faq-num-width);
+  }
+
+  .community__faq-question {
+    font-size: var(--faq-q-size);
+    font-weight: 400;
+  }
+
+  .community__faq-chevron {
+    width: var(--faq-chevron);
+    height: var(--faq-chevron);
+  }
+
+  /* The design's 20px step is measured from the bottom of the question row,
+     but the question button already contributes its own 15px of bottom
+     padding — so only the remaining 5px belongs to the answer. It has to be
+     padding on the answer rather than a gap on the card, because it must
+     collapse with the answer when the card closes. */
+  .community__faq-answer {
+    padding: calc(var(--faq-answer-gap) - var(--faq-card-pad-y))
+      var(--faq-card-pad-x) var(--faq-card-pad-y);
+    font-size: var(--faq-answer-size);
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EVENTS + HOST — phones (≤768px)
+
+   No mobile boards exist for these two yet, so they follow the page's other
+   mobile sections: 20px gutters, one column, the same card language.
+   The events row sizes off the phone's own width (see below).
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Sized off the phone's own width rather than the 1440 board, which
+     would leave each card ~170px wide; the neighbours then sit off screen,
+     so the row reads as one card at a time sliding through. */
+  .comm-events {
+    --u: calc((100vw - 64px) / 512);
+    padding: 48px 0 40px;
+  }
+
+  .comm-events__title {
+    margin-bottom: 24px;
+    font-size: 28px;
+  }
+
+  .comm-events__label {
+    font-size: 17px;
+  }
+
+  .comm-events__desc {
+    font-size: 13px;
+  }
+
+  .comm-events__controls {
+    gap: 20px;
+    margin-top: 24px;
+  }
+
+  /* Dots only on a phone — the cards swipe, and the dots step through them. */
+  .comm-events__arrow {
+    display: none;
+  }
+
+  .comm-events__dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .comm-events__dot--active {
+    width: 24px;
+  }
+
+  .comm-host {
+    padding: 48px 20px;
+  }
+
+  /* Figma 3597:18724: eyebrow 14, title 20, subtitle 12, 4px apart, and the
+     reach card 27px under them. */
+  .comm-host__header {
+    gap: 4px;
+    margin-bottom: 27px;
+  }
+
+  .comm-host .comm-eyebrow {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .comm-host .community__section-title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  .comm-host .community__section-subtitle {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .comm-host__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  /* The board's 351x235 card: copy on top, the map bleeding off the right
+     and bottom edges behind it, the pin standing on Switzerland, and the
+     button bottom left. Map and pin positions are the board's, as fractions
+     of the card's 351 width. */
+  .comm-host__reach-card {
+    min-height: 0;
+    height: 235px;
+    padding: 20px 16px 24px;
+    border-radius: 24px;
+  }
+
+  .comm-host__reach-copy {
+    max-width: none;
+    gap: 4px;
+  }
+
+  .comm-host__reach-title {
+    font-size: 16px;
+    line-height: 1.2;
+    letter-spacing: normal;
+    white-space: normal;
+  }
+
+  .comm-host__reach-body {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .comm-host__cta {
+    z-index: 3;
+    margin-top: auto;
+  }
+
+  .comm-host__map {
+    left: 33.333%;
+    top: 79px;
+    width: 74.359%;
+    margin-top: 0;
+  }
+
+  .comm-host__pin {
+    left: 43.875%;
+    top: 100px;
+    width: 46.439%;
+    margin-top: 0;
+  }
+
+  .comm-host__step {
+    flex-direction: column;
+    /* Stacked, the copy should span the card again; the phone centres
+       itself below it. */
+    align-items: stretch;
+    height: 540px;
+    padding: 24px 24px 0;
+    border-radius: 32px;
+  }
+
+  .comm-host__step-copy {
+    flex: none;
+    gap: 10px;
+  }
+
+  .comm-host__step-number {
+    justify-content: flex-start;
+    width: auto;
+    height: auto;
+  }
+
+  .comm-host__step-title {
+    font-size: 22px;
+  }
+
+  .comm-host__phone {
+    align-self: center;
+    width: 220px;
+    margin: 20px auto 0;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REGISTER-INTEREST BUTTONS — type
+
+   index.css resets `button.btn { font: inherit }` at (0,1,1), which beats the
+   (0,1,0) .sp__unlock-button rules above, so both register buttons on this
+   page (the host reach card and the Stay-updated card) rendered at the body's
+   16px regular instead of Figma 3565:20431 / 20535's 20px medium. Restated
+   here one notch more specific.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.community-page button.sp__unlock-button {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+@media (max-width: 768px) {
+  .community-page button.sp__unlock-button {
+    font-size: 14px;
+  }
+}
+
+/* Figma 3597:18724 / 3365:19328 draw this page's two phone register buttons
+   smaller than the site-wide pill (index.css's .pf-register-btn, 52px tall
+   here): 40px on the host reach card, 44px on the Stay-updated card. The
+   15px phone type is kept. Scoped to these two so every other register
+   button keeps the shared size. */
+@media (max-width: 768px) {
+  html .community-page .comm-host__cta.pf-register-btn,
+  html .community-page .sp__unlock .pf-register-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px !important;
+    padding: 0 16px !important;
+  }
+
+  html .community-page .comm-host__cta.pf-register-btn {
+    height: 40px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STEPS ON PHONES — Figma 3924:533 ("How Pawfront app works"), shared by the
+   Pet Parents, Service Provider and Community steps so the three read alike.
+   A 342 x 440 card: copy 28px down and 34px in (18px numeral, 16px title,
+   12px line), the 265px phone at 149px from the top running off the card's
+   bottom edge. Each page keeps its own card colour.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .community__steps {
+    padding-top: 42px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .community__steps-header {
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .community__steps-header .community__section-title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  .community__steps-header .community__section-subtitle {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .community__steps-container {
+    max-width: 342px;
+    gap: 16px;
+  }
+
+  .community__step-card {
+    aspect-ratio: auto;
+    height: 440px;
+    padding: 28px 34px;
+    border-radius: 24px;
+  }
+
+  .community__step-content {
+    gap: 10px;
+  }
+
+  /* The board gives the numeral a 16px row. */
+  .community__step-number {
+    height: 16px;
+    font-size: 18px;
+    line-height: 16px;
+  }
+
+  .community__step-title {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  /* 4px under the title, not the 10 between the numeral and the title. */
+  .community__step-description {
+    margin-top: -6px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .community__step-mockup,
+  .community__step-card:nth-child(3) .community__step-mockup {
+    left: 34px;
+    right: auto;
+    top: 149px;
+    transform: none;
+    width: 265px;
+    max-width: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HOST STEP CARDS ON PHONES — the same card as the "Join your first event"
+   steps above (Figma 3565:20327 / 3924:533): 342 x 440, copy 28px down and
+   34px in at 16/12px, and the same 265px phone running off the bottom edge.
+   No numeral on these, so the phone sits 26px higher than the steps' 149 —
+   the numeral's row and its gap — keeping the same space under the copy.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .comm-host__step {
+    position: relative;
+    width: 100%;
+    max-width: 342px;
+    justify-self: center;
+    height: 440px;
+    padding: 28px 34px;
+    border-radius: 24px;
+  }
+
+  .comm-host__step-number {
+    display: none;
+  }
+
+  .comm-host__step-copy {
+    gap: 4px;
+  }
+
+  .comm-host__step-title {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  .comm-host__step-desc {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .comm-host__phone {
+    position: absolute;
+    left: 34px;
+    top: 123px;
+    width: 265px;
+    margin: 0;
+  }
+}
+
+/* Phones: the hero's wash is the section's own background, sampled from Figma
+   4014:207 — white until about half way, then pink to full strength on the
+   bottom edge. The bloom image is not drawn on phones. */
+@media (max-width: 768px) {
+  .community-page .comm-preview {
+    background: linear-gradient(to bottom, #ffffff 50%, #fffefe 55%, #fff4f5 60%, #fee5e8 65%, #fddadf 70%, #fdd0d6 75%, #fcc7ce 80%, #fbbec6 85%, #fbb3bd 90%, #faaab5 95%, #faa1ad 100%);
+  }
+
+  .community-page .comm-preview__bloom {
+    display: none;
+  }
+
+  /* The hero shows at once on a phone, with no entrance: its copy, mascot and
+     banner sit in their final state rather than rising in on scroll. */
+  .community-page .comm-preview [data-motion] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    clip-path: none;
+    transition: none;
+  }
+}

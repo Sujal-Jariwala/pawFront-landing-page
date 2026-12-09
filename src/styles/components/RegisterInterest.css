@@ -1,0 +1,1309 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   REGISTER YOUR INTEREST — dialog
+
+   The dialog is portalled to <body>, outside the `zoom: var(--tz)` that the
+   tablet-landscape band puts on #root, so nothing here is scaled by the page
+   zoom and every length below is a real screen pixel — on desktop, on phones
+   and on tablets alike.
+
+   --ri-px — the one correction that still applies
+
+   iPadOS Safari's "Request Desktop Website" (on by default for new domains)
+   lays the page out at a fixed ~980px and then magnifies the result to fill an
+   ~1180px screen. That magnification lands on this dialog too, even though the
+   #root zoom does not, so a declared 16px would paint at ~19px there and the
+   panel would read 20% oversized — the "opens in desktop view on the tablet"
+   case. --vfix is exactly that magnification (see index.css), and is a literal
+   1 in every other browser and mode, so dividing by it corrects the one case
+   and is inert everywhere else.
+
+   Everything below is therefore written `calc(N * var(--ri-px))`, where N is
+   the size as it should MEASURE ON SCREEN. The same trick the FAQ tokens in
+   index.css use, in the form an un-zoomed element needs.
+
+   Viewport units are NOT corrected: outside the zoom, 100vw / 100dvh already
+   cover the screen in both modes.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ri {
+  --ri-px: calc(1px / var(--vfix, 1));
+
+  --ri-ink: #151515;
+  --ri-body: #5f5f5f;
+  --ri-muted: #8d8d8d;
+  --ri-line: #ececec;
+  --ri-line-strong: #dcdcdc;
+  --ri-yellow: #ffe550;
+  --ri-yellow-deep: #ffd21f;
+  --ri-cream: #fff7d6;
+  --ri-wash: #fffce9;
+  --ri-teal: #02a29f;
+  --ri-cyan: #eafcfc;
+  --ri-bad: #d3243c;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Above every layer inside #root — the nav rail's 103 is the highest there,
+     but #root is a sibling of this element rather than an ancestor, so the
+     comparison is really "#root's stacking context vs this one". A flat, large
+     number keeps that obvious. */
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(24 * var(--ri-px));
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Never let the dialog itself intercept while it is fading out. */
+  pointer-events: none;
+}
+
+.ri--in {
+  pointer-events: auto;
+}
+
+/* ── Scrim ─────────────────────────────────────────────────────────────── */
+.ri__scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(14, 24, 24, 0.44);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  /* Exit timing. A transition belongs to the state being moved TO, so the rule
+     on the base selector is the one that runs on close and the .ri--in rule is
+     the one that runs on open. Splitting them is the only way each direction
+     gets its own curve — and they should differ: an entrance decelerates into
+     place, while an exit that borrows that same ease-out lurches on its first
+     frame and then crawls. Same split on .ri__panel below. */
+  transition: opacity 220ms var(--ease-in-quart, cubic-bezier(0.5, 0, 0.75, 0));
+}
+
+.ri--in .ri__scrim {
+  opacity: 1;
+  transition: opacity 340ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+/* ── Panel ─────────────────────────────────────────────────────────────── */
+.ri__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(calc(600 * var(--ri-px)), calc(100vw - 40 * var(--ri-px)));
+  max-height: min(
+    calc(100 * var(--dvh) - 48 * var(--ri-px)),
+    calc(760 * var(--ri-px))
+  );
+  border-radius: calc(28 * var(--ri-px));
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 58%, #f7feff 100%);
+  border: 1px solid #f0f0f0;
+  box-shadow:
+    0 calc(30 * var(--ri-px)) calc(80 * var(--ri-px)) rgba(12, 20, 20, 0.24),
+    0 calc(2 * var(--ri-px)) calc(6 * var(--ri-px)) rgba(12, 20, 20, 0.06);
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, calc(18 * var(--ri-px)), 0) scale(0.97);
+  /* Promoted for the whole of its life rather than per-transition: the panel
+     animates on open, on every screen swap and on close, and letting the layer
+     be created and destroyed around each one is its own source of hitching. */
+  will-change: transform, opacity, height;
+  backface-visibility: hidden;
+  /* Exit — see the note on .ri__scrim. `height` is listed in both directions
+     because the screen swap tweens it in JS at any point in the dialog's life;
+     RESIZE_MS in RegisterInterest.jsx must match the 420ms here. */
+  transition:
+    opacity 200ms var(--ease-in-quart, cubic-bezier(0.5, 0, 0.75, 0)),
+    transform 280ms var(--ease-in-quart, cubic-bezier(0.5, 0, 0.75, 0)),
+    height 420ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.ri__panel:focus {
+  outline: none;
+}
+
+/* Entrance. The two durations are deliberately close: at 260/420 the panel had
+   finished fading a third of the way through its travel, so the last half of
+   the movement played out on an already-solid card and read as a slide rather
+   than as the card arriving. */
+.ri--in .ri__panel {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 300ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)),
+    transform 460ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+    height 420ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* The hero's dashed arcs, brought inside the panel as a watermark. Sits behind
+   everything, clipped by the panel's own overflow. */
+.ri__deco {
+  position: absolute;
+  top: calc(-158 * var(--ri-px));
+  right: calc(-128 * var(--ri-px));
+  width: calc(320 * var(--ri-px));
+  height: calc(320 * var(--ri-px));
+  /* Pushed far enough out that only the arcs' lower-left sweep crosses the
+     corner — a flourish rather than a pair of rings sitting over the copy. */
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.ri__deco svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Drag affordance for the phone sheet — hidden until the sheet exists. */
+.ri__grip {
+  display: none;
+}
+
+/* ── Head ──────────────────────────────────────────────────────────────── */
+.ri__head {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--ri-px));
+  padding: calc(18 * var(--ri-px)) calc(20 * var(--ri-px)) calc(6 * var(--ri-px));
+}
+
+/* The body scrolls right up to the head's edge, which cuts a line of copy
+   dead in half. A short fade in the panel's own white softens that boundary
+   without adding a rule the design does not want. */
+.ri__head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: calc(16 * var(--ri-px));
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* The Pawfront cat, in the teal capsule the nav pill wears it in — same mark,
+   same #02a29f, so the dialog is unmistakably the site's and not a generic
+   overlay. Teal rather than the cream used elsewhere here because the cat's
+   body is a light grey that all but disappears on a warm, pale ground. */
+.ri__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(38 * var(--ri-px));
+  height: calc(38 * var(--ri-px));
+  border-radius: 999px;
+  background: var(--ri-teal);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Height is left to the aspect ratio: the source art is 372 x 290, and pinning
+   both axes on a circle this small squashes the ears. */
+.ri__mark img {
+  display: block;
+  width: calc(23 * var(--ri-px));
+  height: auto;
+  max-width: none;
+}
+
+.ri__back {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--ri-px));
+  height: calc(38 * var(--ri-px));
+  padding: 0 calc(14 * var(--ri-px)) 0 calc(10 * var(--ri-px));
+  border: 1px solid var(--ri-line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ri-ink);
+  font-family: inherit;
+  font-size: calc(13 * var(--ri-px));
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    transform 200ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.ri__back svg {
+  width: calc(17 * var(--ri-px));
+  height: calc(17 * var(--ri-px));
+}
+
+.ri__back:hover {
+  border-color: var(--ri-yellow);
+  background: var(--ri-wash);
+  transform: translateX(calc(-2 * var(--ri-px)));
+}
+
+/* Three bars rather than a single fill: the flow has three named screens and
+   the user should be able to see which one of the three they are on. */
+.ri__steps {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--ri-px));
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.ri__step {
+  width: calc(20 * var(--ri-px));
+  height: calc(4 * var(--ri-px));
+  border-radius: 999px;
+  background: #e8e8e8;
+  transition:
+    width 420ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+    background 320ms ease;
+}
+
+.ri__step--on {
+  background: var(--ri-yellow-deep);
+}
+
+.ri__step--now {
+  width: calc(34 * var(--ri-px));
+}
+
+.ri__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(38 * var(--ri-px));
+  height: calc(38 * var(--ri-px));
+  border: 1px solid var(--ri-line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #4a4a4a;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    color 200ms ease,
+    transform 260ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.ri__close svg {
+  width: calc(17 * var(--ri-px));
+  height: calc(17 * var(--ri-px));
+}
+
+.ri__close:hover {
+  border-color: var(--ri-ink);
+  background: var(--ri-cream);
+  color: var(--ri-ink);
+  transform: rotate(90deg);
+}
+
+.ri__back:focus-visible,
+.ri__close:focus-visible {
+  outline: calc(3 * var(--ri-px)) solid var(--ri-yellow-deep);
+  outline-offset: calc(2 * var(--ri-px));
+}
+
+/* ── Flow / body / foot ────────────────────────────────────────────────── */
+/* -- Screen swap --------------------------------------------------------
+   The three screens are separate elements, so React replaces one with the
+   other in a single frame. On its own that is a hard cut: the copy, the fields
+   and the panel's whole height changed between two paints. So the outgoing
+   screen is given SWAP_OUT_MS (170ms, in RegisterInterest.jsx) to leave before
+   the incoming one is mounted, and each travels along the axis the user is
+   moving in -- forward to the left, back to the right.
+
+   Only opacity and transform are animated, so the swap stays on the compositor
+   while the panel's height -- the one property here that cannot avoid layout --
+   tweens underneath it. */
+.ri__flow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  transition:
+    opacity 170ms var(--ease-in-quart, cubic-bezier(0.5, 0, 0.75, 0)),
+    transform 170ms var(--ease-in-quart, cubic-bezier(0.5, 0, 0.75, 0));
+}
+
+/* Only on a swap, never on the first open: the panel is already travelling
+   then, and a second, sideways entrance on top of it reads as a drift. */
+.ri__flow--enter {
+  animation: ri-screen-in 380ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1))
+    backwards;
+}
+
+.ri__flow--enter.ri__flow--back {
+  animation-name: ri-screen-in-back;
+}
+
+/* The leaving half. It stays in flow, so the panel does not collapse to the
+   head's height for the 170ms before its replacement mounts. */
+.ri__flow--out {
+  opacity: 0;
+  transform: translate3d(calc(-18 * var(--ri-px)), 0, 0);
+  pointer-events: none;
+}
+
+.ri__flow--back.ri__flow--out {
+  transform: translate3d(calc(18 * var(--ri-px)), 0, 0);
+}
+
+@keyframes ri-screen-in {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0);
+  }
+}
+
+@keyframes ri-screen-in-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 0, 0);
+  }
+}
+
+.ri__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(10 * var(--ri-px)) calc(28 * var(--ri-px)) calc(26 * var(--ri-px));
+  scrollbar-width: thin;
+  scrollbar-color: #dcdcdc transparent;
+}
+
+.ri__body::-webkit-scrollbar {
+  width: calc(8 * var(--ri-px));
+}
+
+.ri__body::-webkit-scrollbar-thumb {
+  background: #dedede;
+  border-radius: 999px;
+}
+
+.ri__foot {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--ri-px));
+  padding: calc(16 * var(--ri-px)) calc(28 * var(--ri-px))
+    calc(20 * var(--ri-px));
+  border-top: 1px solid var(--ri-line);
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* ── Intro copy ────────────────────────────────────────────────────────── */
+.ri__intro {
+  margin-bottom: calc(22 * var(--ri-px));
+}
+
+.ri__title {
+  margin: 0 0 calc(8 * var(--ri-px));
+  font-size: calc(26 * var(--ri-px));
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #0f0f0f;
+}
+
+.ri__sub {
+  margin: 0;
+  font-size: calc(14.5 * var(--ri-px));
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ri-body);
+}
+
+/* ── Screen 1 — role cards ─────────────────────────────────────────────── */
+.ri__roles {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--ri-px));
+}
+
+.ri__role {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--ri-px));
+  width: 100%;
+  padding: calc(16 * var(--ri-px)) calc(18 * var(--ri-px));
+  border: calc(1.5 * var(--ri-px)) solid var(--ri-line);
+  border-radius: calc(20 * var(--ri-px));
+  background: #ffffff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 260ms ease,
+    background 260ms ease,
+    box-shadow 320ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)),
+    transform 320ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+  /* Transform only, no opacity: the screen around these is already fading in,
+     and two nested fades multiply into cards still translucent well after the
+     panel has settled. The stagger survives as pure travel. */
+  animation: ri-role-in 520ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1))
+    calc(60ms + var(--ri-i, 0) * 65ms) backwards;
+}
+
+@keyframes ri-role-in {
+  from {
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+/* Keeps its fade, unlike ri-role-in: the link row appears inside a screen that
+   is already on the page, so nothing else is fading it in. */
+@keyframes ri-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+.ri__role:hover {
+  border-color: var(--ri-yellow);
+  background: var(--ri-wash);
+  transform: translateY(calc(-2 * var(--ri-px)));
+  box-shadow: 0 calc(12 * var(--ri-px)) calc(26 * var(--ri-px)) rgba(255, 210, 31, 0.24);
+}
+
+.ri__role:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.ri__role:focus-visible {
+  outline: calc(3 * var(--ri-px)) solid var(--ri-yellow-deep);
+  outline-offset: calc(2 * var(--ri-px));
+}
+
+.ri__role-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(52 * var(--ri-px));
+  height: calc(52 * var(--ri-px));
+  border-radius: calc(16 * var(--ri-px));
+  flex-shrink: 0;
+  color: var(--ri-ink);
+  background: var(--ri-cream);
+  transition: background 260ms ease, color 260ms ease, transform 420ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
+.ri__role-icon svg {
+  width: calc(28 * var(--ri-px));
+  height: calc(28 * var(--ri-px));
+}
+
+/* One tile per role, tinted from the two brand families the site already
+   uses — yellow for the pet-parent side, teal for the provider side, and the
+   two washed together for "both". */
+.ri__role:nth-child(2) .ri__role-icon {
+  background: var(--ri-cyan);
+  color: #0b7a78;
+}
+
+.ri__role:nth-child(3) .ri__role-icon {
+  background: linear-gradient(135deg, var(--ri-cream) 0%, var(--ri-cyan) 100%);
+  color: #2b2b2b;
+}
+
+.ri__role:hover .ri__role-icon {
+  transform: rotate(-4deg) scale(1.04);
+}
+
+.ri__role-copy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--ri-px));
+  min-width: 0;
+  flex: 1;
+}
+
+.ri__role-title {
+  font-size: calc(16.5 * var(--ri-px));
+  font-weight: 600;
+  color: #111111;
+  line-height: 1.3;
+}
+
+.ri__role-desc {
+  font-size: calc(13.5 * var(--ri-px));
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ri-muted);
+}
+
+.ri__role-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(28 * var(--ri-px));
+  height: calc(28 * var(--ri-px));
+  flex-shrink: 0;
+  color: #c4c4c4;
+  transition: color 260ms ease, transform 320ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.ri__role-go svg {
+  width: calc(18 * var(--ri-px));
+  height: calc(18 * var(--ri-px));
+}
+
+.ri__role:hover .ri__role-go {
+  color: var(--ri-ink);
+  transform: translateX(calc(4 * var(--ri-px)));
+}
+
+/* ── Screen 2 — fields ─────────────────────────────────────────────────── */
+.ri__fields {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--ri-px));
+}
+
+.ri__field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(7 * var(--ri-px));
+}
+
+.ri__label {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--ri-px));
+  padding: 0;
+  font-size: calc(13 * var(--ri-px));
+  font-weight: 600;
+  line-height: 1.3;
+  color: #3a3a3a;
+  letter-spacing: 0.005em;
+}
+
+.ri__optional {
+  padding: calc(2 * var(--ri-px)) calc(8 * var(--ri-px));
+  border-radius: 999px;
+  background: #f3f3f3;
+  font-size: calc(10.5 * var(--ri-px));
+  font-weight: 500;
+  color: #9a9a9a;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+}
+
+.ri__input {
+  width: 100%;
+  height: calc(50 * var(--ri-px));
+  padding: 0 calc(18 * var(--ri-px));
+  border: calc(1.5 * var(--ri-px)) solid #e4e4e4;
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: inherit;
+  /* 16px floor on the phone: iOS Safari zooms the whole page in on focus for
+     anything smaller, and there is no way back out of that zoom. */
+  font-size: calc(15 * var(--ri-px));
+  font-weight: 500;
+  color: var(--ri-ink);
+  outline: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease, background 200ms ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ri__input::placeholder {
+  color: #bdbdbd;
+  font-weight: 400;
+}
+
+.ri__input:hover {
+  border-color: var(--ri-line-strong);
+}
+
+.ri__input:focus {
+  border-color: var(--ri-ink);
+  box-shadow: 0 0 0 calc(3 * var(--ri-px)) rgba(255, 229, 80, 0.42);
+}
+
+.ri__field--bad .ri__input {
+  border-color: var(--ri-bad);
+  background: #fff8f9;
+}
+
+.ri__field--bad .ri__input:focus {
+  box-shadow: 0 0 0 calc(3 * var(--ri-px)) rgba(211, 36, 60, 0.18);
+}
+
+.ri__help {
+  margin: 0;
+  padding-left: calc(4 * var(--ri-px));
+  font-size: calc(12 * var(--ri-px));
+  line-height: 1.45;
+  color: var(--ri-muted);
+}
+
+.ri__error {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--ri-px));
+  margin: 0;
+  padding-left: calc(4 * var(--ri-px));
+  font-size: calc(12 * var(--ri-px));
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ri-bad);
+}
+
+.ri__error-icon {
+  width: calc(14 * var(--ri-px));
+  height: calc(14 * var(--ri-px));
+  flex-shrink: 0;
+}
+
+.ri__error--foot {
+  padding-left: 0;
+}
+
+/* ── Multi-select chips ────────────────────────────────────────────────── */
+.ri__group {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--ri-px));
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.ri__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--ri-px));
+}
+
+.ri__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(9 * var(--ri-px)) calc(15 * var(--ri-px));
+  border: calc(1.5 * var(--ri-px)) solid #e4e4e4;
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: calc(13.5 * var(--ri-px));
+  font-weight: 500;
+  color: #4a4a4a;
+  cursor: pointer;
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    color 220ms ease,
+    transform 260ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+/* The tick grows out of zero width so the chip expands into its selected
+   state instead of swapping to a different-sized element. */
+.ri__chip-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  margin-right: 0;
+  overflow: hidden;
+  color: var(--ri-ink);
+  transition:
+    width 320ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+    margin-right 320ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.ri__chip-tick svg {
+  width: calc(13 * var(--ri-px));
+  height: calc(13 * var(--ri-px));
+  flex-shrink: 0;
+}
+
+.ri__chip:hover {
+  border-color: var(--ri-line-strong);
+  background: #fbfbfb;
+}
+
+.ri__chip--on {
+  border-color: var(--ri-ink);
+  background: var(--ri-cream);
+  color: var(--ri-ink);
+}
+
+.ri__chip--on .ri__chip-tick {
+  width: calc(13 * var(--ri-px));
+  margin-right: calc(7 * var(--ri-px));
+}
+
+.ri__chip:focus-visible {
+  outline: calc(3 * var(--ri-px)) solid var(--ri-yellow-deep);
+  outline-offset: calc(2 * var(--ri-px));
+}
+
+/* ── Two-option picker ─────────────────────────────────────────────────── */
+.ri__picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(10 * var(--ri-px));
+}
+
+.ri__pick {
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--ri-px));
+  padding: calc(14 * var(--ri-px)) calc(15 * var(--ri-px));
+  border: calc(1.5 * var(--ri-px)) solid #e4e4e4;
+  border-radius: calc(16 * var(--ri-px));
+  background: #ffffff;
+  font-family: inherit;
+  font-size: calc(13.5 * var(--ri-px));
+  font-weight: 500;
+  line-height: 1.35;
+  color: #4a4a4a;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 220ms ease, background 220ms ease, color 220ms ease;
+}
+
+.ri__radio {
+  width: calc(20 * var(--ri-px));
+  height: calc(20 * var(--ri-px));
+  border: calc(2 * var(--ri-px)) solid #d5d5d5;
+  border-radius: 999px;
+  background: #ffffff;
+  flex-shrink: 0;
+  transition: border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+.ri__pick:hover {
+  border-color: var(--ri-line-strong);
+  background: #fbfbfb;
+}
+
+.ri__pick--on {
+  border-color: var(--ri-ink);
+  background: var(--ri-wash);
+  color: var(--ri-ink);
+}
+
+.ri__pick--on .ri__radio {
+  border-color: var(--ri-ink);
+  background: var(--ri-yellow-deep);
+  box-shadow: inset 0 0 0 calc(3 * var(--ri-px)) #ffffff;
+}
+
+.ri__pick:focus-visible {
+  outline: calc(3 * var(--ri-px)) solid var(--ri-yellow-deep);
+  outline-offset: calc(2 * var(--ri-px));
+}
+
+.ri__group--bad .ri__chip,
+.ri__group--bad .ri__pick {
+  border-color: rgba(211, 36, 60, 0.4);
+}
+
+.ri__group--bad .ri__chip--on,
+.ri__group--bad .ri__pick--on {
+  border-color: var(--ri-ink);
+}
+
+/* ── Submit ────────────────────────────────────────────────────────────── */
+/* Two classes so this beats index.css's `button.btn { font: inherit }`, whose
+   font shorthand resets font-size at (0,1,1). */
+.ri__submit.btn {
+  width: 100%;
+  height: calc(54 * var(--ri-px));
+  font-size: calc(15.5 * var(--ri-px));
+  font-weight: 600;
+  border-width: calc(2 * var(--ri-px)) !important;
+  box-shadow: 0 calc(4 * var(--ri-px)) 0 var(--ri-ink);
+}
+
+.ri__submit.btn:disabled {
+  cursor: wait;
+  opacity: 0.72;
+  transform: none;
+  box-shadow: 0 calc(4 * var(--ri-px)) 0 var(--ri-ink);
+}
+
+.ri__spinner {
+  width: calc(15 * var(--ri-px));
+  height: calc(15 * var(--ri-px));
+  border-radius: 999px;
+  border: calc(2 * var(--ri-px)) solid rgba(21, 21, 21, 0.25);
+  border-top-color: var(--ri-ink);
+  animation: ri-spin 720ms linear infinite;
+}
+
+@keyframes ri-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Screen 3 — confirmation ───────────────────────────────────────────── */
+.ri__done {
+  text-align: center;
+  padding: calc(8 * var(--ri-px)) 0 calc(4 * var(--ri-px));
+}
+
+.ri__seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(72 * var(--ri-px));
+  height: calc(72 * var(--ri-px));
+  margin-bottom: calc(18 * var(--ri-px));
+  border: calc(2 * var(--ri-px)) solid var(--ri-ink);
+  border-radius: 999px;
+  background: var(--ri-yellow);
+  color: var(--ri-ink);
+  box-shadow: 0 calc(5 * var(--ri-px)) 0 var(--ri-ink);
+  animation: ri-seal-in 640ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) 60ms backwards;
+}
+
+.ri__seal svg {
+  width: calc(36 * var(--ri-px));
+  height: calc(36 * var(--ri-px));
+}
+
+@keyframes ri-seal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) translateY(10px);
+  }
+}
+
+.ri__title--done {
+  margin-bottom: calc(10 * var(--ri-px));
+}
+
+.ri__done .ri__sub {
+  max-width: calc(430 * var(--ri-px));
+  margin: 0 auto;
+}
+
+/* The referral block. Dashed, in the hero's arc yellow, so it reads as a
+   separate offer rather than another form step. */
+.ri__share {
+  margin-top: calc(24 * var(--ri-px));
+  padding: calc(20 * var(--ri-px));
+  border: calc(1.5 * var(--ri-px)) dashed #e8d375;
+  border-radius: calc(20 * var(--ri-px));
+  background: linear-gradient(180deg, #fffdf1 0%, #ffffff 100%);
+  animation: ri-role-in 620ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) 220ms backwards;
+}
+
+.ri__share-title {
+  margin: 0 0 calc(8 * var(--ri-px));
+  font-size: calc(15.5 * var(--ri-px));
+  font-weight: 600;
+  line-height: 1.45;
+  color: #111111;
+}
+
+.ri__share-body {
+  margin: 0 0 calc(16 * var(--ri-px));
+  font-size: calc(13.5 * var(--ri-px));
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ri-body);
+}
+
+.ri__share-cta.btn {
+  width: 100%;
+  height: calc(48 * var(--ri-px));
+  font-size: calc(14.5 * var(--ri-px));
+  font-weight: 600;
+  border-width: calc(2 * var(--ri-px)) !important;
+  box-shadow: 0 calc(4 * var(--ri-px)) 0 var(--ri-ink);
+}
+
+.ri__link {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--ri-px));
+  padding: calc(5 * var(--ri-px)) calc(5 * var(--ri-px)) calc(5 * var(--ri-px))
+    calc(16 * var(--ri-px));
+  border: calc(1.5 * var(--ri-px)) solid var(--ri-ink);
+  border-radius: 999px;
+  background: #ffffff;
+  animation: ri-fade-up 420ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+}
+
+.ri__link-text {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  font-size: calc(13 * var(--ri-px));
+  font-weight: 500;
+  color: #333333;
+  text-overflow: ellipsis;
+}
+
+.ri__link-copy {
+  flex-shrink: 0;
+  height: calc(38 * var(--ri-px));
+  padding: 0 calc(18 * var(--ri-px));
+  border: 0;
+  border-radius: 999px;
+  background: var(--ri-yellow);
+  font-family: inherit;
+  font-size: calc(13 * var(--ri-px));
+  font-weight: 600;
+  color: var(--ri-ink);
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.ri__link-copy:hover {
+  background: var(--ri-yellow-deep);
+}
+
+.ri__share-note {
+  min-height: calc(18 * var(--ri-px));
+  margin: calc(10 * var(--ri-px)) 0 0;
+  font-size: calc(12 * var(--ri-px));
+  line-height: 1.4;
+  color: var(--ri-teal);
+  text-align: center;
+}
+
+.ri__done-btn.btn {
+  width: 100%;
+  height: calc(50 * var(--ri-px));
+  font-size: calc(14.5 * var(--ri-px));
+  font-weight: 600;
+}
+
+.ri__foot--done {
+  gap: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PHONE — the panel becomes a bottom sheet
+
+   768px is where the site's own phone treatments start (the mobile hero, the
+   Pet Parents carousel). A sheet rather than a centred card because the whole
+   dialog then sits inside thumb reach and the submit button never floats in
+   the middle of the screen.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .ri {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .ri__panel {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100 * var(--dvh) - 24 * var(--ri-px));
+    border-radius: calc(26 * var(--ri-px)) calc(26 * var(--ri-px)) 0 0;
+    border-bottom: 0;
+    /* Slide up from the bottom edge; the scale of the desktop entrance would
+       read as a card appearing rather than a sheet being pulled up. */
+    transform: translate3d(0, 100%, 0) scale(1);
+    /* Exit. Faster than the entrance and on an ease-IN, so the sheet gathers
+       speed on the way down instead of drifting off — a sheet that leaves as
+       slowly as it arrived feels stuck. EXIT_MS in the JSX covers this 300ms. */
+    transition:
+      opacity 180ms var(--ease-in-quart, cubic-bezier(0.5, 0, 0.75, 0)) 60ms,
+      transform 300ms var(--ease-in-quart, cubic-bezier(0.5, 0, 0.75, 0)),
+      height 420ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  .ri--in .ri__panel {
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 200ms var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)),
+      transform 500ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+      height 420ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+
+  .ri__grip {
+    display: block;
+    width: calc(40 * var(--ri-px));
+    height: calc(4 * var(--ri-px));
+    margin: calc(10 * var(--ri-px)) auto calc(2 * var(--ri-px));
+    border-radius: 999px;
+    background: #e2e2e2;
+    flex-shrink: 0;
+  }
+
+  .ri__head {
+    padding: calc(10 * var(--ri-px)) calc(16 * var(--ri-px)) calc(4 * var(--ri-px));
+  }
+
+  .ri__body {
+    padding: calc(8 * var(--ri-px)) calc(20 * var(--ri-px)) calc(22 * var(--ri-px));
+  }
+
+  .ri__foot {
+    padding: calc(14 * var(--ri-px)) calc(20 * var(--ri-px))
+      calc(16 * var(--ri-px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ri__title {
+    font-size: calc(23 * var(--ri-px));
+  }
+
+  .ri__sub {
+    font-size: calc(13.5 * var(--ri-px));
+  }
+
+  .ri__role {
+    gap: calc(13 * var(--ri-px));
+    padding: calc(14 * var(--ri-px));
+    border-radius: calc(18 * var(--ri-px));
+  }
+
+  .ri__role-icon {
+    width: calc(46 * var(--ri-px));
+    height: calc(46 * var(--ri-px));
+    border-radius: calc(14 * var(--ri-px));
+  }
+
+  .ri__role-icon svg {
+    width: calc(25 * var(--ri-px));
+    height: calc(25 * var(--ri-px));
+  }
+
+  .ri__role-title {
+    font-size: calc(15.5 * var(--ri-px));
+  }
+
+  .ri__role-desc {
+    font-size: calc(12.5 * var(--ri-px));
+  }
+
+  /* 16px is the iOS zoom-on-focus threshold — never go under it here. */
+  .ri__input {
+    height: calc(48 * var(--ri-px));
+    font-size: 16px;
+  }
+
+  .ri__picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ri__submit.btn {
+    height: calc(52 * var(--ri-px));
+    font-size: calc(15 * var(--ri-px));
+  }
+
+  .ri__deco {
+    top: calc(-150 * var(--ri-px));
+    right: calc(-118 * var(--ri-px));
+    width: calc(230 * var(--ri-px));
+    height: calc(230 * var(--ri-px));
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 380px) {
+  .ri__body {
+    padding-left: calc(16 * var(--ri-px));
+    padding-right: calc(16 * var(--ri-px));
+  }
+
+  .ri__foot {
+    padding-left: calc(16 * var(--ri-px));
+    padding-right: calc(16 * var(--ri-px));
+  }
+
+  .ri__title {
+    font-size: calc(21 * var(--ri-px));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SHORT LANDSCAPE — phones on their side, and any window under ~560px tall
+
+   The sheet breakpoint is width-based, so a phone in landscape (844 x 390)
+   lands on the centred card with barely 390px of height to put it in. Nothing
+   about the layout changes; the frame just gives back the padding it does not
+   have room for and lets .ri__body scroll.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-height: 560px) and (orientation: landscape) {
+  .ri {
+    padding: calc(12 * var(--ri-px));
+  }
+
+  .ri__panel {
+    max-height: calc(100 * var(--dvh) - 24 * var(--ri-px));
+    border-radius: calc(22 * var(--ri-px));
+  }
+
+  .ri__head {
+    padding: calc(12 * var(--ri-px)) calc(18 * var(--ri-px)) calc(2 * var(--ri-px));
+  }
+
+  .ri__body {
+    padding: calc(6 * var(--ri-px)) calc(22 * var(--ri-px)) calc(16 * var(--ri-px));
+  }
+
+  .ri__foot {
+    padding: calc(12 * var(--ri-px)) calc(22 * var(--ri-px)) calc(14 * var(--ri-px));
+    gap: calc(10 * var(--ri-px));
+  }
+
+  .ri__intro {
+    margin-bottom: calc(16 * var(--ri-px));
+  }
+
+  .ri__title {
+    font-size: calc(21 * var(--ri-px));
+  }
+
+  .ri__seal {
+    width: calc(56 * var(--ri-px));
+    height: calc(56 * var(--ri-px));
+    margin-bottom: calc(12 * var(--ri-px));
+  }
+
+  .ri__seal svg {
+    width: calc(28 * var(--ri-px));
+    height: calc(28 * var(--ri-px));
+  }
+
+  .ri__submit.btn {
+    height: calc(48 * var(--ri-px));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TABLET
+
+   Portrait tablets (iPad 810–1024 wide) and the landscape band alike get the
+   centred card at a slightly wider measure — a 600px panel on a 1024px screen
+   reads as a phone dialog stranded on a big display.
+
+   There is no zoom compensation here: the dialog is portalled to <body>, so
+   the band's `#root { zoom }` never reaches it. The only tablet correction is
+   --ri-px at the top of this file, which handles "Request Desktop Website".
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 769px) and (max-width: 1180px) and (min-height: 560px) {
+  .ri__panel {
+    width: min(calc(660 * var(--ri-px)), calc(100vw - 80 * var(--ri-px)));
+    max-height: min(
+      calc(100 * var(--dvh) - 72 * var(--ri-px)),
+      calc(800 * var(--ri-px))
+    );
+  }
+
+  .ri__title {
+    font-size: calc(28 * var(--ri-px));
+  }
+
+  .ri__sub {
+    font-size: calc(15 * var(--ri-px));
+  }
+
+  /* Tracks .ri__body's wider gutter — the head's round controls are outdented
+     from the copy column by design, but only by the same optical 6px they are
+     at every other size. */
+  .ri__head {
+    padding: calc(20 * var(--ri-px)) calc(28 * var(--ri-px)) calc(6 * var(--ri-px));
+  }
+
+  .ri__body {
+    padding: calc(12 * var(--ri-px)) calc(34 * var(--ri-px)) calc(30 * var(--ri-px));
+  }
+
+  .ri__foot {
+    padding: calc(18 * var(--ri-px)) calc(34 * var(--ri-px)) calc(22 * var(--ri-px));
+  }
+
+  .ri__role {
+    padding: calc(18 * var(--ri-px)) calc(20 * var(--ri-px));
+  }
+
+  .ri__role-title {
+    font-size: calc(17.5 * var(--ri-px));
+  }
+
+  .ri__role-desc {
+    font-size: calc(14 * var(--ri-px));
+  }
+
+  .ri__input {
+    height: calc(52 * var(--ri-px));
+    font-size: calc(15.5 * var(--ri-px));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION
+
+   The end state is restated rather than only the transitions being cut: every
+   entrance here starts at opacity 0, so switching the animations off without
+   also pinning the rest state would leave the dialog present but invisible.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  /* The swap becomes an instant cut. Without this the outgoing screen would
+     still be sent to opacity 0 by .ri__flow--out and simply jump there,
+     leaving the panel blank for the 170ms before its replacement mounts. */
+  .ri__flow,
+  .ri__flow--out {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .ri__scrim,
+  .ri__panel,
+  .ri__role,
+  .ri__share,
+  .ri__link,
+  .ri__seal,
+  .ri__step,
+  .ri__chip,
+  .ri__chip-tick,
+  .ri__close,
+  .ri__back,
+  .ri__role-icon,
+  .ri__role-go {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .ri__scrim,
+  .ri__panel,
+  .ri__role,
+  .ri__share,
+  .ri__link,
+  .ri__seal {
+    opacity: 1;
+  }
+
+  .ri__panel {
+    transform: none;
+  }
+
+  .ri__spinner {
+    animation: ri-spin 1400ms linear infinite;
+  }
+}

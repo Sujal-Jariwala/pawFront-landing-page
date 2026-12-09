@@ -1,0 +1,2326 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PetParents Page — Full Redesign
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Shared tokens ──────────────────────────────────────────────────────── */
+:root {
+  --pp-yellow: #ffe550;
+  --pp-yellow-light: #fffce9;
+  --pp-teal: #009895;
+  --pp-teal-light: #efffff;
+  --pp-teal-mid: #63bdbb;
+  --pp-grey-border: #f0f0f0;
+  --pp-content-max: 1400px;
+  --pp-padding-x: clamp(20px, calc(5.5vw * var(--vfix)), 80px);
+  --pp-padding-y: clamp(56px, calc(6vw * var(--vfix)), 100px);
+}
+
+/* ── Shared Typography ──────────────────────────────────────────────────── */
+.pp-section-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(28px, calc(3.2vw * var(--vfix)), 40px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #000000;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.pp-section-subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(16px, calc(1.8vw * var(--vfix)), 21px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.pp-highlight {
+  color: #e9ca17;
+}
+
+/* ── Base page ──────────────────────────────────────────────────────────── */
+.pet-parents-page {
+  background: #ffffff;
+  width: 100%;
+  overflow-x: clip;
+}
+
+/* ── Reveal Animations ──────────────────────────────────────────────────── */
+/* Curves and durations come from the shared motion system (src/styles/motion.css). */
+.pp-reveal {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0) scale(0.985);
+  filter: blur(8px);
+  transition:
+    opacity   var(--dur-lg) var(--ease-out-expo),
+    transform var(--dur-xl) var(--ease-out-expo),
+    filter    var(--dur-lg) var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: transform, opacity, filter;
+}
+
+.pp-reveal--zoom {
+  transform: translate3d(0, 28px, 0) scale(0.94);
+  filter: blur(10px);
+}
+
+.pp-reveal--visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HERO SECTION
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Figma node 2146:23508 — matches Service Provider hero height */
+/* One screenful below the nav rail, like the homepage and Service Provider
+   heroes — Figma 2146:23508 is 1440 x 784, i.e. a 900px screen less the nav.
+   The copy starts 80px down and the dog stands on the bottom edge (the
+   board crops the last 22px of it), with whatever height is left between. */
+.pp-hero {
+  position: relative;
+  background: #ffffff;
+  padding: clamp(40px, calc(6vw * var(--vfix)), 80px) clamp(20px, calc(5vw * var(--vfix)), 80px) 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(20px, calc(5vh * var(--vfix)), 60px);
+  min-height: calc(calc(calc(100 * var(--svh)) * var(--vfix)) - var(--nav-offset));
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Yellow dashes decoration — anchored beside the hero title (inside
+   .pp-hero__content, which is horizontally centered), not the section edge */
+.pp-hero__lines {
+  position: absolute;
+  left: calc(50% + 275px);
+  top: -10px;
+  width: clamp(56px, calc(5.5vw * var(--vfix)), 76px);
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Heart doodle decoration — anchored to the dog's top-left.
+   Scoped selector so it beats the `.pp-hero__dog img` crop rule below. */
+.pp-hero__dog .pp-hero__heart {
+  position: absolute;
+  left: -6%;
+  top: 14%;
+  width: clamp(50px, calc(6vw * var(--vfix)), 80px);
+  height: auto;
+  z-index: 4;
+  pointer-events: none;
+  animation: pp-float 5s ease-in-out infinite;
+}
+
+/* Content positioned with flexbox */
+.pp-hero__content {
+  position: relative;
+  z-index: 5;
+  width: clamp(280px, 100%, 1020px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Figma 3528:246 sets the title and subtitle in a 544px box, which is what
+   breaks the title after "always". */
+.pp-hero__title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #000000;
+  margin: 0;
+  max-width: 544px;
+  text-align: center;
+}
+
+.pp-hero__subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+  margin: 0;
+  max-width: 544px;
+}
+
+/* Dog positioned as per Figma design - below content */
+.pp-hero__dog {
+  position: relative;
+  width: 320px;
+  /* Figma's 320 x 374, as a ratio so the narrower breakpoints that only
+     set a width keep the board's proportion. */
+  aspect-ratio: 320 / 374;
+  margin-top: auto;
+  margin-bottom: -22px;
+  z-index: 3;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+/* Figma 2146:23514: the photo is cropped to the 320 x 374 box (the box
+   clips, which the old rule never did — the photo spilled out of it) at
+   the board's own offsets. The frame is a separate layer so the heart,
+   which hangs off the box's edge, is not clipped with it. */
+.pp-hero__dog-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pp-hero__dog-frame img {
+  position: absolute;
+  width: 187.84%;
+  height: 240.63%;
+  left: -42.54%;
+  top: -46.07%;
+  max-width: none;
+}
+
+/* Blue gradient band at bottom */
+.pp-hero__gradient {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(-50%);
+  width: min(1546px, calc(120vw * var(--vfix)));
+  height: 288px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.pp-hero__gradient img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HERO SECTION — Mobile
+   Figma node 2302:11487 — 390 × 844 frame (minus the global navbar's own
+   height, which already renders above this section). Hidden on desktop/
+   tablet; swaps in for .pp-hero at the same ≤768px breakpoint used
+   elsewhere on this page.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pp-hero-mobile {
+  display: none;
+  position: relative;
+  width: 100%;
+  /* One screenful less the navbar rail, not a fixed 390/795 ratio. The mock is
+     a 390 × 844 device frame whose top 49px is Figma's own navbar, so 795 is
+     "the viewport minus the nav" — true on the mock's device and nowhere else.
+     As a ratio it scaled off the width instead, which ran the dog past the
+     fold on every phone. Every child is positioned in % of this box, so they
+     all follow. svh so iOS' collapsing URL bar can't reintroduce the overflow. */
+  height: calc(calc(calc(100 * var(--svh)) * var(--vfix)) - var(--nav-offset));
+  min-height: 480px;
+  overflow: hidden;
+  /* The wash, sampled from Figma 4014:201 down the phone's margin: white
+     until about half way, then teal to full strength on the bottom edge. */
+  background: linear-gradient(to bottom, #ffffff 50%, #feffff 55%, #f6fbfb 60%, #e9f7f7 65%, #ddf2f2 70%, #d1eeee 75%, #c6eae9 80%, #b5e4e3 85%, #9edbda 90%, #89d3d2 95%, #77cdcb 100%);
+  /* The dog's width, laid out like the Community hero's photo but about a tenth
+     smaller: 316 on a full screen, giving a little back on a short one, never
+     under 234. */
+  --pp-hero-photo-w: min(316px, max(234px, calc(100 * var(--svh) - 334px)));
+}
+
+/* Every child is placed in % of the 390 × 795 content box the mock leaves
+   below its own 49px navbar, so the whole composition squeezes with the
+   section instead of overflowing on shorter phones. */
+
+.pp-hero-mobile__bloom {
+  display: none; /* the wash is the section's background (Figma 4014:201) */
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: -12.579%;          /* -100 / 795 */
+  transform: translateX(-50%);
+  width: 153.846%;           /* 600 / 390 */
+  aspect-ratio: 600 / 400;
+  pointer-events: none;
+}
+
+/* The ellipse is 600 × 400; the export carries another 40px of blur bleed on
+   every side (680 × 480), so it has to hang outside the box rather than be
+   squashed into it. */
+/* Sized rather than inset on all four sides: width/height:auto on a replaced
+   element falls back to the SVG's intrinsic box instead of the inset one. */
+.pp-hero-mobile__bloom img {
+  position: absolute;
+  left: -6.67%;
+  top: -10%;
+  width: 113.333%;           /* 680 / 600 */
+  height: 120%;              /* 480 / 400 */
+  display: block;
+}
+
+/* Figma 3237:278 — headline and body share one left-aligned column. */
+.pp-hero-mobile__content {
+  position: absolute;
+  z-index: 3;
+  left: 24px;
+  right: 24px;
+  top: 33px;                 /* as the Community hero's copy sits */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+}
+
+.pp-hero-mobile__title {
+  width: 100%;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #000000;
+}
+
+.pp-hero-mobile__subtitle {
+  width: 100%;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #818181;
+}
+
+/* Doodles: the outer box is the rotated glyph's bounding box, so it stays
+   upright and the leaf inside it carries the rotation — rotating the bounding
+   box itself would tilt the artwork twice over. */
+/* Figma 2302:11487's yellow doodle over the headline is left out, as asked. */
+
+.pp-hero-mobile__image-container {
+  /* Figma 2302:11487's 342 x 340.368 box, scaled so the dog (93.567% of its
+     width) comes out at --pp-hero-photo-w, and anchored by its bottom rather
+     than as a share of the section's height, which slid it down on shorter
+     phones and cut the dog off at the collar. The dog's frame ends 112.525%
+     down the box, so lifting the box by the extra 12.525% stands the whole
+     frame on the section's bottom edge. The heart is in % of the box too. */
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--pp-hero-photo-w) / 0.93567);
+  aspect-ratio: 342 / 340.368;
+  transform: translate(-50%, -12.525%);
+}
+
+/* Taller than the container on purpose — the dog runs off the bottom of the
+   frame and the section clips it. Width drives the height so the crop below
+   holds its proportions on every phone; the min-height keeps the bleed even
+   where the section is tall relative to its width. */
+.pp-hero-mobile__dog {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 2.644%;               /* 9 / 340.368 */
+  width: 93.567%;            /* 320 / 342 */
+  aspect-ratio: 320 / 374;
+  min-height: 109.881%;      /* 374 / 340.368 */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Figma crops the 2731 × 4096 photo down to the head and toy, roughly a 53% ×
+   42% window of it, so this is a zoom rather than anything object-fit can
+   express. Width and aspect-ratio size it; height:auto keeps it undistorted. */
+.pp-hero-mobile__dog img {
+  position: absolute;
+  left: -42.54%;
+  top: -46.07%;
+  width: 187.84%;
+  height: auto;
+  aspect-ratio: 2731 / 4096;
+  max-width: none;
+  display: block;
+}
+
+.pp-hero-mobile__heart {
+  position: absolute;
+  z-index: 1;
+  left: 21.345%;             /* (97 - 24) / 342 */
+  top: 2.644%;               /* (521 - 512) / 340.368 */
+  width: 15.752%;            /* 53.872 / 342 */
+  aspect-ratio: 53.872 / 53.984;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pp-hero-mobile__heart-leaf {
+  position: relative;
+  width: 71.941%;            /* 38.755 / 53.872 */
+  aspect-ratio: 38.755 / 37.744;
+  transform: rotate(-49.48deg);
+}
+
+.pp-hero-mobile__heart-leaf img {
+  position: absolute;
+  left: -5.16%;
+  top: -5.3%;
+  width: 110.321%;           /* 42.755 / 38.755 */
+  height: 111.5%;            /* 42.0843 / 37.744 */
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .pp-hero        { display: none; }
+  .pp-hero-mobile { display: block; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAWFRONT APP SECTION
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INTRODUCING PAWFRONT APP — desktop and tablet
+   Figma 3585:18987 (1440 × 941). The header sits on the board's 78px gutter;
+   below it the phone (265 × 537, 10px further in and 17px higher than the
+   cards) and a grid of 405px cards, 40px apart, 70px to the phone's right.
+   The fifth card carries a "Coming Soon!" label beside its copy, so it runs
+   its own 604px rather than spanning the grid. Phones keep .pp-app below.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pp-intro {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 96px 78px 72px;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+.pp-intro__header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 64px;
+}
+
+.pp-intro__eyebrow {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.3;
+  color: #02a29f;
+}
+
+/* index.css paints every h1–h6 #222 and gives them a 1rem bottom margin. */
+.pp-intro__title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #000000;
+}
+
+.pp-intro__subtitle {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.3;
+  color: #818181;
+}
+
+.pp-intro__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 70px;
+  padding-left: 10px;
+}
+
+/* Pinned while the cards beside it scroll past, as in the Pet Parents
+   prototype (Pawfront/index.html): sticky inside .pp-intro__body, so it
+   holds just under the nav until the card column's bottom reaches its own,
+   then leaves with the section. The body is align-items: flex-start, which
+   is what lets a sticky child move inside it rather than being stretched. */
+.pp-intro__phone {
+  position: sticky;
+  top: calc(var(--nav-offset) + 24px);
+  flex: none;
+  width: 265px;
+  aspect-ratio: 265 / 537;
+  margin-top: -17px;
+  filter: drop-shadow(0 0.1px 18.9px rgba(0, 0, 0, 0.25));
+}
+
+/* One screen per card, all mounted and stacked. A swap is two 0.2s fades in
+   sequence, as in the prototype: out while [data-swapping] is set, then the
+   next screen in (PetParents.jsx selectIntro). */
+.pp-intro__phone-screen {
+  position: absolute;
+  top: 4.66%;
+  left: 7.92%;
+  width: 84.15%;
+  height: 89.94%;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.pp-intro__phone-screen--active {
+  opacity: 1;
+}
+
+.pp-intro__phone[data-swapping] .pp-intro__phone-screen--active {
+  opacity: 0;
+}
+
+.pp-intro__phone-frame {
+  position: absolute;
+  top: 2.98%;
+  left: 3.02%;
+  width: 93.96%;
+  height: 93.85%;
+  pointer-events: none;
+}
+
+.pp-intro__grid {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 405px));
+  gap: 40px;
+}
+
+/* Buttons now — each picks the screen the phone shows — so the browser's
+   button defaults are cleared back to the card. */
+.pp-intro__card {
+  appearance: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin: 0;
+  padding: 28px 34px;
+  border: 1px solid #02a29f;
+  border-radius: 30px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* Figma 3585:18987 draws the three states: idle is the white card, hover
+   (not the picked card) washes it #f2ffff, and the picked card — the one the
+   phone is showing, and any card while it is being pressed — fills with the
+   brand teal and turns its copy white. */
+@media (hover: hover) {
+  .pp-intro__card:hover {
+    background: #f2ffff;
+  }
+}
+
+.pp-intro__card:focus-visible {
+  outline: 2px solid #02a29f;
+  outline-offset: 3px;
+}
+
+.pp-intro__card:active,
+.pp-intro__card--active,
+.pp-intro__card--active:hover {
+  background: #02a29f;
+}
+
+.pp-intro__card:active .pp-intro__card-title,
+.pp-intro__card:active .pp-intro__card-desc,
+.pp-intro__card--active .pp-intro__card-title,
+.pp-intro__card--active .pp-intro__card-desc {
+  color: #ffffff;
+}
+
+.pp-intro__card:active .pp-intro__soon,
+.pp-intro__card--active .pp-intro__soon {
+  color: #ffe550;
+}
+
+/* The grid cell; the card fills it so a row's cards stay level. 220px is
+   the prototype's card height: it makes the card column ~220px taller than
+   the phone, which is the stretch the phone stays pinned for. */
+.pp-intro__slot {
+  display: flex;
+  min-width: 0;
+  min-height: 220px;
+}
+
+.pp-intro__slot > .pp-intro__card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pp-intro__slot--soon {
+  grid-column: 1 / -1;
+}
+
+.pp-intro__slot > .pp-intro__card--soon {
+  flex: 0 1 auto;
+  width: min(100%, 604px);
+}
+
+.pp-intro__card-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 335px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pp-intro__card-title {
+  display: block;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #262626;
+  transition: color 0.2s ease;
+}
+
+.pp-intro__card-desc {
+  display: block;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #404040;
+  transition: color 0.2s ease;
+}
+
+.pp-intro__soon {
+  display: block;
+  flex: none;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #02a29f;
+  white-space: nowrap;
+}
+
+/* Narrow desktop windows and portrait tablets (outside the landscape zoom
+   band): two 405px columns plus the phone no longer fit beside each other,
+   so the phone leads and the cards share the full width under it. */
+@media (min-width: 769px) and (max-width: 1100px) and (max-width: 899.98px),
+  (min-width: 769px) and (max-width: 1100px) and (orientation: portrait),
+  (min-width: 769px) and (max-width: 1100px) and (max-height: 479.98px) {
+  .pp-intro {
+    padding: 64px 40px;
+  }
+
+  .pp-intro__header {
+    margin-bottom: 40px;
+  }
+
+  .pp-intro__body {
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding-left: 0;
+  }
+
+  .pp-intro__slot {
+    min-height: 0;
+  }
+
+  /* Stacked: the phone sits above the cards, so nothing to pin beside. */
+  .pp-intro__phone {
+    position: relative;
+    top: auto;
+    margin-top: 0;
+  }
+
+  .pp-intro__grid {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .pp-intro__card {
+    padding: 24px 26px;
+  }
+
+  .pp-intro__card-title,
+  .pp-intro__soon {
+    font-size: 21px;
+  }
+}
+
+/* Between 1101px and the 1440 board the cards shrink rather than overflow. */
+@media (min-width: 1101px) and (max-width: 1340px) and (max-width: 899.98px),
+       (min-width: 1101px) and (max-width: 1340px) and (min-width: 1400.02px),
+       (min-width: 1101px) and (max-width: 1340px) and (orientation: portrait),
+       (min-width: 1101px) and (max-width: 1340px) and (max-height: 479.98px) {
+  .pp-intro__body {
+    gap: 48px;
+  }
+
+  .pp-intro__grid {
+    gap: 28px;
+  }
+}
+
+
+.pp-app {
+  background: #ffffff;
+  padding: var(--pp-padding-y) var(--pp-padding-x);
+}
+
+.pp-app__inner {
+  max-width: var(--pp-content-max);
+  margin: 0 auto;
+  display: grid;
+  /* Figma 2967:13921 — copy leads, the dot field carrying the phone sits to
+     its right. The phone column keeps the width it had when it led, so the
+     mockup renders at exactly the size it did before the redesign. */
+  grid-template-columns: 1fr clamp(300px, 36.5%, 519px);
+  gap: clamp(40px, 7%, 110px);
+  align-items: center;
+  position: relative;
+}
+
+/* Copy column */
+.pp-app__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(28px, calc(3.2vw * var(--vfix)), 40px);
+  min-width: 0;
+}
+
+.pp-app__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pp-app__cta {
+  appearance: none;
+  align-self: flex-start;
+  flex-shrink: 0;
+  border: 2px solid #151515;
+  border-radius: 999px;
+  background: var(--pp-yellow);
+  color: #000000;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(15px, calc(1.4vw * var(--vfix)), 20px);
+  font-weight: 500;
+  padding: clamp(12px, calc(1.2vw * var(--vfix)), 16px) clamp(22px, calc(2.1vw * var(--vfix)), 30px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform  var(--dur-sm) var(--ease-out-quart),
+    box-shadow var(--dur-sm) var(--ease-out-quart);
+}
+
+.pp-app__cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(255, 214, 0, 0.35);
+}
+
+.pp-app__cta:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* ─── Mobile header eyebrow ───────────────────────────────────────────────────
+   Figma 3310:413 puts an "Introducing" line in the app's teal above the title.
+   Only the mobile board carries it, and only mobile renders it. */
+.pp-app__eyebrow {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #02a29f;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   WHAT YOU GET (Features Tabs)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Figma 2967:12138 fills this section a warm off-white. */
+.pp-features {
+  background: #fffef8;
+  /* Figma 2967:12138: 100 above and 120 below the content, so the cream
+     ground is the board's 839 tall at 1440. */
+  padding: clamp(56px, calc(6.944vw * var(--vfix)), 100px) var(--pp-padding-x) clamp(64px, calc(8.333vw * var(--vfix)), 120px);
+}
+
+.pp-features__header {
+  max-width: var(--pp-content-max);
+  margin: 0 auto clamp(28px, calc(3.5vw * var(--vfix)), 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Pills, per Figma 2967:12143 — the underline rail this replaced sat on the
+   tab strip itself, so it also goes. */
+.pp-features__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: var(--pp-content-max);
+  /* 70 from the pills to the photo on the board. */
+  margin: 0 auto clamp(28px, calc(4.861vw * var(--vfix)), 70px);
+}
+
+.pp-features__tab {
+  padding: 10px 22px;
+  border: 1px solid #cecece;
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(15px, calc(1.6vw * var(--vfix)), 21px);
+  font-weight: 500;
+  line-height: 34px;
+  color: #262626;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  white-space: nowrap;
+}
+
+.pp-features__tab:hover:not(.pp-features__tab--active) {
+  border-color: #9a9a9a;
+}
+
+/* The design gives the active pill a 2px border against the others' 1px. Taking
+   that extra pixel back out of the padding keeps every pill exactly the same
+   size, so the row does not shift as the selection moves. */
+.pp-features__tab--active {
+  padding: 9px 21px;
+  border: 2px solid var(--pp-yellow);
+  background: var(--pp-yellow);
+  font-weight: 600;
+  color: #262626;
+}
+
+/* Service card */
+/* Figma 2967:12156 — the bordered, shadowed container is gone. What is left is
+   a rounded image beside the copy, so the radius, clipping and min-height all
+   move onto .pp-features__card-image. Columns carry the design's 534/624 ratio
+   rather than fixed widths so the pair scales with the page. */
+.pp-features__card {
+  display: grid;
+  grid-template-columns: minmax(0, 534fr) minmax(0, 624fr);
+  gap: clamp(28px, calc(5vw * var(--vfix)), 70px);
+  /* Figma gives the copy column the image's own height and starts its content
+     at the top, so the service name lines up with the top of the photo. The
+     copy is shorter than the image in practice, so centring would drop it. */
+  align-items: start;
+  max-width: var(--pp-content-max);
+  margin: 0 auto;
+}
+
+.pp-features__card--animated {
+  animation: pp-card-in 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pp-features__card--animated .pp-features__card-image img {
+  animation: pp-card-img-in 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pp-features__card--animated .pp-features__card-content > * {
+  animation: pp-card-text-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pp-features__card--animated .pp-features__card-content > *:nth-child(2) { animation-delay: 60ms; }
+.pp-features__card--animated .pp-features__card-content > *:nth-child(3) { animation-delay: 120ms; }
+
+.pp-features__card-image {
+  width: 100%;
+  aspect-ratio: 534 / 363;
+  border-radius: 25px;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+}
+
+.pp-features__card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Title -> description is 10px and description -> list is 40px, so the flex gap
+   carries the small one and the list makes up the rest. Saves wrapping the
+   heading pair in an extra element purely for spacing. */
+.pp-features__card-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pp-features__card-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(28px, calc(2.8vw * var(--vfix)), 40px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #262626;
+  margin: 0;
+}
+
+.pp-features__card-desc {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(15px, calc(1.45vw * var(--vfix)), 20px);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #404040;
+  margin: 0;
+}
+
+.pp-features__card-list {
+  list-style: none;
+  margin: clamp(18px, calc(2.2vw * var(--vfix)), 30px) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, calc(1.4vw * var(--vfix)), 16px);
+}
+
+.pp-features__card-item {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(15px, calc(1.45vw * var(--vfix)), 20px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: #404040;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.pp-features__checkmark {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STEPS TO DOWNLOAD
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pp-steps {
+  background: #ffffff;
+  padding: var(--pp-padding-y) var(--pp-padding-x);
+}
+
+.pp-steps__header {
+  max-width: 1280px; /* Figma: 1440 frame − 80px padding each side */
+  margin: 0 auto clamp(36px, calc(5vw * var(--vfix)), 60px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pp-steps__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, calc(2vw * var(--vfix)), 20px);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.pp-steps__card {
+  background: linear-gradient(113.278deg, var(--pp-teal-mid) 20.378%, var(--pp-teal) 115.2%);
+  border-radius: clamp(24px, calc(2.5vw * var(--vfix)), 32px);
+  padding: clamp(18px, calc(1.75vw * var(--vfix)), 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  aspect-ratio: 412 / 574;
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Pointer devices only: on a phone a tap fires :hover and left the card
+   jumping 6px when touched. */
+@media (hover: hover) and (pointer: fine) {
+  .pp-steps__card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 28px 60px rgba(0, 152, 149, 0.22);
+  }
+}
+
+.pp-steps__card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  flex-shrink: 0;
+  z-index: 2;
+  position: relative;
+}
+
+.pp-steps__number {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(20px, calc(1.9vw * var(--vfix)), 24px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffffff;
+}
+
+.pp-steps__title {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(20px, calc(2.2vw * var(--vfix)), 28px);
+  font-weight: 600;
+  line-height: 1.22;
+  color: #ffffff;
+  margin: 0;
+}
+
+.pp-steps__desc {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(13px, calc(1.15vw * var(--vfix)), 15px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.92);
+  margin: 0;
+}
+
+/* Phone render — Figma 265 wide @ top 238/574 (card 3: 254/574).
+   Shadow is baked into the exported PNGs. */
+.pp-steps__mockup {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 41.46%;
+  width: 64.32%;
+  z-index: 1;
+}
+
+.pp-steps__card:nth-child(3) .pp-steps__mockup {
+  top: 44.25%;
+}
+
+.pp-steps__mockup .pp-phone {
+  height: auto;
+  aspect-ratio: 265 / 537;
+  filter: drop-shadow(0 0.1px 18.9px rgba(0, 0, 0, 0.25));
+}
+
+/* Step 1 composed screen: PAWFRONT logo + store badges (Figma 2146:23612) */
+.pp-steps__screen1 {
+  background: #ffffff;
+}
+
+.pp-steps__logo-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.pp-steps__logo {
+  width: 16%;
+  height: auto;
+  object-fit: contain;
+}
+
+.pp-steps__brand {
+  font-family: 'Nunito', 'Poppins', sans-serif;
+  font-size: clamp(11px, calc(1.1vw * var(--vfix)), 16px);
+  font-weight: 900;
+  letter-spacing: -0.16px;
+  color: #000000;
+  white-space: nowrap;
+}
+
+.pp-steps__badges {
+  position: absolute;
+  left: 15.2%;
+  top: 34.8%;
+  width: 69.7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(7px, calc(0.8vw * var(--vfix)), 12px);
+}
+
+.pp-steps__badges img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.pp-steps__badges img:first-child {
+  aspect-ratio: 155.391 / 46.0855;
+}
+
+.pp-steps__badges img:last-child {
+  aspect-ratio: 156.322 / 52.2537;
+}
+
+/* Phone Mockup Sub-component */
+.pp-phone {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Figma 3538:13106: in the 265 x 537 phone box the screen is (21, 25),
+   223 x 483, and the frame is inset 3.02% / 2.98% / 3.17%. */
+.pp-phone__screen-wrap {
+  position: absolute;
+  left: 7.92%;
+  top: 4.66%;
+  width: 84.15%;
+  height: 89.94%;
+  border-radius: 6.28% / 2.9%;
+  overflow: hidden;
+}
+
+.pp-phone__screen {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.pp-phone__frame {
+  position: absolute;
+  left: 3.02%;
+  top: 2.98%;
+  width: 93.96%;
+  height: 93.85%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Desktop and the landscape tablet band — Figma 3538:13030 ──
+   Four 630 x 328 cards in a 2 x 2 grid, 20px apart: copy (238px) on the
+   left, the 265 x 537 phone on the right cropped by the card's bottom edge.
+   Phones and portrait tablets keep the stacked portrait card above. */
+@media (min-width: 1101px),
+  (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
+  .pp-steps__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .pp-steps__card {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    aspect-ratio: auto;
+    height: 328px;
+    padding: 28px 34px;
+    border-radius: 54px;
+    background: linear-gradient(90deg, #5fbbb9 0%, #019895 100%);
+  }
+
+  .pp-steps__card-content {
+    width: 238px;
+    gap: 20px;
+  }
+
+  .pp-steps__number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    line-height: 34px;
+  }
+
+  .pp-steps__title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .pp-steps__desc {
+    font-size: 15px;
+    color: #ffffff;
+  }
+
+  .pp-steps__mockup,
+  .pp-steps__card:nth-child(3) .pp-steps__mockup {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    flex: none;
+    width: 265px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   UNLOCK EARLY ACCESS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pp-unlock {
+  background: #ffffff;
+  padding: var(--pp-padding-y) var(--pp-padding-x);
+}
+
+.pp-unlock__card {
+  background: #f2f2f2;
+  border-radius: clamp(36px, calc(5vw * var(--vfix)), 72px);
+  max-width: var(--pp-content-max);
+  margin: 0 auto;
+  min-height: clamp(340px, calc(34vw * var(--vfix)), 455px);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.pp-unlock__content {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, calc(3vw * var(--vfix)), 40px);
+  position: relative;
+  z-index: 2;
+  padding: clamp(28px, calc(3.5vw * var(--vfix)), 50px);
+  /* Out to where the phone artwork begins (it takes the right 40%), so the
+     title holds "Stay up to date with Pawfront" on one line and the copy
+     runs into the card's middle instead of leaving it empty. */
+  max-width: min(800px, 60%);
+  padding-right: clamp(28px, calc(5vw * var(--vfix)), 80px);
+}
+
+.pp-unlock__logo {
+  width: clamp(160px, calc(20vw * var(--vfix)), 240px);
+  height: auto;
+  object-fit: contain;
+}
+
+.pp-unlock__text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pp-unlock__title {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(26px, calc(2.6vw * var(--vfix)), 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: #222222;
+  margin: 0;
+}
+
+.pp-unlock__desc {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(15px, calc(1.7vw * var(--vfix)), 21px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: #767676;
+  margin: 0;
+  max-width: 652px;
+}
+
+.pp-unlock__cta {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(15px, calc(1.4vw * var(--vfix)), 20px);
+  font-weight: 500;
+  padding: 16px 30px;
+  background: var(--pp-yellow);
+  border: 2px solid #4b4b4b;
+  border-radius: 999px;
+  color: #000000;
+  cursor: pointer;
+  width: fit-content;
+  transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pp-unlock__cta:hover {
+  background: #ffd700;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(255, 213, 0, 0.3);
+}
+
+.pp-unlock__phone {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: clamp(240px, 40%, 524px);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The artwork is transparent on its left edge and bleeds off the right, so it
+   is sized by height and pinned right — the natural aspect ratio is preserved
+   and only the empty left area gets clipped by the container. */
+.pp-unlock__phone img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: right center;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FAQs SECTION
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pp-faqs {
+  background: #fcfcfc;
+  padding: clamp(48px, calc(5.5vw * var(--vfix)), 64px) var(--pp-padding-x);
+  animation: pp-faq-section-fade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.pp-faqs__title {
+  max-width: var(--pp-content-max);
+  margin: 0 auto clamp(28px, calc(3.5vw * var(--vfix)), 40px);
+  display: block;
+  font-size: 40px !important;
+  animation: pp-faq-section-fade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.pp-faqs__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, calc(2.5vw * var(--vfix)), 40px);
+  max-width: var(--pp-content-max);
+  margin: 0 auto;
+}
+
+.pp-faqs__col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, calc(1.6vw * var(--vfix)), 20px);
+}
+
+.pp-faqs__col:nth-child(1) .pp-faqs__item {
+  animation-delay: calc(0.1s * (var(--index, 0) + 1));
+}
+
+.pp-faqs__col:nth-child(2) .pp-faqs__item {
+  animation-delay: calc(0.1s * (var(--index, 0) + 7));
+}
+
+.pp-faqs__item {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease;
+  animation: pp-faq-entry 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+.pp-faqs__item--open {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.11);
+}
+
+.pp-faqs__question {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Poppins', sans-serif;
+  transition: background 0.2s ease;
+}
+
+.pp-faqs__question:hover {
+  background: #fafafa;
+}
+
+.pp-faqs__num {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(20px, calc(1.8vw * var(--vfix)), 26px);
+  font-weight: 700;
+  color: #000000;
+  flex-shrink: 0;
+  line-height: 1.4;
+  min-width: 28px;
+}
+
+.pp-faqs__qtext {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #000000;
+  flex: 1;
+}
+
+.pp-faqs__chevron {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: #767676;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s ease;
+}
+
+.pp-faqs__item--open .pp-faqs__chevron {
+  transform: rotate(180deg);
+}
+
+/* grid-template-rows rather than max-height — see the full note in
+   HelpSupport.css. Animating to a guessed 600px ceiling made short answers
+   snap open and long ones appear to stall; the grid track interpolates to the
+   real content height, so every answer opens on identical timing. */
+/* minmax(0, Nfr), not a bare `Nfr`: bare `0fr` keeps an `auto` minimum that
+   the answer's 20px bottom padding holds open. */
+.pp-faqs__answer-wrap {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows var(--dur-md) var(--ease-out-expo),
+    opacity var(--dur-sm) var(--ease-out-quart),
+    transform var(--dur-md) var(--ease-out-expo);
+  transform: translate3d(0, 8px, 0);
+}
+
+.pp-faqs__answer-wrap > * {
+  min-height: 0;
+}
+
+.pp-faqs__answer-wrap--open {
+  grid-template-rows: minmax(0, 1fr);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.pp-faqs__answer {
+  padding: 0 20px 20px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 150%;
+  color: var(--Grey, #767676);
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   KEYFRAME ANIMATIONS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes pp-faq-section-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pp-faq-entry {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pp-card-in {
+  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.987); filter: blur(8px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+
+@keyframes pp-card-img-in {
+  from { opacity: 0; transform: scale(1.05) translateX(16px); filter: blur(8px); }
+  to { opacity: 1; transform: scale(1) translateX(0); filter: blur(0); }
+}
+
+@keyframes pp-card-text-in {
+  from { opacity: 0; transform: translate3d(24px, 0, 0); filter: blur(6px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — ≤ 1280px
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1280px) and (max-width: 899.98px),
+       (max-width: 1280px) and (min-width: 1400.02px),
+       (max-width: 1280px) and (orientation: portrait),
+       (max-width: 1280px) and (max-height: 479.98px) {
+  .pp-app__inner {
+    gap: clamp(28px, 5%, 80px);
+  }
+
+  .pp-features__card {
+    grid-template-columns: minmax(0, 500fr) minmax(0, 624fr);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — ≤ 1024px (tablet landscape)
+
+   Guarded off inside the tablet-landscape band, like every other narrow
+   breakpoint below 1400px (see the band's own note at the foot of
+   HomePage.css: what it scales has to be the real desktop composition, not a
+   half-collapsed intermediate).
+
+   It is also what made one iPad render two different layouts. Media queries
+   answer to the layout viewport, and in "Request Desktop Website" Safari lays
+   out at a fixed 980px — so this block applied there while the same tablet in
+   mobile view, at 1180px, took the desktop composition instead. With the
+   guard both modes are inside the band, both skip this block, and the two
+   agree.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1024px) and (max-width: 899.98px),
+       (max-width: 1024px) and (min-width: 1400.02px),
+       (max-width: 1024px) and (orientation: portrait),
+       (max-width: 1024px) and (max-height: 479.98px){
+  .pp-app__inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    justify-items: center;
+  }
+
+
+  
+
+  .pp-app__copy {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .pp-features__card {
+    grid-template-columns: 1fr;
+    gap: clamp(24px, calc(4vw * var(--vfix)), 36px);
+  }
+
+  .pp-features__card-image {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .pp-steps__grid {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+
+  .pp-faqs__grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — Tablet only, section titles (769px – 1024px)
+
+   Band-guarded for the reason given on the ≤1024px block above; landscape
+   tablets take their title size from --tablet-title inside the band.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+  .pp-section-title,
+  .pp-hero__title,
+  .pp-steps__title,
+  .pp-unlock__title {
+    /* See AboutUs.css: --tablet-title cancels the site-wide #root zoom that
+       HomePage.css applies on tablet landscape. */
+    font-size: var(--tablet-title, 36px);
+  }
+
+  /* .pp-faqs__title's base rule uses !important (see line ~1006), so this
+     override must match it or it has no effect. */
+  .pp-faqs__title {
+    font-size: var(--tablet-title, 36px) !important;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — ≤ 768px (tablet / large mobile)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  .pp-hero {
+    min-height: calc(120vh * var(--vfix));
+    padding-top: 100px;
+    padding-bottom: 0;
+  }
+
+  .pp-hero__lines {
+    display: none;
+  }
+
+  .pp-hero__heart {
+    display: none;
+  }
+
+  .pp-hero__content {
+    margin-bottom: 120px;
+  }
+
+  .pp-hero__dog {
+    width: clamp(220px, calc(50vw * var(--vfix)), 300px);
+    bottom: 20px;
+  }
+
+  /* ─── PAWFRONT APP — Figma 3310:413 ───
+     One column: header, then the swipeable card strip that now carries the
+     mockups, then the CTA. Flex rather than the grid the ≤1024px band uses,
+     because .pp-app__copy unwraps to display:contents below and a 1fr grid
+     track squeezes unwrapped children. */
+  .pp-app__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Figma 3924:414 spaces the header, the card and the dots 39px apart;
+       the strip carries the second of those itself, as --fcc-dots-gap. */
+    gap: 39px;
+  }
+
+  /* The mock's own frame: 64px above, 20px gutters, 94px below. */
+  .pp-app {
+    padding: 64px 20px 94px;
+  }
+
+  /* Unwrapped so the header can sit above the strip while the CTA stays below
+     it — .pp-app__inner's gap and centring take over for all three. */
+  .pp-app__copy {
+    display: contents;
+  }
+
+  /* display:contents makes this a flex item of .pp-app__inner, which centres
+     its children — without the width it shrinks to its longest line and stops
+     sitting on the gutter the mock aligns it to. */
+  .pp-app__header {
+    order: 1;
+    width: 100%;
+    gap: 4px;
+    text-align: left;
+  }
+
+  .pp-app__eyebrow {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  /* The mock's own 20/12, well under the 28/16 the shared tokens land on at
+     this width — scoped here so the page's other section titles keep theirs. */
+  .pp-app__header .pp-section-title {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .pp-app__header .pp-section-subtitle {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  /* Figma 3593:388: a white card with a light grey edge and a soft shadow,
+     the copy in dark grey, and a #98e2e1 circle behind the phone. */
+  .pp-app__carousel {
+    order: 2;
+    --fcc-card-h: 568px;
+    --fcc-card-pad: 20px;
+    --fcc-dots-gap: 39px;
+    --fcc-card-bg: #ffffff;
+    --fcc-card-border: #e5e7eb;
+    --fcc-title: #262626;
+    --fcc-desc: #676452;
+    --fcc-blob: #98e2e1;
+  }
+
+  /* Figma 3924:421: the copy starts 20/20 in the card, the phone's top at
+     144 and the circle's at 353. The board's two-line title and three-line
+     description fill a 107px block with 16px between them; that 16 is kept
+     as the gap for every card, so a one-line title is followed by its line
+     rather than leaving a hole above it. */
+  .pp-app__carousel .fcc__card {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    justify-content: flex-start;
+  }
+
+  .pp-app__carousel .fcc__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  /* 18px at 1.2 — two lines are the board's 44px box. The shared 34px line
+     made a two-line title 78px tall and pushed the copy into the phone. */
+  .pp-app__carousel .fcc__card-title {
+    padding: 0;
+    line-height: 1.2;
+  }
+
+  .pp-app__carousel .fcc__blob {
+    left: calc(var(--fcc-card-w) * -32 / 304);
+    top: 353px;
+  }
+
+  .pp-app__carousel .fcc__phone {
+    position: absolute;
+    left: 50%;
+    top: 144px;
+    transform: translateX(-50%);
+  }
+
+  /* Not in the mock, which stops at the dots — kept because it is the
+     section's only call to action on this page. */
+  .pp-app__cta {
+    order: 3;
+    align-self: center;
+    margin-top: 4px;
+    height: 44px;
+    padding: 0 30px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    border-color: #000000;
+    background: #ffe651;
+  }
+
+
+  /* ─── WHAT YOU GET — Figma 3299:387 ───
+     The tab row and the single card below it are replaced by the shared
+     carousel; only the header and the card's own skin need rules here.
+     The cream ground is the board's 675 tall (3937:203): the header 53px
+     down, the 418 card 17px under it, the dots 36px under that and 52px
+     left below them. */
+  .pp-features {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 17px;
+    /* 54 rather than the board's 52: its header and dot row each draw 1px
+       taller than they render, and the ground should still close on 675. */
+    padding: 53px 24px 54px;
+  }
+
+  .pp-features__header {
+    width: 100%;
+    max-width: none;
+    /* The column gap spaces this now, so the desktop margin has to go or it
+       stacks on top of it. */
+    margin: 0;
+    gap: 8px;
+    text-align: left;
+  }
+
+  /* The mock's own 20/12 against the 28/16 the shared tokens land on at this
+     width — scoped to this header so the page's other titles keep theirs. */
+  .pp-features__header .pp-section-title {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .pp-features__header .pp-section-subtitle {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  /* A 304 x 418 card on a 20px-gapped strip, against the phone carousels'
+     304 x 578 on a 16px one. No card padding: the image is full-bleed to the
+     card's rounded edge and the copy below carries its own 20px. */
+  .pp-features__carousel {
+    --fcc-card-h: 418px;
+    /* The board's card is 418 tall; the side cards shrink by the shared
+       proximity scale rather than by a shorter box. */
+    --fcc-card-h-idle: 418px;
+    --fcc-card-pad: 0px;
+    --fcc-card-bg: #fcfcfc;
+    --fcc-card-border: #cecece;
+    --fcc-gap: 20px;
+    --fcc-bleed: 24px;
+    --fcc-dots-gap: 36px;
+  }
+
+  /* Top-aligned rather than the phone cards' space-between: the image leads
+     and the copy follows it by a flat 14px, wherever the copy ends. */
+  .pp-features__carousel .fcc__card {
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 0 20px;
+    /* min-height, not height: the mock's card is drawn around a three-line
+       blurb and three one-line bullets, and several of these services run
+       longer. A fixed height would clip the last bullet, so the card grows
+       and the strip grows with it. One stable value now — the centre card is
+       picked out by the shared proximity scale, not by a taller box that
+       would reflow the strip mid-swipe. */
+    height: auto;
+    min-height: var(--fcc-card-h-idle);
+  }
+
+  /* Follows the cards rather than pinning them to a fixed height. */
+  .pp-features__carousel .fcc__track {
+    height: auto;
+  }
+
+  .pp-features__slide-image {
+    width: 100%;
+    height: 220px;
+    flex: none;
+    overflow: hidden;
+  }
+
+  .pp-features__slide-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .pp-features__slide-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding: 0 20px;
+    text-align: left;
+  }
+
+  .pp-features__slide-title {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #262626;
+  }
+
+  .pp-features__slide-desc {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: #818181;
+  }
+
+  /* Plain discs, indented 18px — the mock drops the desktop checkmark icons. */
+  .pp-features__slide-list {
+    margin: 0;
+    padding: 0 0 0 18px;
+    list-style: disc;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: #818181;
+  }
+
+  /* Matches the Community steps header's mobile scale (.community__section-title/
+     -subtitle) so the three "steps to get started" sections read the same size —
+     this header otherwise falls through to the desktop clamp() unlike the .pp-app__
+     and .pp-features__ headers, which already have their own mobile overrides. */
+  .pp-steps__header .pp-section-title {
+    font-size: clamp(2rem, calc(8vw * var(--vfix)), 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .pp-steps__header .pp-section-subtitle {
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .pp-steps__grid {
+    max-width: 360px;
+  }
+
+  .pp-steps__card {
+    border-radius: 24px;
+  }
+
+  /* On small mobile, stack the unlock card vertically and switch to contain
+     (no cropping) since the layout no longer has room for the side-by-side bleed. */
+  .pp-unlock__card {
+    flex-direction: column;
+    border-radius: 42px;
+    min-height: auto;
+    padding-bottom: clamp(20px, calc(3vw * var(--vfix)), 40px);
+  }
+
+  .pp-unlock__content {
+    max-width: 100%;
+    text-align: center;
+    align-items: center;
+    padding-bottom: 0;
+  }
+
+  .pp-unlock__phone {
+    position: static;
+    width: min(100%, 420px);
+    height: auto;
+    aspect-ratio: 4000 / 2668;
+    align-self: center;
+    margin: clamp(12px, calc(3vw * var(--vfix)), 24px) auto 0;
+  }
+
+  .pp-unlock__phone img {
+    position: static;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center center;
+    display: block;
+  }
+
+  /* FAQs — mobile type, matched to the Community FAQ section's scale so all
+     three pages read the same at phone widths. .pp-faqs__title's base rule
+     uses !important (see line ~1096), so this override must match it. */
+  .pp-faqs__title {
+    font-size: clamp(2rem, calc(8vw * var(--vfix)), 2.5rem) !important;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .pp-faqs__num {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .pp-faqs__qtext {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .pp-faqs__answer {
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — ≤ 480px (small mobile)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+  :root {
+    --pp-padding-x: 16px;
+  }
+
+  .pp-hero {
+    min-height: 650px;
+    padding-top: 16px;
+  }
+
+  .pp-hero__title {
+    font-size: 27px;
+  }
+
+  .pp-hero__subtitle {
+    font-size: 14px;
+  }
+
+  .pp-hero__heart {
+    display: none;
+  }
+
+  .pp-hero__dog {
+    width: 170px;
+  }
+
+  /* The tab row and the desktop card are not rendered below 768px any more —
+     the section is the shared carousel there — so their rules are gone. */
+
+  .pp-steps__header .pp-section-title {
+    font-size: clamp(1.5rem, calc(7vw * var(--vfix)), 2rem);
+  }
+
+  .pp-steps__header .pp-section-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .pp-steps__grid {
+    max-width: 100%;
+  }
+
+  .pp-steps__card {
+    border-radius: 22px;
+    padding: 16px;
+  }
+
+  .pp-unlock__card {
+    border-radius: 28px;
+    padding: 20px 16px 0;
+  }
+
+  .pp-faqs__title {
+    font-size: 22px !important;
+    line-height: 1.2;
+  }
+
+  .pp-faqs__question {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .pp-faqs__num {
+    font-size: 16px;
+  }
+
+  .pp-faqs__qtext {
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  .pp-faqs__answer {
+    padding: 0 14px 14px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .pp-faqs__chevron {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-reveal,
+.pp-app__cta,
+.pp-steps__card,
+.pp-unlock__card,
+.pp-unlock__cta,
+.pp-hero__heart {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pp-reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FAQs — TABLET (Figma "iPad Pro 11", node 2874:287)
+
+   Both tablet bands share one card spec, read from the --faq-* tokens in
+   index.css; only the column count differs. Landscape keeps the two columns
+   the design shows. Portrait keeps the single column the ≤1024px block above
+   already sets — at 834px two columns leave roughly 190px of text width, which
+   wraps most questions onto four lines.
+
+   Placed at the end of the file so these win over the ≤1024px and 769–1024px
+   blocks above, which they refine rather than replace.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
+       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
+       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
+       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+  .pp-faqs {
+    padding: var(--faq-section-pad-y) var(--faq-section-pad-x);
+  }
+
+  /* Has to repeat the !important the base rule uses (see ~line 1006), or the
+     40px there keeps winning. */
+  .pp-faqs__title {
+    font-size: var(--faq-title-size) !important;
+    line-height: 1.5;
+    margin-bottom: var(--faq-title-gap);
+  }
+
+  .pp-faqs__grid {
+    column-gap: var(--faq-col-gap);
+    row-gap: var(--faq-card-gap);
+  }
+
+  .pp-faqs__col {
+    gap: var(--faq-card-gap);
+  }
+
+  .pp-faqs__item {
+    border-radius: var(--faq-radius);
+  }
+
+  .pp-faqs__question {
+    padding: var(--faq-card-pad-y) var(--faq-card-pad-x);
+    gap: var(--faq-head-gap);
+  }
+
+  .pp-faqs__num {
+    font-size: var(--faq-num-size);
+    font-weight: 600;
+    min-width: var(--faq-num-width);
+  }
+
+  .pp-faqs__qtext {
+    font-size: var(--faq-q-size);
+    font-weight: 400;
+  }
+
+  .pp-faqs__chevron {
+    width: var(--faq-chevron);
+    height: var(--faq-chevron);
+  }
+
+  /* The design's 20px step is measured from the bottom of the question row,
+     but the question button already contributes its own 15px of bottom
+     padding — so only the remaining 5px belongs to the answer. It has to be
+     padding on the answer rather than a gap on the card, because it must
+     collapse with the answer when the card closes. */
+  .pp-faqs__answer {
+    padding: calc(var(--faq-answer-gap) - var(--faq-card-pad-y))
+      var(--faq-card-pad-x) var(--faq-card-pad-y);
+    font-size: var(--faq-answer-size);
+  }
+}
+
+
+/* Tablet landscape: under the band's #root zoom a plain 100svh paints at
+   only --tz of the screen, so divide it back out, as the Service Provider
+   hero does. */
+@media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
+  .pp-hero {
+    min-height: calc(calc(calc(100 * var(--svh)) / var(--tz)) - var(--nav-offset));
+  }
+}
+
+/* "Coming soon!" after a service's name — Figma 2985:553 / 2985:746. */
+.pp-features__soon {
+  color: #02a29f;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STEPS ON PHONES — Figma 3924:533 ("How Pawfront app works"), shared by the
+   Pet Parents, Service Provider and Community steps so the three read alike.
+   A 342 x 440 card: copy 28px down and 34px in (18px numeral, 16px title,
+   12px line), the 265px phone at 149px from the top running off the card's
+   bottom edge. Each page keeps its own card colour.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .pp-steps {
+    padding-top: 42px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .pp-steps__header {
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .pp-steps__header .pp-section-title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  .pp-steps__header .pp-section-subtitle {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .pp-steps__grid {
+    max-width: 342px;
+    gap: 16px;
+  }
+
+  .pp-steps__card {
+    aspect-ratio: auto;
+    height: 440px;
+    padding: 28px 34px;
+    border-radius: 24px;
+  }
+
+  .pp-steps__card-content {
+    gap: 10px;
+  }
+
+  /* The board gives the numeral a 16px row. */
+  .pp-steps__number {
+    height: 16px;
+    font-size: 18px;
+    line-height: 16px;
+  }
+
+  .pp-steps__title {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  /* 4px under the title, not the 10 between the numeral and the title. */
+  .pp-steps__desc {
+    margin-top: -6px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .pp-steps__mockup,
+  .pp-steps__card:nth-child(3) .pp-steps__mockup {
+    left: 34px;
+    right: auto;
+    top: 149px;
+    transform: none;
+    width: 265px;
+    max-width: none;
+  }
+
+  .pp-steps__card {
+    background: linear-gradient(90deg, #5fbbb9 0%, #019895 100%);
+  }
+
+  .pp-steps__desc {
+    color: #ffffff;
+  }
+}
+
+/* The phone-only lockup that stands in for the logo image there. */
+.pp-unlock__lockup {
+  display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STAY-UP-TO-DATE CARD ON PHONES — Figma 3899:419. The same card on every page
+   (Community's is 3365:19538): a flat #f2f2f2 card, 20px padding and 20px
+   gaps, the cat mark beside the name in 16px ExtraBold, a 20px title on a
+   34px line, a 12px line under it, and a 44px button. No phone image.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .pp-unlock {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .pp-unlock .pp-unlock__card {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    padding: 20px;
+    border-radius: 24px;
+    background: #f2f2f2;
+    overflow: hidden;
+  }
+
+  .pp-unlock .pp-unlock__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    max-width: none;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+  }
+
+  .pp-unlock .pp-unlock__logo {
+    display: none;
+  }
+
+  .pp-unlock .pp-unlock__lockup {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 30px;
+  }
+
+  .pp-unlock .pp-unlock__lockup-mark {
+    width: 32px;
+    height: 25px;
+    transform: scaleX(-1);
+  }
+
+  .pp-unlock .pp-unlock__lockup-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 27.14px;
+    color: #000000;
+  }
+
+  .pp-unlock .pp-unlock__text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pp-unlock .pp-unlock__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 34px;
+    letter-spacing: normal;
+    color: #222222;
+  }
+
+  .pp-unlock .pp-unlock__desc {
+    margin: 0;
+    max-width: none;
+    font-size: 12px;
+    line-height: 1.3;
+    color: #767676;
+  }
+
+  .pp-unlock .pp-unlock__phone {
+    display: none;
+  }
+
+  /* 44px, as drawn — under the site-wide register pill's 52 (index.css,
+     !important), so this has to be too. Text stays at the phone's 15px. */
+  html .pp-unlock .pf-register-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    width: fit-content !important;
+    height: 44px !important;
+    padding: 0 16px !important;
+  }
+}

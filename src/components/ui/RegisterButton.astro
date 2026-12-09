@@ -1,0 +1,22 @@
+---
+/**
+ * "Register Your Interest" — every one on the site opens the same dialog.
+ * `source` is a breadcrumb saved with the submission (which button was used).
+ */
+interface Props {
+  source: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { source, class: className, ...rest } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={[className, 'btn btn--button pf-register-btn']}
+  data-register-interest={source}
+  {...rest}
+>
+  Register Your Interest
+</button>

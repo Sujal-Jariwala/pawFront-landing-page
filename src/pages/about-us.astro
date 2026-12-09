@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToTopPill from '../components/layout/ToTopPill.astro';
+import AboutHero from '../components/about/AboutHero.astro';
+import AboutStory from '../components/about/AboutStory.astro';
+import AboutValues from '../components/about/AboutValues.astro';
+import AboutProducts from '../components/about/AboutProducts.astro';
+import AboutCompany from '../components/about/AboutCompany.astro';
+import AboutPledge from '../components/about/AboutPledge.astro';
+import AboutContact from '../components/about/AboutContact.astro';
+---
+
+<BaseLayout title="PawFront">
+  <main class="about-us" data-about>
+    <AboutHero />
+    <AboutStory />
+    <AboutValues />
+    <AboutProducts />
+    <AboutCompany />
+    <AboutPledge />
+    <AboutContact />
+    <ToTopPill />
+  </main>
+</BaseLayout>
+
+<script>
+  import '../scripts/pages/about/index.js';
+</script>

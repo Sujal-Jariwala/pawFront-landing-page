@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToTopPill from '../components/layout/ToTopPill.astro';
+import PpHero from '../components/pet-parents/PpHero.astro';
+import PpApp from '../components/pet-parents/PpApp.astro';
+import PpFeatures from '../components/pet-parents/PpFeatures.astro';
+import PpSteps from '../components/pet-parents/PpSteps.astro';
+import PpUnlock from '../components/pet-parents/PpUnlock.astro';
+import PpFaqs from '../components/pet-parents/PpFaqs.astro';
+---
+
+<BaseLayout>
+  <div class="pet-parents-page" data-pet-parents>
+    <PpHero />
+    <PpApp />
+    <PpFeatures />
+    <PpSteps />
+    <PpUnlock />
+    <PpFaqs />
+    <ToTopPill />
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/pages/pet-parents/index.js';
+</script>

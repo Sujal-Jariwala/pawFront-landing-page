@@ -1,0 +1,55 @@
+---
+/**
+ * Mobile feature carousel — one card centred with its neighbours peeking,
+ * native scroll-snap swiping, a proximity scale, and a dot row underneath
+ * (Figma 3295:303 / 3310:413 / 3313:6789). Only the colours differ per page,
+ * via --fcc-* custom properties in each page's stylesheet.
+ *
+ * Cards go in the default slot as <FeatureCard> elements; `titles` labels
+ * the dots ("Show …") in the same order. Behaviour lives in
+ * scripts/components/feature-carousel.js.
+ */
+interface Props {
+  label: string;
+  titles: string[];
+  class?: string;
+  /** Advance every N ms while on screen and untouched. */
+  autoplayMs?: number;
+  /** Fixed slide time for a change made by a dot or autoplay. */
+  slideMs?: number;
+  [key: string]: unknown;
+}
+
+const { label, titles, class: className, autoplayMs, slideMs, ...rest } = Astro.props;
+const autoplaying = Boolean(autoplayMs) && titles.length > 1;
+---
+
+<div
+  class:list={['fcc', className]}
+  style={autoplayMs ? `--fcc-hold: ${autoplayMs}ms` : undefined}
+  data-fcc
+  data-autoplay={autoplayMs}
+  data-slide-ms={slideMs}
+  {...rest}
+>
+  <div class="fcc__track" role="group" aria-label={label}>
+    <slot />
+  </div>
+
+  <div class="fcc__dots">
+    {
+      titles.map((title, index) => (
+        <button
+          type="button"
+          class:list={['fcc__dot', { 'fcc__dot--active': index === 0 }]}
+          aria-label={`Show ${title}`}
+          aria-current={index === 0 ? 'true' : 'false'}
+        >
+          {index === 0 && (
+            <span class:list={['fcc__dot-fill', { 'fcc__dot-fill--full': !autoplaying }]} aria-hidden="true" />
+          )}
+        </button>
+      ))
+    }
+  </div>
+</div>
