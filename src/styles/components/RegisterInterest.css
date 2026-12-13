@@ -1,9 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    REGISTER YOUR INTEREST — dialog
 
-   The dialog is portalled to <body>, outside the `zoom: var(--tz)` that the
-   tablet-landscape band puts on #root, so nothing here is scaled by the page
-   zoom and every length below is a real screen pixel — on desktop, on phones
+   The dialog is portalled to <body>, outside #root, so nothing here is scaled
+   by the >1440 page zoom and every length below is a real screen pixel — on desktop, on phones
    and on tablets alike.
 
    --ri-px — the one correction that still applies
@@ -1188,13 +1187,12 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    TABLET
 
-   Portrait tablets (iPad 810–1024 wide) and the landscape band alike get the
-   centred card at a slightly wider measure — a 600px panel on a 1024px screen
-   reads as a phone dialog stranded on a big display.
+   Tablets in either orientation (769–1180 wide) get the centred card at a
+   slightly wider measure — a 600px panel on a 1024px screen reads as a phone
+   dialog stranded on a big display.
 
-   There is no zoom compensation here: the dialog is portalled to <body>, so
-   the band's `#root { zoom }` never reaches it. The only tablet correction is
-   --ri-px at the top of this file, which handles "Request Desktop Website".
+   The only tablet correction is --ri-px at the top of this file, which
+   handles "Request Desktop Website".
    ═══════════════════════════════════════════════════════════════════════════ */
 @media (min-width: 769px) and (max-width: 1180px) and (min-height: 560px) {
   .ri__panel {

@@ -42,8 +42,6 @@
 </section>
 
 <script>
-  import { zoomFactor } from '../../lib/zoom.js';
-
   /**
    * "What we stand for" sticky scroll story: the section pins while the four
    * value cards slide in from alternating sides. Static on phones.
@@ -84,8 +82,7 @@
       if (mobile.matches) return;
 
       const rect = chapter.getBoundingClientRect();
-      // Screen px on both sides — see the note on progress() above.
-      const total = chapter.offsetHeight * zoomFactor() - window.innerHeight;
+      const total = chapter.offsetHeight - window.innerHeight;
       const p = total > 0 ? clamp(-rect.top / total, 0, 1) : 1;
 
       const t0 = easeOut(seg(p, 0, 0.1));

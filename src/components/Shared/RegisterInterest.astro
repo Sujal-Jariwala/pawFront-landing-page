@@ -4,8 +4,8 @@
  *
  * One instance for the whole site; every button carrying
  * `data-register-interest` opens it (see ui/RegisterButton.astro). The dialog
- * is appended to <body>, outside #root, ON PURPOSE: the tablet band zooms
- * #root, which would shrink this panel and its type with the page.
+ * is appended to <body>, outside #root, ON PURPOSE: the >1440 page zoom
+ * would otherwise scale this panel and its type with the page.
  *
  * Everything ships as <template>s and is stamped in by
  * the script below, exactly as the screens were

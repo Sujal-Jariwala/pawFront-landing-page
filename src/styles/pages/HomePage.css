@@ -482,13 +482,13 @@
    --hero-h, the board's height at this width. Where the ratio already fits,
    100% equals --hero-h and every value is exactly the board's.
 
-   Desktop and the tablet-landscape band only — the stacked tablet and
+   Desktop only (above 1024px) — the stacked tablet and
    phone layouts below size the hero by its content. Gated on container
    queries because --hero-h is a cqw length inside a custom property, which
    an engine without them would turn into `unset` (see the --tab-label-w
    note above). */
 @supports (container-type: inline-size) {
-  @media (min-width: 1025px), (min-width: 900px) and (orientation: landscape) and (min-height: 480px) {
+  @media (min-width: 1025px) {
     .hero {
       --hero-h: 55.5556cqw; /* 800 / 1440 */
       /* Down to the bottom of the screen: the canvas starts below the nav
@@ -516,10 +516,7 @@
 /* ══════════════════════════════════════════════════════
    Responsive – Tablet (≤ 1024px)
    ══════════════════════════════════════════════════════ */
-@media (max-width: 1024px) and (max-width: 899.98px),
-       (max-width: 1024px) and (min-width: 1400.02px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1024px) and (max-height: 479.98px){
+@media (max-width: 1024px) {
   .hero-wrapper { padding: 12px 12px 0; }
 
   .hero {
@@ -1270,10 +1267,9 @@
      word painted the first stop and the red band never appeared on iPad.
      Size the box explicitly instead and let HomePage.jsx slide it up by each
      item's distance from the top of the screen every frame, which is exactly
-     what fixed attachment was doing. Divided by --tz because a length written
-     inside the zoomed subtree is unscaled, while 100vh is not. */
+     what fixed attachment was doing. */
   background-repeat: no-repeat;
-  background-size: 100% calc(100vh / var(--tz, 1));
+  background-size: 100% 100vh;
   color: #0000;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1546,10 +1542,7 @@
   }
 }
 
-@media (max-width: 1024px) and (max-width: 899.98px),
-       (max-width: 1024px) and (min-width: 1400.02px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1024px) and (max-height: 479.98px){
+@media (max-width: 1024px) {
   .who-main section p { font-size: 54px; letter-spacing: -1.9px; max-width: 780px; }
   .who-main section { gap: clamp(48px, calc(11vh * var(--vfix)), 103px); }
 }
@@ -1911,10 +1904,7 @@
   padding: 34px 20px 6px;
 }
 
-@media (max-width: 1024px) and (max-width: 899.98px),
-       (max-width: 1024px) and (min-width: 1400.02px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1024px) and (max-height: 479.98px){
+@media (max-width: 1024px) {
   /* The card width cap used to divide by 1280/577 while `aspect-ratio` is
      1120/577, so the height it allowed was 14% taller than the budget it was
      solving for — which is why the header rode furthest up the viewport in
@@ -2562,33 +2552,21 @@
 /* Below the full 1440 design width the fixed-size cards no longer fit in
    one row; let them shrink (images crop via object-fit) instead of
    clipping into a horizontal scroll */
-@media (min-width: 769px) and (max-width: 1400px) and (max-width: 899.98px),
-       (min-width: 769px) and (max-width: 1400px) and (min-width: 1400.02px),
-       (min-width: 769px) and (max-width: 1400px) and (orientation: portrait),
-       (min-width: 769px) and (max-width: 1400px) and (max-height: 479.98px){
+@media (min-width: 769px) and (max-width: 1400px) {
   .roles__card { flex-shrink: 1; min-width: 0; }
 }
 
-@media (max-width: 1400px) and (max-width: 899.98px),
-       (max-width: 1400px) and (min-width: 1400.02px),
-       (max-width: 1400px) and (orientation: portrait),
-       (max-width: 1400px) and (max-height: 479.98px){
+@media (max-width: 1400px) {
   .roles__arc { gap: 18px; padding: 107px 20px 0; }
   .roles__card { width: 180px; height: 270px; }
 }
 
-@media (max-width: 1100px) and (max-width: 899.98px),
-       (max-width: 1100px) and (min-width: 1400.02px),
-       (max-width: 1100px) and (orientation: portrait),
-       (max-width: 1100px) and (max-height: 479.98px){
+@media (max-width: 1100px) {
   .roles__arc { gap: 12px; padding: 88px 16px 0; }
   .roles__card { width: 155px; height: 232px; }
 }
 
-@media (max-width: 900px) and (max-width: 899.98px),
-       (max-width: 900px) and (min-width: 1400.02px),
-       (max-width: 900px) and (orientation: portrait),
-       (max-width: 900px) and (max-height: 479.98px){
+@media (max-width: 900px) {
   .roles__heading { font-size: 36px; }
   .roles__built-for { font-size: 20px; }
   .roles__arc { gap: 10px; padding: 76px 14px 0; }
@@ -3273,10 +3251,7 @@
 }
 
 /* ── Responsive ─────────────────────────────────────── */
-@media (max-width: 1100px) and (max-width: 899.98px),
-       (max-width: 1100px) and (min-width: 1400.02px),
-       (max-width: 1100px) and (orientation: portrait),
-       (max-width: 1100px) and (max-height: 479.98px){
+@media (max-width: 1100px) {
   .psec { padding: 60px 40px; }
   .psec__card { padding: 28px 24px 0; }
   .psec__card-desc { max-width: 360px; }
@@ -3647,10 +3622,7 @@
    in flow instead of in percentages. Desktop is untouched.
    All rules are scoped to --home; the Community page has its own ladder. */
 
-@media (max-width: 1200px) and (max-width: 899.98px),
-       (max-width: 1200px) and (min-width: 1400.02px),
-       (max-width: 1200px) and (orientation: portrait),
-       (max-width: 1200px) and (max-height: 479.98px){
+@media (max-width: 1200px) {
   .comm-preview--home { padding: 72px 40px; }
 
   /* Nothing hangs past the banner once the row is in flow. */
@@ -3974,188 +3946,6 @@
 }
 
 /* ══════════════════════════════════════════════════════
-   Responsive – Tablet, landscape
-   ══════════════════════════════════════════════════════
-   Lays the page out exactly as it lays out on a 1440px desktop, then scales the
-   whole thing down by (viewport width ÷ 1440). Nothing reflows: the tablet gets
-   the desktop composition, uniformly smaller.
-
-   `zoom` rather than `transform: scale()` — a transform would become the
-   containing block for the fixed navbar and for every `position: sticky` scroll
-   section on this page, which would break all of them.
-
-   Two things `zoom` does not scale, both compensated below:
-
-     • `vh`/`vw` resolve against the real viewport, not the zoomed layout box.
-       Viewport *heights* are divided by --tz so they still cover the screen;
-       viewport *widths* are restated at the value they resolve to at 1440px.
-     • Lengths already in px are left alone — they scale with the zoom, which is
-       the whole point.
-
-   The narrow-desktop breakpoints below 1400px are switched off inside this band
-   (see the `not (...)` guards on each) so the layout being scaled is the real
-   desktop one rather than a half-collapsed intermediate.
-
-   THE GATE — read before editing it. The same condition string appears 24
-   times across index.css, Navbar.css and the five page stylesheets: 13 as the
-   positive band, 11 inside `not (...)` guards. It is one `and` chain, so a
-   single failing condition switches off every tablet rule on the site at once
-   and the page drops to desktop layout. Change it in one place and you must
-   change it in all 24, or the guards desync and rules apply in both bands.
-
-   That desync had in fact happened: the guards carried `min-height: 480px`
-   but none of the 13 positive bands did, so between 900–1400px landscape and
-   under 480px tall the zoom band and the narrow-desktop rules both applied.
-   The positive bands now carry `min-height: 480px` too. Verify with:
-     grep -rn "min-width: 900px) and (max-width: 1400px)" src/ | grep -vc "min-height: 480px"
-   which must print 0.
-
-   It was previously gated on `(any-pointer: coarse)` as well, with
-   max-width 1366px and min-height 600px. All three were dropped or widened
-   because each excluded real iPads:
-
-     • `any-pointer: coarse` — iPadOS Safari spoofs desktop pointer/hover
-       media features when "Request Desktop Website" is on, which is the
-       default for many sites. The condition then fails on an actual iPad and
-       takes the whole band down with it.
-     • `max-width: 1366px` — iPad Pro 13" (M4) is 1376pt wide in landscape and
-       fell outside the band permanently. Now 1400px.
-     • `min-height: 600px` — iPad mini is 744pt tall in landscape, and Safari's
-       toolbar and tab bar take ~90–120px of that. Toggling the tab bar crossed
-       the threshold and flipped the layout mid-session. Now 480px.
-
-   The band is therefore purely geometric now: 900–1400px, landscape, ≥480px
-   tall. That does let a small laptop or a half-width desktop window into it,
-   which is deliberate — those get the desktop composition scaled down, which
-   is the same thing the band does for tablets and reads correctly.
-
-   JS caveat: under `zoom`, getBoundingClientRect() reports scaled px while
-   offsetWidth/offsetHeight report unscaled px. The scroll-driven sections read
-   both, so they normalise through zoomFactor() — see HomePage.jsx. */
-@media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
-  :root {
-    /* Viewport ÷ 1440 as a plain number. tan(atan2(a, b)) is the CSS idiom for
-       dividing one length by another — calc() cannot do it directly — but those
-       trig functions are Safari 15.4+, and below that they do not merely fail
-       quietly: the token stream is accepted into the custom property at parse
-       time and only breaks when substituted, which makes every declaration
-       reading it `unset` instead of ignored. ~270 lengths across six
-       stylesheets are written as `… / var(--tz)`, `… / var(--ts)` or
-       `…vw * var(--vfix)`, so on iPadOS 15.0-15.3 the entire tablet layer
-       collapsed at once — auto heights, auto widths, inherited font sizes.
-
-       The number therefore comes from the head script in index.html, which sets
-       --tz-js from window.innerWidth. The @supports block at the foot of this
-       file upgrades back to the native trig form wherever it parses, so modern
-       engines keep the pure-CSS path — including its automatic response to
-       resize — and this fallback is only load-bearing on the old ones.
-
-       The literal is a mid-band value for the case where neither is available
-       (no JS at all), which cannot really happen: this is a React SPA, so
-       nothing renders without JS. It is here so the property is never invalid. */
-    --tz: var(--tz-js, 0.711);
-
-    /* The band is the 1440 desktop composition, scaled — nothing in it is
-       sized for the tablet. On an iPad in "Request Desktop Website" Safari
-       lays the page out at 980px and magnifies it onto the screen; that
-       magnification is uniform, so a layout that is right at 980 is right on
-       the glass too, and nothing here measures the physical screen.
-
-       --ts is kept equal to --tz for the few lengths still written against it.
-
-       --vfix cancels the zoom for viewport units, which `zoom` does not scale:
-       `50vw` inside #root would otherwise paint at half the viewport times
-       --tz. Every `Nvw` / `Nvh` in the stylesheets is written
-       `calc(N * var(--vfix))`, so with this they come out exactly where they
-       sit on a 1440 desktop — the same scheme the >1440 page zoom in
-       index.css uses (--vfix = 1 / --pz). */
-    --ts: var(--tz);
-    --vfix: calc(1 / var(--tz));
-
-    /* Drives the word-wheel highlight band, which is painted by a
-       viewport-fixed gradient, and the header's trailing space. */
-    --start: calc(50vh / var(--tz));
-    --space: calc(50vh / var(--tz));
-  }
-
-  #root {
-    zoom: var(--tz);
-    min-height: calc(100vh / var(--tz));
-  }
-
-  main { min-height: calc(100vh / var(--tz) - 80px); }
-
-  /* The one fluid type scale on the page that is driven by 100vw. */
-  .fluid {
-    --fluid-type: clamp(
-      (var(--fluid-min) / 16) * 1rem,
-      ((var(--fluid-min) / 16) * 1rem) -
-        (((var(--fluid-preferred) * var(--font-width-min)) / 16) * 1rem) +
-        (var(--fluid-preferred) * 1440px),
-      (var(--fluid-max) / 16) * 1rem
-    );
-  }
-
-
-  /* ── Hero ───────────────────────────────────────────── */
-  .hero { width: min(100%, calc((100vh / var(--tz) - var(--hero-top, 96px)) * 1.8)); }
-  /* The fill-the-screen floor above, against the zoom-corrected height. */
-  .hero { min-height: calc(calc(100 * var(--svh)) / var(--tz) - var(--hero-top)); }
-
-  /* ── Who ────────────────────────────────────────────── */
-  .who-header-wrap { height: calc(100vh / var(--tz) * 2); }
-  /* The cue's foot-of-screen stop, against the zoom-corrected height — at
-     the base rule's length it sat a zoom's worth up, among the wheel words. */
-  .who-scroll--wheel { top: calc(calc(100 * var(--svh)) / var(--tz) - 92px); }
-
-  .who-header {
-    height: calc(100vh / var(--tz) * 3 + var(--who-lh));
-  }
-  .who-main section { gap: clamp(40px, calc(11vh * var(--vfix)), 95px); }
-
-  .who-main-wrap { height: calc((100vh + 80vh) / var(--tz)); }
-
-  .who-main {
-    height: calc(calc(100 * var(--svh)) / var(--tz) - 80px);
-    border-radius: 46.08px 46.08px 0 0; /* clamp(20px, 3.2vw, 50px) at 1440w */
-  }
-
-  .who-main__layer { border-radius: 46.08px 46.08px 0 0; }
-  .who-main__layer--white { padding: calc(15vh / var(--tz)) 2rem 2rem; }
-
-  /* ── Services ───────────────────────────────────────── */
-  .services-section__sticky { height: calc(100vh / var(--tz)); height: calc(calc(100 * var(--svh)) / var(--tz)); }
-  /* Same budget as the base rule, against the zoom-corrected viewport height. */
-  .services-card {
-    width: min(
-      var(--svc-card-w),
-      calc(
-        (100vh / var(--tz) - var(--nav-offset) - var(--svc-headfoot) -
-            2 * var(--svc-pad) - 2 * var(--svc-gap)) * (1120 / 577)
-      )
-    );
-  }
-
-  /* ── Roles ──────────────────────────────────────────── */
-  .roles__track { height: calc(220vh / var(--tz)); }
-  .roles { height: calc(100vh / var(--tz)); height: calc(calc(100 * var(--svh)) / var(--tz)); }
-
-  /* ── Roles ──────────────────────────────────────────── */
-
-  /* ── Psec (Product Sections) ─────────────────────────── */
-
-  /* ── Community preview: vw clamps restated at their 1440w values ── */
-  .comm-preview--home .comm-preview__stage { padding-bottom: 72px; }
-  .comm-preview--home .comm-preview__bottom { margin-top: 32px; }
-  .comm-preview--home .comm-preview__pin { width: 20px; height: 20px; }
-  .comm-preview--home .comm-preview__card { padding: 30px; }
-  /* (A `.comm-preview__header-subtitle` rule sat here targeting a class that
-     does not exist in the markup; removed rather than repointed, since the
-     element it meant — .comm-preview__tag — reads fine at its base size.) */
-}
-
-
-/* ══════════════════════════════════════════════════════
    Roles arc on a SHORT viewport
 
    The pinned stage is one screen tall, but the header, the arc's lead-in and
@@ -4185,110 +3975,18 @@
 }
 
 /* ══════════════════════════════════════════════════════
-   Tablet landscape — container-query units under the zoom
-   WebKit (Safari, and every browser on an iPad) resolves cq units against
-   the container's zoomed size and then zooms the result again, so inside
-   the band's `#root { zoom }` each cqw/cqh length below came out --tz too
-   small: the hero copy and the service-card text read ~20% under the
-   desktop proportion on an iPad while Chromium drew them correctly. The head
-   script in index.html probes for it and sets data-cq-zoom; --cqfix undoes
-   the second zoom there and is 1 everywhere else. Each rule is its base
-   declaration verbatim with every cq length multiplied by --cqfix.
-   Gated on container queries, like --tab-label-w above: these declarations
-   carry var(), so an engine without cq units would make them `unset`.
-   ══════════════════════════════════════════════════════ */
-@media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
-  :root { --cqfix: 1; }
-  html[data-cq-zoom] { --cqfix: calc(1 / var(--tz)); }
-
-  /* Engines without container queries (Safari 15) paint the plain-vw twins
-     instead, and `zoom` does not scale vw either — the same twins, through
-     --vfix. The cq block below comes later and wins wherever cq parses. */
-  .hero__subtitle { font-size: max(16px, calc(1.46vw * var(--vfix))); margin: max(8px, calc(0.69vw * var(--vfix))) 0 0; }
-  .hero__heading { font-size: max(40px, calc(2.78vw * var(--vfix))); }
-  .hero__cta { padding: max(10px, calc(0.83vw * var(--vfix))) max(22px, calc(1.94vw * var(--vfix))); font-size: max(15px, calc(1.18vw * var(--vfix))); margin-top: max(10px, calc(0.76vw * var(--vfix))); box-shadow: 0 max(3px, calc(0.28vw * var(--vfix))) 0 #2b2b2b; }
-  .hero__cta:hover { box-shadow: 0 max(3px, calc(0.28vw * var(--vfix))) 0 #2b2b2b, 0 12px 28px rgba(255, 229, 80, 0.5); }
-  .hero__launch { font-size: max(15px, calc(1.39vw * var(--vfix))); margin: max(32px, calc(4.44vw * var(--vfix))) 0 0; }
-  .hero__arrow { width: calc(6.11vw * var(--vfix)); height: calc(5.9vw * var(--vfix)); }
-  .hero__tab { padding: max(6px, calc(0.56vw * var(--vfix))) max(7px, calc(0.69vw * var(--vfix))); }
-  .hero__tab-icon { width: max(24px, calc(2.22vw * var(--vfix))); height: max(24px, calc(2.22vw * var(--vfix))); margin: max(4px, calc(0.35vw * var(--vfix))); }
-  .hero__tab-label > span { padding-left: max(3px, calc(0.28vw * var(--vfix))); font-size: max(14px, calc(1.25vw * var(--vfix))); }
-  .services-card__slide { border-radius: min(calc(5.0051vw * var(--vfix)), 72px); }
-  .services-card__overlay { padding: calc(17.4496vw * var(--vfix)) calc(4.1694vw * var(--vfix)) 0; gap: calc(1.5892vw * var(--vfix)); }
-  .services-card__title { font-size: clamp(24px, calc(2.7826vw * var(--vfix)), 64px); }
-  .services-card__body { font-size: clamp(13px, calc(1.3868vw * var(--vfix)), 18px); max-width: calc(37.7825vw * var(--vfix)); }
-}
-@supports (container-type: inline-size) {
-  @media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
-    .hero__subtitle { font-size: max(16px, calc(1.46cqw * var(--cqfix))); margin: max(8px, calc(0.69cqw * var(--cqfix))) 0 0; }
-    .hero__heading { font-size: max(40px, calc(2.78cqw * var(--cqfix))); }
-    .hero__cta { padding: max(10px, calc(0.83cqw * var(--cqfix))) max(22px, calc(1.94cqw * var(--cqfix))); font-size: max(15px, calc(1.18cqw * var(--cqfix))); margin-top: max(10px, calc(0.76cqw * var(--cqfix))); box-shadow: 0 max(3px, calc(0.28cqw * var(--cqfix))) 0 #2b2b2b; }
-    .hero__cta:hover { box-shadow: 0 max(3px, calc(0.28cqw * var(--cqfix))) 0 #2b2b2b, 0 12px 28px rgba(255, 229, 80, 0.5); }
-    .hero__launch { font-size: max(15px, calc(1.39cqw * var(--cqfix))); margin: max(32px, calc(4.44cqw * var(--cqfix))) 0 0; }
-    .hero__arrow { width: calc(6.11cqw * var(--cqfix)); height: calc(5.9cqw * var(--cqfix)); }
-    .hero__tab { padding: max(6px, calc(0.56cqw * var(--cqfix))) max(7px, calc(0.69cqw * var(--cqfix))); }
-    .hero__tab-icon { width: max(24px, calc(2.22cqw * var(--cqfix))); height: max(24px, calc(2.22cqw * var(--cqfix))); margin: max(4px, calc(0.35cqw * var(--cqfix))); }
-    .hero__tab-label > span { padding-left: max(3px, calc(0.28cqw * var(--cqfix))); font-size: max(14px, calc(1.25cqw * var(--cqfix))); }
-    .hero__tab--1 .hero__tab-icon { width: max(30px, calc(2.92cqw * var(--cqfix))); height: max(30px, calc(2.92cqw * var(--cqfix))); }
-    .hero__tab--1 { --tab-label-w: max(48px, calc(4.31cqw * var(--cqfix))); }
-    .hero__tab--2 { --tab-label-w: max(48px, calc(4.31cqw * var(--cqfix))); }
-    .hero__tab--3 { --tab-label-w: max(53px, calc(4.72cqw * var(--cqfix))); }
-    .hero__tab--4 { --tab-label-w: max(66px, calc(5.90cqw * var(--cqfix))); }
-    .hero__tab--5 { --tab-label-w: max(54px, calc(4.86cqw * var(--cqfix))); }
-    .hero { --hero-h: calc(55.5556cqw * var(--cqfix)); }
-    .services-card__slide { border-radius: min(calc(5.63cqw * var(--cqfix)), 72px); }
-    .services-card__overlay { padding: calc(38.1cqh * var(--cqfix)) calc(4.69cqw * var(--cqfix)) 0; gap: calc(3.47cqh * var(--cqfix)); }
-    .services-card__title { font-size: clamp(24px, calc(3.13cqw * var(--cqfix)), 64px); }
-    .services-card__body { font-size: clamp(13px, calc(1.56cqw * var(--cqfix)), 18px); max-width: calc(42.5cqw * var(--cqfix)); }
-  }
-}
-
-/* ══════════════════════════════════════════════════════
-   Responsive – Tablet PORTRAIT only, section titles (769px – 1024px)
-
-   Landscape tablets never reach this rule: they match the zoom band above,
-   which the `not (...)` guard excludes. Their titles are set there instead,
-   via --tablet-title. This block therefore only serves portrait tablets
-   (iPad Air 820w, iPad Pro 11" 834w, …), where there is no zoom and the
-   fallback below applies literally.
+   Responsive – Tablet, section titles (769px – 1024px)
 
    Placed last so it wins over every earlier same-specificity rule
    (base declarations included) within this exact width range.
    ══════════════════════════════════════════════════════ */
-@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
-       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
-       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
-       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+@media (min-width: 769px) and (max-width: 1024px) {
   .hero__heading,
   .services-section__heading,
   .roles__heading,
   .psec__heading,
   .comm-preview--home .comm-preview__title {
-    font-size: var(--tablet-title, 36px);
-  }
-}
-
-
-/* ══════════════════════════════════════════════════════
-   --tz, native form
-
-   Restores `tan(atan2(100vw, 1440px))` on every engine that can parse it, so
-   the zoom ratio is a live CSS value there and follows the viewport without JS.
-   The band above defines --tz from --tz-js for the engines that cannot; this
-   block comes later in source order and at equal specificity, so it wins
-   wherever it applies.
-
-   The test deliberately exercises the exact construct used — atan2() with
-   length arguments, wrapped so the result is a valid length — rather than
-   probing for trig support in general. An engine that ships tan()/atan2() but
-   rejects length arguments to atan2 therefore stays on the JS path instead of
-   claiming support it does not have.
-   ══════════════════════════════════════════════════════ */
-@supports (width: calc(1px * tan(atan2(1px, 1px)))) {
-  @media (min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px) {
-    :root {
-      --tz: tan(atan2(100vw, 1440px));
-    }
+    font-size: 36px;
   }
 }
 

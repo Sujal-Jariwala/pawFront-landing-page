@@ -171,10 +171,7 @@
 }
 
 /* shorter screens: compact the pinned content so it fits the stage */
-@media (max-height: 760px) and (min-width: 769px) and (max-width: 899.98px),
-       (max-height: 760px) and (min-width: 769px) and (min-width: 1400.02px),
-       (max-height: 760px) and (min-width: 769px) and (orientation: portrait),
-       (max-height: 760px) and (min-width: 769px) and (max-height: 479.98px){
+@media (max-height: 760px) and (min-width: 769px) {
   .au-values-chapter:not(.static) .au-values { gap: 32px; }
   .au-values-chapter:not(.static) .au-values-title { font-size: 32px; line-height: 1.3; }
   .au-values-chapter:not(.static) .au-values-grid { gap: 20px; }
@@ -581,10 +578,7 @@
 /* Figma text box is 624px and overlaps the 120px column gap slightly.
    Only force it once the copy column is actually wide enough — below
    1400px the fixed width ran underneath the fact card */
-@media (min-width: 1400px) and (max-width: 899.98px),
-       (min-width: 1400px) and (min-width: 1400.02px),
-       (min-width: 1400px) and (orientation: portrait),
-       (min-width: 1400px) and (max-height: 479.98px){
+@media (min-width: 1400px) {
   .au-company-copy p {
     width: 624px;
     max-width: none;
@@ -804,10 +798,7 @@
    RESPONSIVE
    ═══════════════════════════════════════════════════ */
 
-@media (max-width: 1350px) and (max-width: 899.98px),
-       (max-width: 1350px) and (min-width: 1400.02px),
-       (max-width: 1350px) and (orientation: portrait),
-       (max-width: 1350px) and (max-height: 479.98px){
+@media (max-width: 1350px) {
   .au-products-row {
     gap: 32px;
   }
@@ -821,19 +812,13 @@
   }
 }
 
-@media (max-width: 1350px) and (max-width: 899.98px),
-       (max-width: 1350px) and (min-width: 1400.02px),
-       (max-width: 1350px) and (orientation: portrait),
-       (max-width: 1350px) and (max-height: 479.98px){
+@media (max-width: 1350px) {
   .au-company-copy h2 {
     font-size: 60px;
   }
 }
 
-@media (max-width: 1240px) and (max-width: 899.98px),
-       (max-width: 1240px) and (min-width: 1400.02px),
-       (max-width: 1240px) and (orientation: portrait),
-       (max-width: 1240px) and (max-height: 479.98px){
+@media (max-width: 1240px) {
   .au-products-row {
     flex-wrap: wrap;
   }
@@ -858,10 +843,7 @@
   }
 }
 
-@media (max-width: 1024px) and (max-width: 899.98px),
-       (max-width: 1024px) and (min-width: 1400.02px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1024px) and (max-height: 479.98px){
+@media (max-width: 1024px) {
   .au-hero {
     padding: 40px 40px 120px;
   }
@@ -1564,10 +1546,7 @@
 .about-story .cta:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 
 /* ── Short viewports ── */
-@media (max-height: 620px) and (max-width: 899.98px),
-       (max-height: 620px) and (min-width: 1400.02px),
-       (max-height: 620px) and (orientation: portrait),
-       (max-height: 620px) and (max-height: 479.98px){
+@media (max-height: 620px) {
   .about-story .pain-list { top: calc(36vh * var(--vfix)); }
   .about-story .pain-list li { font-size: 1.05rem; padding: 0.55rem 0.2rem; }
   .about-story #resolve-title { top: calc(4vh * var(--vfix)); }
@@ -1617,10 +1596,7 @@
 
 ── Legacy responsive + reduced motion ──
 
-@media (max-width: 1024px) and (max-width: 899.98px),
-       (max-width: 1024px) and (min-width: 1400.02px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1024px) and (max-height: 479.98px){
+@media (max-width: 1024px) {
   .hero-section {
     width: min(100%, calc(100% - (var(--page-gutter) * 2)));
   }
@@ -1695,19 +1671,12 @@
    Placed last so it wins over every earlier same-specificity rule
    (base declarations included) within this exact width range.
    ══════════════════════════════════════════════════════ */
-@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
-       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
-       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
-       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+@media (min-width: 769px) and (max-width: 1024px) {
   .au-hero-title,
   .au-values-title,
   .au-contact-title,
   .about-story .ch-title {
-    /* --tablet-title is defined by HomePage.css's tablet-landscape zoom band,
-       which puts `zoom` on #root site-wide. Reading it here keeps these titles
-       at a true 36px on screen inside that band; the fallback covers every
-       other tablet, where there is no zoom. */
-    font-size: var(--tablet-title, 36px);
+    font-size: 36px;
   }
 }
 

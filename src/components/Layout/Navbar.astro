@@ -118,10 +118,9 @@ const is = (href: string) => path === href;
 
 <script>
   /* Why JS: the capsule's size and position come from the measured link
-     (labels change width with the late webfonts and the tablet zoom), the
+     (labels change width with the late webfonts), the
      bar hides by scroll direction, and the phone menu's pill slides to the
      tapped row before the page changes. The motion itself is CSS. */
-  import { zoomFactor } from '../../lib/zoom.js';
 
   /* Half the horizontal overhang of the selected capsule past its label — the
      designed 139px capsule around a 111px label (Figma 2841:11873). */
@@ -175,13 +174,11 @@ const is = (href: string) => path === href;
 
       const isBrand = currentIndex === 0;
       const pad = isBrand ? 0 : CAPSULE_PAD;
-      // Rects are zoom-scaled under the tablet band; px written back are not.
-      const zoom = zoomFactor();
-      const left = (itemBox.left - pillBox.left) / zoom - pad;
-      const width = itemBox.width / zoom + pad * 2;
+      const left = itemBox.left - pillBox.left - pad;
+      const width = itemBox.width + pad * 2;
       const height = isBrand
-        ? itemBox.height / zoom
-        : (pillBox.height / zoom) * (CAPSULE_HEIGHT / PILL_HEIGHT);
+        ? itemBox.height
+        : pillBox.height * (CAPSULE_HEIGHT / PILL_HEIGHT);
 
       capsule.style.transform = `translate(${left}px, -50%)`;
       capsule.style.width = `${width}px`;

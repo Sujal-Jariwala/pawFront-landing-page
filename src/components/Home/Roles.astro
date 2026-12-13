@@ -62,7 +62,6 @@ import petShelterMobile from '../../assets/images/Roles Mobile/pet shelter.jpg';
 </section>
 
 <script>
-  import { zoomFactor } from '../../lib/zoom.js';
   import { createBreakpointSwap } from '../../lib/breakpoint-swap.js';
   import { PHONE_PAN_TUNE, initPinnedPan } from '../../lib/pinned-pan.js';
 
@@ -76,7 +75,13 @@ import petShelterMobile from '../../assets/images/Roles Mobile/pet shelter.jpg';
    */
   function initRolesArc(track) {
     const cards = Array.from(track.querySelectorAll('.roles__card'));
-    const offsets = cards.map((el) => Number(el.dataset.arcOffset) || 0);
+    const designOffsets = cards.map((el) => Number(el.dataset.arcOffset) || 0);
+    // The arcOffsets are the 1440 board's, where the arc reserves 120px above
+    // the cards for them to rise into. Narrower breakpoints shrink that room
+    // (107px at ≤1400, 88px at ≤1100), so the rise shrinks in proportion —
+    // at full size the outer cards climbed into the heading.
+    const DESIGN_ARC_PAD = 120;
+    let offsets = designOffsets;
 
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const STAGGER = 0.15;
@@ -147,9 +152,7 @@ import petShelterMobile from '../../assets/images/Roles Mobile/pet shelter.jpg';
         if (Math.abs(rawProgress - smoothedProgress) < 0.0005) smoothedProgress = rawProgress;
       }
       const progress = smoothedProgress;
-      // Unscaled: this lands in a px transform next to role.arcOffset, which is a
-      // design-space constant. See zoomFactor().
-      const risePx = (vh / zoomFactor()) * 0.35; // how far below its rest position each card starts from
+      const risePx = vh * 0.35; // how far below its rest position each card starts from
 
       cards.forEach((el, i) => {
         const rawLocal = (progress - i * STAGGER) / span;
@@ -173,6 +176,9 @@ import petShelterMobile from '../../assets/images/Roles Mobile/pet shelter.jpg';
     const arc = track.querySelector('.roles__arc');
     const fit = () => {
       if (!stage || !arc) return;
+      const pad = parseFloat(getComputedStyle(arc).paddingTop) || DESIGN_ARC_PAD;
+      const k = Math.min(1, pad / DESIGN_ARC_PAD);
+      offsets = designOffsets.map((o) => o * k);
       if (!arcMq.matches) { stage.style.removeProperty('--roles-fit'); return; }
       const padBottom = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
       const room = stage.clientHeight - padBottom - arc.offsetTop;

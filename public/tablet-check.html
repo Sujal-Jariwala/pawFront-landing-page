@@ -28,11 +28,9 @@
   .ok { color: #5f5; } .no { color: #f77; }
   textarea { width: 100%; height: 190px; background: #000; color: #6f6; border: 1px solid #333;
              font-family: Menlo, monospace; font-size: 11px; padding: 8px; margin-top: 8px; }
-  #zoomtest { zoom: 0.5; width: 200px; height: 0; overflow: hidden; }
 </style>
 </head>
 <body>
-<div id="zoomtest"><span id="zoominner" style="display:inline-block;width:200px"></span></div>
 <h1>Pawfront device check</h1>
 <div id="verdict" class="verdict warn">Checking&hellip;</div>
 <div id="out"></div>
@@ -77,9 +75,6 @@
   var mag = de.clientWidth ? realW / de.clientWidth : 1;
   add('b', 'magnification (screen / layout)', mag.toFixed(3) + 'x', Math.abs(mag - 1) < 0.02 || desktopMode);
 
-  var gate = '(min-width: 900px) and (max-width: 1400px) and (orientation: landscape) and (min-height: 480px)';
-  add('b', 'tablet-landscape band matches', mq(gate), null);
-
   /* ── Is Safari laying out at the real screen width? ─────────────────────
      The one question that decides whether "desktop view" and "mobile view"
      render the same. In desktop mode iPadOS is supposed to use the real screen
@@ -109,9 +104,7 @@
     add('b', 'site: viewport meta', site.meta || '(none)', /shrink-to-fit=no/.test(site.meta || ''));
     add('b', 'SITE magnification (the real answer)', siteMag.toFixed(3) + 'x', siteOk);
     add('b', 'site: overflows horizontally', overflow ? 'YES — ' + site.scrollW + ' > ' + site.layoutW : 'no', !overflow);
-    add('b', 'site: --tz-js', site.tzJs || '(not set)', !!site.tzJs);
     add('b', 'site: Reduce Motion is ON', site.reducedMotion ? 'YES' : 'no', null);
-    add('b', 'site: WebKit cq-under-zoom fix active', site.cqZoom ? 'yes' : 'no', null);
     add('b', 'site: script build it loaded', site.build ? site.build.split('/').pop() : '(unknown)', null);
     window.__siteHonoured = siteOk;
     window.__siteOverflow = overflow;
@@ -138,12 +131,6 @@
   // Each of these, when missing, has a specific and previously-observed effect
   // on the page. The "needs" column in the report explains which.
   var feat = [
-    ['CSS trig  tan()/atan2()      [Safari 15.4]', sup('width', 'calc(1px * tan(atan2(1px, 1px)))'),
-     'drives --tz, the tablet zoom ratio'],
-    ['CSS pow()                    [Safari 15.4]', sup('width', 'calc(1px * pow(2, 2))'),
-     'drove the .fluid type scale'],
-    ['Media Queries L4  not(...)   [Safari 16.4]', mq('(not (min-width: 99999px))'),
-     'guards the non-tablet breakpoints'],
     ['Container queries            [Safari 16.0]', sup('container-type', 'inline-size'),
      'sizes hero + services card text'],
     ['svh unit                     [Safari 15.4]', sup('height', '100svh'),
@@ -158,8 +145,8 @@
      'was used by the word wheel; removed'],
     ['text-wrap: balance           [Safari 17.5]', sup('text-wrap', 'balance'),
      'cosmetic only'],
-    ['CSS zoom', Math.abs(document.getElementById('zoominner').getBoundingClientRect().width - 100) < 5,
-     'scales the whole page on tablet'],
+    ['Scroll-driven animations     [Safari 26]', sup('animation-timeline', 'view()'),
+     'phone word line; older engines use the JS fallback'],
     ['IntersectionObserver', typeof IntersectionObserver !== 'undefined',
      'every scroll reveal / animation'],
     ['ResizeObserver', typeof ResizeObserver !== 'undefined',
@@ -169,29 +156,6 @@
     add('c', feat[i][0] + ' — ' + feat[i][2], feat[i][1] ? 'yes' : 'NO', feat[i][1]);
   }
 
-  /* ── Does the zoom ratio actually resolve on this engine? ─────────────── */
-  // This is the single most important probe on the page. --tz feeds ~270
-  // lengths across the site; when it fails to resolve, every one of those
-  // declarations becomes `unset` rather than being ignored, which is what
-  // "the whole site is broken" looked like.
-  function probeFontSize(css) {
-    var d = document.createElement('div');
-    d.style.cssText = 'position:absolute;visibility:hidden;' + css;
-    document.body.appendChild(d);
-    var px = parseFloat(getComputedStyle(d).fontSize);
-    d.parentNode.removeChild(d);
-    return px;
-  }
-  var expect = 16 / (window.innerWidth / 1440);
-  var trigPx = probeFontSize('--probe: tan(atan2(100vw, 1440px)); font-size: calc(16px / var(--probe));');
-  var jsPx   = probeFontSize('--probe: ' + (window.innerWidth / 1440).toFixed(6) + '; font-size: calc(16px / var(--probe));');
-  var trigOk = trigPx > 0 && Math.abs(trigPx - expect) < 1.5;
-  var jsOk   = jsPx   > 0 && Math.abs(jsPx   - expect) < 1.5;
-  add('c', 'calc(16px / --tz) via CSS trig', trigOk ? trigPx.toFixed(1) + 'px' : 'FAILED', trigOk);
-  add('c', 'calc(16px / --tz) via JS number', jsOk ? jsPx.toFixed(1) + 'px' : 'FAILED', jsOk);
-  add('c', '--tz-js set on <html> by head script',
-      de.style.getPropertyValue('--tz-js') || '(not set — only set on the site itself, not this page)', null);
-
   /* ── Report ───────────────────────────────────────────────────────────── */
   function verdict(cls, html) {
     var v = document.getElementById('verdict');
@@ -200,7 +164,7 @@
   }
 
   function render() {
-    var titles = { a: 'Device', b: 'Viewport', c: 'Engine support', d: 'The stylesheet your device received' };
+    var titles = { a: 'Device', b: 'Viewport', c: 'Engine support' };
     var html = '', last = null;
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
@@ -213,103 +177,34 @@
   }
   render();
 
-  /* ── Is this device actually holding the fixed build? ─────────────────── */
-  // Markers of the compatibility work, read out of the CSS this device really
-  // downloaded — so "it looks broken" can be separated from "Safari served a
-  // cached copy" without guessing.
-  fetch('/?cachebust=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { return r.text(); })
-    .then(function (html) {
-      var m = html.match(/\/assets\/index-[A-Za-z0-9_-]+\.css/);
-      var autosize = /-webkit-text-size-adjust/.test(html);
-      var tzjs = /--tz-js/.test(html);
-      add('d', 'stylesheet file', m ? m[0].replace('/assets/', '') : 'NOT FOUND');
-      add('d', 'iOS text-autosize fix in page', autosize ? 'yes' : 'NO', autosize);
-      add('d', 'head script sets --tz-js', tzjs ? 'yes' : 'NO', tzjs);
-      if (!m) { render(); verdict('bad', 'Could not read the site build.'); return; }
-      return fetch(m[0] + '?cachebust=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.text(); })
-        .then(function (css) {
-          var tzFromJs  = /--tz:var\(--tz-js/.test(css);
-          var trigGuard = /@supports[^{]*tan\(atan2/.test(css);
-          var oldNot    = (css.match(/not \(\(min-width: ?900px/g) || []).length;
-          var demorgan  = (css.match(/max-width: ?899\.98px/g) || []).length;
-          var range     = (css.match(/\(width[<>]=/g) || []).length;
-          var powGone   = !/pow\(var\(--font-ratio/.test(css);
-          var svhVar    = /--svh:1vh/.test(css) && /@supports \(height:1svh\)/.test(css);
-          var nVfix     = (css.match(/var\(--vfix\)/g) || []).length;
+  /* ── Verdict ──────────────────────────────────────────────────────────── */
+  var blockers = [];
+  if (!sup('aspect-ratio', '1 / 1')) blockers.push('aspect-ratio is missing (Safari 15+ required)');
+  if (typeof IntersectionObserver === 'undefined') blockers.push('IntersectionObserver is missing, so no animation can run');
 
-          add('d', '--tz falls back to --tz-js', tzFromJs ? 'yes' : 'NO', tzFromJs);
-          add('d', 'CSS trig kept behind @supports', trigGuard ? 'yes' : 'NO', trigGuard);
-          add('d', 'old L4 not() guards remaining', oldNot + ' (want 0)', oldNot === 0);
-          add('d', 'De Morgan guards present', demorgan + ' (want 25+)', demorgan >= 25);
-          add('d', 'range-syntax media queries', range + ' (want 0)', range === 0);
-          add('d', 'pow() removed from type scale', powGone ? 'yes' : 'NO', powGone);
-          add('d', 'svh/dvh routed through @supports', svhVar ? 'yes' : 'NO', svhVar);
-          add('d', 'viewport units corrected (--vfix)', nVfix + ' uses', nVfix > 200);
-          render();
+  var switchToMobile = '<br><br><b>To switch this device to Mobile view:</b><br>'
+    + '1. Tap <b>aA</b> at the left of the address bar<br>'
+    + '2. Tap <b>Website Settings</b><br>'
+    + '3. Turn <b>Request Desktop Website</b> OFF';
 
-          var fixedBuild = tzFromJs && trigGuard && oldNot === 0 && demorgan >= 25 &&
-                           range === 0 && powGone && autosize && tzjs && svhVar;
-
-          if (!fixedBuild) {
-            verdict('bad', '&#10007; This is an OLD build.<br><small>The CSS this device downloaded is missing the compatibility fixes. Either you are on the wrong domain, or Safari is serving a cached copy — pull to refresh, or clear the site data. Compare "you are on" at the top with your live domain.</small>');
-            return;
-          }
-
-          // The build is right, so anything still wrong is the engine itself.
-          var blockers = [];
-          if (!trigOk && !jsOk) blockers.push('the zoom ratio does not resolve at all');
-          if (!sup('aspect-ratio', '1 / 1')) blockers.push('aspect-ratio is missing (Safari 15+ required)');
-          if (typeof IntersectionObserver === 'undefined') blockers.push('IntersectionObserver is missing, so no animation can run');
-
-          if (blockers.length) {
-            verdict('bad', '&#10007; Latest build, but this engine is too old.<br><small>' +
-              blockers.join('; ') + '. Safari version reads ' + (safari || 'unknown') +
-              '. Update iPadOS, or report this back.</small>');
-          } else if (desktopMode && window.__siteHonoured === false) {
-            verdict('warn', '&#10007; Latest build, but Safari is shrinking THE SITE.'
-              + '<small>This check page got the real width, but the site itself was laid out narrower and '
-              + 'magnified onto your screen'
-              + (window.__siteOverflow ? ' — and the site overflows horizontally, which is exactly what makes WebKit stop trusting the viewport. That overflow is the thing to fix.' : '.')
-              + '<br><br><b>To switch this device to Mobile view:</b><br>'
-              + '1. Tap <b>aA</b> at the left of the address bar<br>'
-              + '2. Tap <b>Website Settings</b><br>'
-              + '3. Turn <b>Request Desktop Website</b> OFF</small>');
-          } else if (desktopMode && !window.__viewportHonoured) {
-            verdict('warn', '&#10003; Latest build — but Safari is in Desktop view AND shrinking the page.'
-              + '<small>Safari is laying out at ' + de.clientWidth + 'px and magnifying it onto your '
-              + realW + 'px screen, so everything is about ' + mag.toFixed(2) + 'x too large and the '
-              + 'proportions are off. The site corrects most of this automatically, but the true tablet '
-              + 'layout only appears in Mobile view.<br><br><b>To switch this device to Mobile view:</b><br>'
-              + '1. Tap <b>aA</b> at the left of the address bar<br>'
-              + '2. Tap <b>Website Settings</b><br>'
-              + '3. Turn <b>Request Desktop Website</b> OFF<br><br>'
-              + 'To make Mobile view the default for every site: <b>Settings &rsaquo; Apps &rsaquo; Safari '
-              + '&rsaquo; Request Desktop Website</b> and turn off <b>All Websites</b>. '
-              + '(On iPadOS 17 and earlier: Settings &rsaquo; Safari &rsaquo; Request Desktop Website.)</small>');
-          } else if (desktopMode) {
-            verdict('good', '&#10003; Latest build, and Desktop view is rendering at your real screen width.'
-              + '<small>Safari is in Desktop view but is honouring the true '
-              + realW + 'px width'
-              + (window.__siteHonoured ? ' on this page AND on the site itself (magnification 1.00x on both)' : '')
-              + ', so this should already look the same as Mobile view. Nothing to change.'
-              + (window.__siteHonoured === undefined ? ' <b>Open the site first and come back</b> to confirm the same is true of the site, not just this page.' : '')
-              + '</small>');
-          } else if (safari && safari < 16.4) {
-            verdict('warn', '&#10003; You have the LATEST build, and it should now work here.<br><small>Safari ' + safari +
-              ' is below 16.4, so this device was previously hit by the trig / media-query bugs. Those now have fallbacks. ' +
-              'If anything still looks wrong, send this page back — the rows above say exactly which features are missing.</small>');
-          } else {
-            verdict('good', '&#10003; You have the LATEST build and this engine supports everything.<br><small>If the page still looks wrong, it is a styling problem rather than a compatibility or caching one.</small>');
-          }
-        });
-    })
-    .catch(function (e) {
-      add('d', 'error reading build', String(e).slice(0, 80));
-      render();
-      verdict('bad', 'Could not read the site build — ' + String(e).slice(0, 60));
-    });
+  if (blockers.length) {
+    verdict('bad', '&#10007; This engine is too old.<br><small>' + blockers.join('; ') +
+      '. Safari version reads ' + (safari || 'unknown') + '. Update iPadOS, or report this back.</small>');
+  } else if (errs.length) {
+    verdict('bad', '&#10007; The site hit script errors on this device.<br><small>Anything that animates in on scroll can stay invisible after an error. Send this page back — the errors are listed under Viewport.</small>');
+  } else if (desktopMode && window.__siteHonoured === false) {
+    verdict('warn', '&#10007; Safari is shrinking THE SITE.'
+      + '<small>This check page got the real width, but the site itself was laid out narrower and magnified onto your screen'
+      + (window.__siteOverflow ? ' — and the site overflows horizontally, which is what makes WebKit stop trusting the viewport. That overflow is the thing to fix.' : '.')
+      + switchToMobile + '</small>');
+  } else if (desktopMode && !window.__viewportHonoured) {
+    verdict('warn', '&#10003; Safari is in Desktop view AND shrinking the page.'
+      + '<small>Safari is laying out at ' + de.clientWidth + 'px and magnifying it onto your ' + realW
+      + 'px screen, so everything is about ' + mag.toFixed(2) + 'x too large.' + switchToMobile + '</small>');
+  } else {
+    verdict('good', '&#10003; This engine supports everything the site needs.<br><small>If the page still looks wrong, it is a styling problem rather than a compatibility one. '
+      + (site ? '' : '<b>Open the site first and come back</b> so the site\'s own reading shows up above.') + '</small>');
+  }
 })();
 </script>
 </body>

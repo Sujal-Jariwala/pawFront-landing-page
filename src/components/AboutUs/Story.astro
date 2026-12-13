@@ -106,8 +106,6 @@ import logo from '../../assets/images/Logo.svg';
 </div>
 
 <script>
-  import { zoomFactor } from '../../lib/zoom.js';
-
   /**
    * "Why we exist" scroll story: three pinned chapters whose elements animate in
    * sync with scroll progress — the routine's card pile, the provider's pain
@@ -161,18 +159,10 @@ import logo from '../../assets/images/Logo.svg';
     ];
     const chips = Array.from(root.querySelectorAll('.chip'));
 
-    /* rect.top and innerHeight are both on-screen px; offsetHeight is not — it
-       is the unscaled layout height, which under the tablet-landscape `zoom`
-       band is 1/--tz times larger. Mixing the two made the track look longer
-       than it really is, so progress lagged the scroll and every reveal fired
-       late. Converting the height to screen px fixes that, and also absorbs
-       iOS Safari's vh/innerHeight gap for free: a real iPad reports 100vh as
-       763px while innerHeight is 688px, and the rendered height already
-       accounts for whichever one CSS used. Same pattern the services section
-       uses in HomePage.jsx. */
+    /* How far the track has scrolled past the top of the screen, 0–1. */
     const progress = (el) => {
       const rect = el.getBoundingClientRect();
-      const total = el.offsetHeight * zoomFactor() - window.innerHeight;
+      const total = el.offsetHeight - window.innerHeight;
       if (total <= 0) return 0;
       return clamp(-rect.top / total, 0, 1);
     };
@@ -241,31 +231,23 @@ import logo from '../../assets/images/Logo.svg';
 
       const conv = smooth(seg(p, 0.05, 0.48));
       const gone = seg(p, 0.38, 0.5);
-      // vw/vh written from JS need the correction the CSS gets from --vfix:
-      // `zoom` does not scale viewport units, so inside the tablet band the
-      // chips would scatter --tz tighter than on a 1440 desktop.
-      const vs = 1 / zoomFactor();
       for (let i = 0; i < chips.length; i++) {
         const s = chipStarts[i];
         const ap = seg(p, i * 0.008, 0.08 + i * 0.008);
-        const tx = s.sx * (1 - conv) * vs;
-        const ty = s.sy * (1 - conv) * vs;
+        const tx = s.sx * (1 - conv);
+        const ty = s.sy * (1 - conv);
         chips[i].style.opacity = ap * (1 - gone);
         chips[i].style.transform = 'translate(calc(-50% + ' + tx + 'vw), calc(-50% + ' + ty + 'vh)) rotate(' + (s.r * (1 - conv)) + 'deg) scale(' + (0.5 + 0.5 * easeOutBack(ap)) + ')';
       }
 
       const tc = easeOut(seg(p, 0.4, 0.56));
       const card = $('#app-card');
-      // 620 is a height on the 1440 design, so inside the tablet band's zoom
-      // the viewport is measured in design px first.
-      const isShort = window.innerHeight / zoomFactor() < 620;
+      const isShort = window.innerHeight < 620;
       // offsetHeight rather than a rect because the card already carries a
-      // scale() and a rect would feed its own output back in; it still has to
-      // be lifted into screen px to divide an innerHeight by it, or the card
-      // lands ~22% oversized inside the zoomed band.
+      // scale() and a rect would feed its own output back in.
       const fit = Math.min(
         1,
-        (window.innerHeight * (isShort ? 0.54 : 0.66)) / (card.offsetHeight * zoomFactor())
+        (window.innerHeight * (isShort ? 0.54 : 0.66)) / card.offsetHeight
       );
       card.style.opacity = tc;
       card.style.transform = 'translate(-50%, ' + (isShort ? -58 : -50) + '%) scale(' + (fit * (0.55 + 0.45 * tc)) + ')';

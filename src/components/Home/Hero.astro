@@ -152,8 +152,7 @@ import spark from '../../assets/images/Hero Section Mobile/spark_burst.svg';
     const EASE_BLEACH = 'cubic-bezier(0.4, 0, 0.2, 1)';
 
     // Read through the same query the stylesheet swaps on, so the two can
-    // never disagree about which hero is on screen. Nothing under 768px
-    // enters the tablet-landscape zoom band, so no zoomFactor() correction.
+    // never disagree about which hero is on screen.
     const mobileMq = window.matchMedia('(max-width: 768px)');
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 

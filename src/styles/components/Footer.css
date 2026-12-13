@@ -160,10 +160,7 @@
 }
 
 /* Responsive Design */
-@media (max-width: 1024px) and (max-width: 899.98px),
-       (max-width: 1024px) and (min-width: 1400.02px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1024px) and (max-height: 479.98px){
+@media (max-width: 1024px) {
   .footer-container {
     padding: 40px 40px;
   }

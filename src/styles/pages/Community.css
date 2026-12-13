@@ -955,9 +955,8 @@
   position: relative;
   flex: none;
   align-self: flex-start;
-  /* Against the card rather than the viewport, so the tablet band's zoom
-     gets the board's 265px back; narrower desktop cards give up phone
-     before they give up copy width. */
+  /* Against the card rather than the viewport: narrower desktop cards give
+     up phone before they give up copy width. */
   width: min(265px, 48%);
   aspect-ratio: 265 / 537;
   filter: drop-shadow(0 0.1px 18.9px rgba(0, 0, 0, 0.25));
@@ -983,10 +982,9 @@
   pointer-events: none;
 }
 
-/* Portrait tablets and narrow windows outside the landscape zoom band:
+/* Tablets and narrow windows:
    one column, so the step cards keep room for both copy and phone. */
-@media (min-width: 769px) and (max-width: 899.98px),
-  (min-width: 900px) and (max-width: 1100px) and (orientation: portrait) {
+@media (min-width: 769px) and (max-width: 1100px) {
   .comm-host__grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1460,10 +1458,7 @@
 
 /* ==================== RESPONSIVE — ≤1400px ==================== */
 
-@media (max-width: 1400px) and (max-width: 899.98px),
-       (max-width: 1400px) and (min-width: 1400.02px),
-       (max-width: 1400px) and (orientation: portrait),
-       (max-width: 1400px) and (max-height: 479.98px) {
+@media (max-width: 1400px) {
   .community-page .comm-preview {
     padding: 80px 56px;
   }
@@ -1485,24 +1480,9 @@
 
 }
 
-/* ==================== RESPONSIVE — ≤1024px ====================
+/* ==================== RESPONSIVE — ≤1024px ==================== */
 
-   Guarded off inside the tablet-landscape band, like every other narrow
-   breakpoint below 1400px (see the band's own note at the foot of
-   HomePage.css: what it scales has to be the real desktop composition, not a
-   half-collapsed intermediate).
-
-   It is also what made one iPad render two different layouts. Media queries
-   answer to the layout viewport, and in "Request Desktop Website" Safari lays
-   out at a fixed 980px — so this block applied there while the same tablet in
-   mobile view, at 1180px, took the desktop composition instead. With the
-   guard both modes are inside the band, both skip this block, and the two
-   agree. */
-
-@media (max-width: 1024px) and (max-width: 899.98px),
-       (max-width: 1024px) and (min-width: 1400.02px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1024px) and (max-height: 479.98px){
+@media (max-width: 1024px) {
   .community-page .comm-preview {
     padding: 56px 32px;
   }
@@ -1573,13 +1553,9 @@
 
 }
 
-/* ==================== RESPONSIVE — ≤1024px ====================
-   Band-guarded for the reason given on the ≤1024px block above. */
+/* ==================== RESPONSIVE — ≤1024px ==================== */
 
-@media (max-width: 1024px) and (max-width: 899.98px),
-       (max-width: 1024px) and (min-width: 1400.02px),
-       (max-width: 1024px) and (orientation: portrait),
-       (max-width: 1024px) and (max-height: 479.98px){
+@media (max-width: 1024px) {
   .community__faqs {
     padding: 40px clamp(20px, calc(5vw * var(--vfix)), 80px);
   }
@@ -1642,20 +1618,13 @@
   }
 }
 
-/* ==================== RESPONSIVE — Tablet only, section titles (769px – 1024px) ====================
-   Band-guarded for the reason given on the ≤1024px block above; landscape
-   tablets take their title size from --tablet-title inside the band. */
+/* ==================== RESPONSIVE — Tablet only, section titles (769px – 1024px) ==================== */
 
-@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
-       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
-       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
-       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px){
+@media (min-width: 769px) and (max-width: 1024px) {
   .community__section-title,
   .community__faqs-title,
   .community-page .comm-preview__title {
-    /* See AboutUs.css: --tablet-title cancels the site-wide #root zoom that
-       HomePage.css applies on tablet landscape. */
-    font-size: var(--tablet-title, 36px);
+    font-size: 36px;
   }
 }
 
@@ -2118,10 +2087,7 @@
    blocks above, which they refine rather than replace.
    ================================================================ */
 
-@media (min-width: 769px) and (max-width: 1024px) and (max-width: 899.98px),
-       (min-width: 769px) and (max-width: 1024px) and (min-width: 1400.02px),
-       (min-width: 769px) and (max-width: 1024px) and (orientation: portrait),
-       (min-width: 769px) and (max-width: 1024px) and (max-height: 479.98px) {
+@media (min-width: 769px) and (max-width: 1024px) {
   .community__faqs {
     padding: var(--faq-section-pad-y) var(--faq-section-pad-x);
   }

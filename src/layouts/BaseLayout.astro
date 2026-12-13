@@ -3,8 +3,8 @@
  * The one page shell: navbar, the page itself in `.route-view` (whose CSS
  * entrance, `route-in` in motion.css, plays as each page loads) and the
  * footer. Every page is a normal page load. The Register Your Interest dialog lives
- * outside #root on purpose: the tablet band zooms #root, and the dialog must
- * stay in real screen pixels.
+ * outside #root, so the >1440 page zoom never reaches it and it stays in real
+ * screen pixels.
  */
 import '../styles/global.css';
 import ViewportScript from '../components/Layout/ViewportScript.astro';

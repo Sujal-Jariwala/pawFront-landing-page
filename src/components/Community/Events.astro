@@ -133,15 +133,12 @@ const categories = [
 </section>
 
 <script>
-  import { zoomFactor } from '../../lib/zoom.js';
-
   /**
    * Events row. The arrows, the dots, a click on a side card, a swipe, a mouse
    * drag or ← / → step through the categories, and the row slides to centre
    * the chosen one; the CSS shrinks the rest to the 398/512 peek size. The
    * row's offset is the one thing CSS cannot know, so it is measured from
-   * layout values (offsetLeft / clientWidth), which the band's #root zoom
-   * leaves alone.
+   * layout values (offsetLeft / clientWidth).
    *
    * Autoplay: the active dot fills over --ev-hold and the next card comes in
    * when it is full, back to the first after the last. Pausing the fill pauses
@@ -226,7 +223,7 @@ const categories = [
       // the click that ends a plain press, and clicking a side card relies on
       // that click reaching the card.
       const move = (ev) => {
-        drag.dx = (ev.clientX - drag.startX) / zoomFactor(); // screen px → layout px
+        drag.dx = ev.clientX - drag.startX;
         if (Math.abs(drag.dx) > 4) drag.moved = true;
         row.style.transform = `translate3d(${(rowX + drag.dx).toFixed(2)}px, 0, 0)`;
       };

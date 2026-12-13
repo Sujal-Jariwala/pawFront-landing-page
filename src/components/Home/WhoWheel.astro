@@ -30,8 +30,6 @@ import ScrollCue from '../Shared/ScrollCue.astro';
 </div>
 
 <script>
-  import { zoomFactor } from '../../lib/zoom.js';
-
   /**
    * The red highlight band is a gradient painted on each word and clipped to the
    * glyphs. Its stops are viewport offsets, so the gradient box must sit at the
@@ -50,12 +48,9 @@ import ScrollCue from '../Shared/ScrollCue.astro';
     let active = true;
 
     const place = () => {
-      // rect.top is in the zoom-scaled space; background-position is a plain
-      // length and so lives unscaled. See zoomFactor().
-      const zoom = zoomFactor();
       const tops = items.map((li) => li.getBoundingClientRect().top);
       items.forEach((li, i) => {
-        li.style.backgroundPositionY = `${-tops[i] / zoom}px`;
+        li.style.backgroundPositionY = `${-tops[i]}px`;
       });
     };
 
@@ -103,7 +98,7 @@ import ScrollCue from '../Shared/ScrollCue.astro';
 
     const update = () => {
       const rect = sheet.getBoundingClientRect();
-      const top = (parseFloat(getComputedStyle(sheet).top) || 0) * zoomFactor();
+      const top = parseFloat(getComputedStyle(sheet).top) || 0;
       const span = Math.max(1, (window.innerHeight || 1) - top);
       const progress = Math.max(0, Math.min(1, 1 - (rect.top - top) / span));
       const opacity = Math.max(0, Math.min(1, (1 - progress) / (1 - FADE_FROM)));
@@ -153,16 +148,14 @@ import ScrollCue from '../Shared/ScrollCue.astro';
     // Both ends in document scroll positions. The header's sticky top is
     // -(words - 1) lines, so the last word reaches the band once the wrap has
     // scrolled that far; the sheet is fully up once its wrap reaches the
-    // sheet's sticky top under the nav. Computed lengths are unscaled, rects
-    // scaled — see zoomFactor().
+    // sheet's sticky top under the nav.
     const ends = () => {
-      const zoom = zoomFactor();
       const y = window.scrollY;
       const wheelEnd = wrap.getBoundingClientRect().top + y
-        - (parseFloat(getComputedStyle(header).top) || 0) * zoom;
+        - (parseFloat(getComputedStyle(header).top) || 0);
       const sheetWrap = sheet.parentElement; // .who-main-wrap
       const sheetEnd = sheetWrap.getBoundingClientRect().top + y
-        - (parseFloat(getComputedStyle(sheet).top) || 0) * zoom;
+        - (parseFloat(getComputedStyle(sheet).top) || 0);
       return { wheelEnd: Math.round(wheelEnd), sheetEnd: Math.round(sheetEnd) };
     };
 

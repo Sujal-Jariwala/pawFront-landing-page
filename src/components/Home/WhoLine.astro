@@ -73,9 +73,7 @@ import Word from './WhoLineWord.astro';
 
     // Read through the same media query the stylesheet swaps on, so the two
     // can never disagree about which treatment is on screen (see the note in
-    // the services effect). Nothing below 768px can enter the tablet-landscape
-    // zoom band, which starts at 900px, so every measurement here is 1:1 and
-    // needs no zoomFactor() correction.
+    // the services effect).
     const mobileMq = window.matchMedia('(max-width: 768px)');
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 

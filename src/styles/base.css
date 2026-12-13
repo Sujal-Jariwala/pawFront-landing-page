@@ -75,19 +75,14 @@ a:hover {
 
    Every `Nvw` / `Nvh` in the page stylesheets is written as
    `calc(Nvw * var(--vfix))`. Here --vfix is 1, so those are literally the
-   units themselves and nothing about desktop, phone or portrait-tablet
-   rendering is affected. It moves off 1 only where the page is scaled with
-   `zoom`: the tablet landscape band at the foot of HomePage.css (1 / --tz)
-   and the >1440 page zoom at the foot of this file (1 / --pz).
+   units themselves. It moves off 1 only inside the >1440 page zoom at the
+   foot of this file (1 / --pz), on the Service Provider, Pet Parents and
+   Community pages.
 
    Why viewport units need correcting there at all: `zoom` does NOT scale a
-   viewport unit, so inside a zoomed #root `3vw` is 3% of the viewport and
+   viewport unit, so inside a zoomed page `3vw` is 3% of the viewport and
    then gets scaled again. Multiplying by 1 / zoom puts it back at 3% of the
    1440 design, which is what the zoom then paints across the whole screen.
-
-   Lengths already written as `<viewport unit> / var(--tz)` are exempt — that
-   division is the same correction, which is why the codemod skipped every
-   line mentioning --tz.
    ══════════════════════════════════════════════════════ */
 :root {
   --vfix: 1;
@@ -272,12 +267,10 @@ a.btn.btn--button:active {
 /* ══════════════════════════════════════════════════════
    FAQ — tablet spec (Figma "iPad Pro 11", node 2874:287)
 
-   One source of truth for the FAQ scale on portrait tablets and narrow
-   windows (769–1024px, outside the landscape band). The four stylesheets that
-   own a FAQ section — PetParents, ServiceProvider, Community and HelpSupport
-   — read these from their own blocks; nothing else uses them, so they are
-   inert on desktop, on phones and in the landscape band, which renders the
-   desktop FAQ scaled with the rest of the page.
+   One source of truth for the FAQ scale on tablets and narrow windows
+   (769–1024px). The four stylesheets that own a FAQ section — PetParents,
+   ServiceProvider, Community and HelpSupport — read these from their own
+   blocks; nothing else uses them, so they are inert on desktop and phones.
    ══════════════════════════════════════════════════════ */
 :root {
   --faq-px: 1px;
@@ -350,8 +343,7 @@ html .pf-register-btn {
    2560 monitor their edges stopped lining up with the hero (Community) and
    the pinned pricing stage sat in a sea of white (Service Provider).
 
-   The fix is the one the tablet band already uses, run the other way: lay
-   out the 1440 design and scale it with `zoom`. The factor is the screen
+   The fix is to lay out the 1440 design and scale it with `zoom`. The factor is the screen
    width over 1440, held down so a 900px-tall design still fits the height,
    and never below 1 — so at 1440 and under nothing here applies.
 

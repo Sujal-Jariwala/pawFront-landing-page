@@ -2,9 +2,7 @@
    GLOBAL STYLESHEET — the single entry point for every style on the site.
 
    Order matters and mirrors the original bundle exactly: the page sheets lean
-   on one another (the tablet-landscape `#root` zoom band lives at the foot of
-   home.css and applies to every route; Community reuses `.sp__unlock` from
-   service-provider.css), so they ship together, in this sequence.
+   on one another (Community reuses `.sp__unlock` from service-provider.css), so they ship together, in this sequence.
 
    Tailwind contributes its theme tokens and utilities only. Preflight is left
    out on purpose: base.css is the reset this design was built against, and

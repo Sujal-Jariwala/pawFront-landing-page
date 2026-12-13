@@ -27,8 +27,6 @@ import ScrollCue from '../Shared/ScrollCue.astro';
 </div>
 
 <script>
-  import { zoomFactor } from '../../lib/zoom.js';
-
   /* ── Who-main page stack (Figma node 2663:12094) ────────────────────────
      Three full-width layers with staggered top edges — teal (back), yellow
      (middle), white (front) — all flush with the card's bottom edge. Teal's
@@ -80,9 +78,6 @@ import ScrollCue from '../Shared/ScrollCue.astro';
     // at render) and the spring writes a px translate3d every frame instead
     // of animating `top` — transforms skip layout and paint entirely, so the
     // chain stays smooth even while the page itself is scrolling.
-    // `cardHeight` must be the card's unscaled height: the offset it produces is
-    // written straight back out as a px transform, which lives in the same
-    // unscaled space. See zoomFactor().
     const applyLayer = (i, value, cardHeight) => {
       const el = layers[i];
       if (!el) return;
@@ -121,9 +116,7 @@ import ScrollCue from '../Shared/ScrollCue.astro';
     // navbar (z-index 100) paints over the card's top edge and clips its
     // rounded corners. Read it live so the hold math matches whatever the
     // active media query set.
-    // Scaled, so it can be compared against rects: computed lengths are unscaled
-    // but every value it is measured against here comes from a rect.
-    const stickTop = () => (parseFloat(getComputedStyle(section).top) || 0) * zoomFactor();
+    const stickTop = () => parseFloat(getComputedStyle(section).top) || 0;
 
     // 0 until the card pins below the navbar, then tracks how far the
     // wrapper's extra height has been scrolled through while pinned.

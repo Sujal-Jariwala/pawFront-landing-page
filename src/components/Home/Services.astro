@@ -104,7 +104,6 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
 </div>
 
 <script>
-  import { zoomFactor } from '../../lib/zoom.js';
   import { createBreakpointSwap } from '../../lib/breakpoint-swap.js';
   import { PHONE_PAN_TUNE, initPinnedPan } from '../../lib/pinned-pan.js';
 
@@ -121,10 +120,9 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
     const slides = Array.from(card.querySelectorAll('[data-service-slide]'));
     const cardCount = slides.length;
 
-    /* One viewport of runway per card. --vfix keeps the track the right length
-       inside the tablet zoom band (see index.css). Desktop only: on a phone the
-       panned row sizes its own track. */
-    section.style.height = `calc(${cardCount} * 100vh * var(--vfix))`;
+    /* One viewport of runway per card. Desktop only: on a phone the panned
+       row sizes its own track. */
+    section.style.height = `${cardCount * 100}vh`;
 
     /* Which slide reads as current: drives the --active/--before/--after
        classes the stylesheet styles. */
@@ -148,7 +146,7 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
     // Read through the same media query the stylesheet uses rather than
     // comparing window.innerWidth, so the two can never disagree about which
     // treatment is showing — innerWidth counts a classic scrollbar and can be
-    // fractional under zoom/DPR scaling, either of which puts JS on the
+    // fractional under DPR scaling, either of which puts JS on the
     // desktop path while the mobile CSS is the one actually painting.
     const mobileQuery = window.matchMedia('(max-width: 768px)');
     let desktop  = !mobileQuery.matches;
@@ -164,12 +162,8 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
       // No inline clearing across the breakpoint any more: both treatments
       // write their own transform every frame, and `applied = null` below
       // forces the first frame after a switch to rewrite it.
-      // `step` is written out as a px transform, so both terms have to be in the
-      // unscaled space that transform lengths live in — offsetWidth already is,
-      // and innerWidth is converted. See zoomFactor().
-      const zoom = zoomFactor();
       const cardWidth = card.offsetWidth;
-      const layoutWidth = window.innerWidth / zoom;
+      const layoutWidth = window.innerWidth;
       const gap = Math.max(16, layoutWidth * (24 / 1440)); // 24px gap at the 1440 design width
       step = cardWidth + gap;
       applied = null;
@@ -274,7 +268,7 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
     apply();
     raf = requestAnimationFrame(tick);
 
-    // Re-measure whenever the card itself changes size (resize, zoom, style
+    // Re-measure whenever the card itself changes size (resize, style
     // hot-reload), not just on window resize — a stale step pushes the
     // neighbouring cards clean off-screen.
     const resizeObserver = new ResizeObserver(measure);
