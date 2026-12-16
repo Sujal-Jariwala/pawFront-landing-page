@@ -9,14 +9,16 @@ interface Props {
   description: string;
   features: string[];
   image: ImageMetadata;
+  /** Vertical object-position for the photo's crop. */
+  focus?: string;
   comingSoon?: string;
   active?: boolean;
 }
-const { name, description, features, image, comingSoon, active } = Astro.props;
+const { name, description, features, image, focus = '50%', comingSoon, active } = Astro.props;
 ---
 
 <FeatureCard active={active}>
-  <div class="pp-features__slide-image">
+  <div class="pp-features__slide-image" style={`--pp-photo-y: ${focus}`}>
     <Img src={image} alt={name} />
   </div>
   <div class="pp-features__slide-body">

@@ -6,7 +6,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import Img from '../Shared/Img.astro';
-import checkmark from '../../assets/images/PetParents/pp_checkmark.svg';
+import bullet from '../../assets/images/PetParents/pp_bullet_dot.svg';
 
 interface Props {
   id: string;
@@ -14,14 +14,16 @@ interface Props {
   description: string;
   features: string[];
   image: ImageMetadata;
+  /** Vertical object-position for the photo's crop. */
+  focus?: string;
   comingSoon?: string;
   active?: boolean;
 }
-const { id, name, description, features, image, comingSoon, active = false } = Astro.props;
+const { id, name, description, features, image, focus = '50%', comingSoon, active = false } = Astro.props;
 ---
 
 <div class="pp-features__card pp-features__card--animated" data-feature-card={id} hidden={!active}>
-  <div class="pp-features__card-image">
+  <div class="pp-features__card-image" style={`--pp-photo-y: ${focus}`}>
     <Img src={image} alt={name} />
   </div>
   <div class="pp-features__card-content">
@@ -34,7 +36,7 @@ const { id, name, description, features, image, comingSoon, active = false } = A
       {
         features.map((feature) => (
           <li class="pp-features__card-item">
-            <Img class="pp-features__checkmark" src={checkmark} alt="" aria-hidden="true" />
+            <Img class="pp-features__bullet" src={bullet} alt="" aria-hidden="true" />
             {feature}
           </li>
         ))

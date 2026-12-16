@@ -749,43 +749,61 @@
    WHAT YOU GET (Features Tabs)
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Figma 2967:12138 fills this section a warm off-white. */
+/* Figma 4154:32085 — a warm off-white ground, 80px in from every edge at 1440.
+   The phone board (3299:387) swaps the whole body for the carousel and sets
+   its own padding further down. */
 .pp-features {
   background: #fffef8;
-  /* Figma 2967:12138: 100 above and 120 below the content, so the cream
-     ground is the board's 839 tall at 1440. */
-  padding: clamp(56px, calc(6.944vw * var(--vfix)), 100px) var(--pp-padding-x) clamp(64px, calc(8.333vw * var(--vfix)), 120px);
+  padding: clamp(56px, calc(5.556vw * var(--vfix)), 80px) var(--pp-padding-x);
 }
 
 .pp-features__header {
   max-width: var(--pp-content-max);
-  margin: 0 auto clamp(28px, calc(3.5vw * var(--vfix)), 40px);
+  /* The pill column starts 131px under the header's top; the header itself
+     is ~84 tall, so 47 between them. */
+  margin: 0 auto clamp(28px, calc(3.264vw * var(--vfix)), 47px);
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-/* Pills, per Figma 2967:12143 — the underline rail this replaced sat on the
-   tab strip itself, so it also goes. */
+/* The design sets this title at 35px, a step under the page's other section
+   titles. Phones keep their own size (see the ≤768 rules). */
+.pp-features__header .pp-section-title {
+  font-size: clamp(28px, calc(2.431vw * var(--vfix)), 35px);
+}
+
+/* Pill tabs in a column on the left, the active service's card to their
+   right. 188 + 66 + 1026 is the board's 1280 content width. */
+.pp-features__body {
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  gap: clamp(28px, calc(4.583vw * var(--vfix)), 66px);
+  align-items: start;
+  max-width: var(--pp-content-max);
+  margin: 0 auto;
+}
+
 .pp-features__tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 16px;
-  max-width: var(--pp-content-max);
-  /* 70 from the pills to the photo on the board. */
-  margin: 0 auto clamp(28px, calc(4.861vw * var(--vfix)), 70px);
 }
 
 .pp-features__tab {
-  padding: 10px 22px;
+  width: 100%;
+  /* Figma draws the 1px stroke inside the pill's 10px padding, so the pill is
+     54 tall: 9 + 34 + 9 plus the border. */
+  padding: 9px 22px;
   border: 1px solid #cecece;
   border-radius: 999px;
   background: #ffffff;
   font-family: 'Poppins', sans-serif;
-  font-size: clamp(15px, calc(1.6vw * var(--vfix)), 21px);
+  font-size: 18px;
   font-weight: 500;
   line-height: 34px;
   color: #262626;
+  text-align: center;
   cursor: pointer;
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
   white-space: nowrap;
@@ -797,30 +815,25 @@
 
 /* The design gives the active pill a 2px border against the others' 1px. Taking
    that extra pixel back out of the padding keeps every pill exactly the same
-   size, so the row does not shift as the selection moves. */
+   size, so the column does not shift as the selection moves. */
 .pp-features__tab--active {
-  padding: 9px 21px;
+  padding: 8px 21px;
   border: 2px solid var(--pp-yellow);
   background: var(--pp-yellow);
   font-weight: 600;
   color: #262626;
 }
 
-/* Service card */
-/* Figma 2967:12156 — the bordered, shadowed container is gone. What is left is
-   a rounded image beside the copy, so the radius, clipping and min-height all
-   move onto .pp-features__card-image. Columns carry the design's 534/624 ratio
-   rather than fixed widths so the pair scales with the page. */
+/* Service card — Figma 4154:32123 / 4154:32103. The photo and the copy both
+   start 54px below the first pill (185 vs 131 on the board). Columns carry the
+   board's 357 : 616 split (the copy's 587 plus the slack to the edge), with
+   53 between, so the pair scales with the page. */
 .pp-features__card {
   display: grid;
-  grid-template-columns: minmax(0, 534fr) minmax(0, 624fr);
-  gap: clamp(28px, calc(5vw * var(--vfix)), 70px);
-  /* Figma gives the copy column the image's own height and starts its content
-     at the top, so the service name lines up with the top of the photo. The
-     copy is shorter than the image in practice, so centring would drop it. */
+  grid-template-columns: minmax(0, 357fr) minmax(0, 616fr);
+  gap: clamp(24px, calc(3.681vw * var(--vfix)), 53px);
   align-items: start;
-  max-width: var(--pp-content-max);
-  margin: 0 auto;
+  padding-top: clamp(0px, calc(3.75vw * var(--vfix)), 54px);
 }
 
 .pp-features__card--animated {
@@ -840,8 +853,8 @@
 
 .pp-features__card-image {
   width: 100%;
-  aspect-ratio: 534 / 363;
-  border-radius: 25px;
+  aspect-ratio: 357 / 296;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   align-items: stretch;
@@ -851,14 +864,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: 50% var(--pp-photo-y, 50%);
   display: block;
 }
 
-/* Title -> description is 10px and description -> list is 40px, so the flex gap
-   carries the small one and the list makes up the rest. Saves wrapping the
-   heading pair in an extra element purely for spacing. */
+/* Title -> description is 10px and description -> list is 30px, so the flex
+   gap carries the small one and the list's margin makes up the rest. */
 .pp-features__card-content {
+  max-width: 587px;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -867,7 +880,7 @@
 
 .pp-features__card-title {
   font-family: 'Poppins', sans-serif;
-  font-size: clamp(28px, calc(2.8vw * var(--vfix)), 40px);
+  font-size: clamp(24px, calc(2.083vw * var(--vfix)), 30px);
   font-weight: 600;
   line-height: 1.5;
   color: #262626;
@@ -876,8 +889,8 @@
 
 .pp-features__card-desc {
   font-family: 'Poppins', sans-serif;
-  font-size: clamp(15px, calc(1.45vw * var(--vfix)), 20px);
-  font-weight: 500;
+  font-size: clamp(15px, calc(1.181vw * var(--vfix)), 17px);
+  font-weight: 400;
   line-height: 1.2;
   color: #404040;
   margin: 0;
@@ -885,16 +898,16 @@
 
 .pp-features__card-list {
   list-style: none;
-  margin: clamp(18px, calc(2.2vw * var(--vfix)), 30px) 0 0;
+  margin: 20px 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, calc(1.4vw * var(--vfix)), 16px);
+  gap: 16px;
 }
 
 .pp-features__card-item {
   font-family: 'Poppins', sans-serif;
-  font-size: clamp(15px, calc(1.45vw * var(--vfix)), 20px);
+  font-size: clamp(15px, calc(1.181vw * var(--vfix)), 17px);
   font-weight: 400;
   line-height: 1.2;
   color: #404040;
@@ -903,11 +916,12 @@
   align-items: flex-start;
 }
 
-.pp-features__checkmark {
+/* The yellow dot (Figma 4154:32109): a 14px disc centred in a 24px box,
+   top-aligned with the item's text as on the board. */
+.pp-features__bullet {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
-  margin-top: 1px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1468,9 +1482,6 @@
     gap: clamp(28px, 5%, 80px);
   }
 
-  .pp-features__card {
-    grid-template-columns: minmax(0, 500fr) minmax(0, 624fr);
-  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1492,14 +1503,16 @@
     max-width: 600px;
   }
 
+  /* Tablets: the pills stay in their column, and the photo stacks over the
+     copy in the narrower space beside them. */
   .pp-features__card {
     grid-template-columns: 1fr;
-    gap: clamp(24px, calc(4vw * var(--vfix)), 36px);
+    gap: clamp(20px, calc(3vw * var(--vfix)), 28px);
+    padding-top: 0;
   }
 
   .pp-features__card-image {
-    max-width: 640px;
-    margin-inline: auto;
+    max-width: 520px;
   }
 
   .pp-steps__grid {
@@ -1765,7 +1778,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    object-position: 50% var(--pp-photo-y, 50%);
     display: block;
   }
 
