@@ -616,9 +616,12 @@
      itself, chrome excluded, so the artwork runs to all four edges.
      svh, not vh, so iOS' collapsing toolbar can't push the fold off-screen. */
   --hm-frame: calc(100 * var(--svh) * var(--vfix));
-  /* Scroll runway the wash is scrubbed over. The prototype this came from
-     runs it over 700px of an 844px stage; same ratio. */
-  --hm-wash: calc(0.85 * var(--hm-frame));
+  /* Scroll runway the wash is scrubbed over. The prototype ran it over 700px
+     of an 844px stage (0.85), which on a phone read as most of a screen of
+     thumb spent on a flat sheet of teal before anything new arrived. Half a
+     screen keeps the whole wash — every keyframe is a share of the runway —
+     at a pace that hands over before it outstays its welcome. */
+  --hm-wash: calc(0.5 * var(--hm-frame));
   /* How far the section below is pulled back up over the frame, so the
      handover lands on the frame the wash finishes rather than a screenful
      later. Zeroed with the wash under reduced motion. */
@@ -1009,7 +1012,7 @@
      Kept well above the point where the words blur past — the per-letter
      settle still has room to play, which is what keeps it feeling drawn
      rather than flung. */
-  --h-rate: 0.68;
+  --h-rate: 0.58;
   /* Extra pinned time after the line has parked off-screen left, during which
      the stage is just a blank backdrop for .who-main rising over it — the
      same trick as .who-header being taller than .who-header-wrap. It has to
@@ -1025,8 +1028,11 @@
      Retuned when "a breeder? an adopter?" replaced "a walker?" — two extra
      words are ~435px more travel, which pushed the sheet's entrance 126px past
      the end of the sweep and left exactly the empty beat this term exists to
-     prevent. */
-  --h-gap: calc(0.6 * var(--h-screen));
+     prevent. Raised from 0.6 to a full screen: the sheet's layers spend the
+     first half of their approach below the fold, so at 0.6 the stage still
+     sat blank for a stretch after "shelter?" left. --h-hold (2 screens) still
+     outlasts the sheet's pin with this much overlap. */
+  --h-gap: calc(1 * var(--h-screen));
   height: calc(var(--h-screen) + var(--h-travel) * var(--h-rate) + var(--h-hold));
   margin-bottom: calc(-1 * (var(--h-hold) + var(--h-gap)));
   /* Cancel main's 2rem inset — the line runs edge to edge. */
@@ -1062,12 +1068,13 @@
   margin: 0;
   width: max-content;
   white-space: nowrap;
-  /* A full viewport of lead, so at the handover from the hero's wash the
-     stage is empty and "are you a" has to be scrolled in rather than being
-     on screen the moment the section arrives. It also gives the per-letter
-     settle something to do on the opening words — at the 8vw this replaces
-     they were already past the wobble span before they were ever visible. */
-  padding-left: calc(100vw * var(--vfix));
+  /* Most of a viewport of lead, so "are you a" is still scrolled in from the
+     right edge rather than sitting on screen the moment the section arrives,
+     and the opening words get some of the per-letter settle. A full 100vw
+     left the stage a blank grey screen for a stretch of scroll right after
+     the hero's wash; at 65 the first words are already crossing in at the
+     handover. */
+  padding-left: calc(65vw * var(--vfix));
   /* 101vw, not 100 — the last letter has to clear the left edge completely
      with a hair to spare before the travel budget runs out. */
   padding-right: calc(101vw * var(--vfix));
@@ -1545,6 +1552,31 @@
 @media (max-width: 1024px) {
   .who-main section p { font-size: 54px; letter-spacing: -1.9px; max-width: 780px; }
   .who-main section { gap: clamp(48px, calc(11vh * var(--vfix)), 103px); }
+
+  /* Phones and tablets: half a screen of pinned hold instead of 80vh. The two
+     highlight sweeps are fractions of the hold, so they simply run faster;
+     the 80vh left the finished card sitting still for most of a screen of
+     thumb. Desktop keeps the longer hold. */
+  .who-main-wrap { height: calc(calc(100vh * var(--vfix)) + calc(50vh * var(--vfix))); }
+}
+
+/* Tablets (the word wheel's narrowest range). The wrap is two screens tall so
+   the sheet arrives a full screen after the wheel's last word is lit — on a
+   desktop the wheel glide jumps that stretch, but touch scrolls straight
+   through it, so on a tablet it was a screen and a half of a frozen wheel.
+   Sized here from the wheel itself instead: the 7 lines (--count − 1) the
+   last word needs to reach the band, plus enough that the sheet's layers
+   come up just as it does. The line box is .who-header's --who-lh, restated
+   for this range (where the font clamp is never at its floor or ceiling).
+   The header's own overflow still hangs behind the sheet, which is opaque. */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .who-header-wrap {
+    height: calc(
+      7 * max(48px, calc((4.8vw * var(--vfix) + 3px) * 1.39))
+      + calc(45vh * var(--vfix))
+      + 140px
+    );
+  }
 }
 
 @media (max-width: 768px) {
@@ -2082,7 +2114,7 @@
   .services-section {
     --s-screen: calc(calc(100 * var(--dvh)) * var(--vfix));
     --s-rate: 1;
-    --s-hold: 0.22;
+    --s-hold: 0.12;
     height: calc(
       var(--s-screen)
       + var(--s-travel, 0px) * var(--s-rate)
@@ -2426,6 +2458,13 @@
   height: calc(220vh * var(--vfix));
 }
 
+/* Tablets: 170vh instead of 220. The arc's staggered rise is a function of
+   the track's progress, so it plays through in full, just over less thumb.
+   (Phones replace this runway outright further down.) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .roles__track { height: calc(170vh * var(--vfix)); }
+}
+
 .roles {
   position: sticky;
   top: 0;
@@ -2598,7 +2637,7 @@
   .roles__track {
     --r-screen: calc(calc(100 * var(--svh)) * var(--vfix));
     --r-rate: 1;
-    --r-hold: 0.22;
+    --r-hold: 0.12;
     width: calc(100% + 4rem);
     margin-inline: -2rem;
     height: calc(
@@ -2912,7 +2951,7 @@
   .roles__track {
     --r-screen: calc(calc(100 * var(--dvh)) * var(--vfix));
     --r-rate: 1;
-    --r-hold: 0.22;
+    --r-hold: 0.12;
     height: calc(
       var(--r-screen)
       + var(--r-travel, 0px) * var(--r-rate)

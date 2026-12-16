@@ -119,6 +119,11 @@ import photoTools from '../../assets/images/Partners/photo_tools.png';
     };
     phoneMq.addEventListener('change', clearPhotoTransforms);
     if (phoneMq.matches) clearPhotoTransforms();
+    // Phones and tablets: a shorter entry ramp. At 0.62 of a screen, the heading
+    // and each card were still mostly transparent while a big part of them
+    // was already on screen, which read as a blank stretch after the roles
+    // row let go. Desktop keeps its longer ramp.
+    const compactMq = window.matchMedia('(max-width: 1024px)');
     const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
@@ -128,6 +133,7 @@ import photoTools from '../../assets/images/Partners/photo_tools.png';
 
     const update = () => {
       const vh = window.innerHeight;
+      const ramp = compactMq.matches ? 0.38 : 0.62;
 
       items.forEach((item, i) => {
         const rect = item.el.getBoundingClientRect();
@@ -140,7 +146,7 @@ import photoTools from '../../assets/images/Partners/photo_tools.png';
         // Rank shifts each element's window later so the group cascades
         // instead of moving as one slab.
         const rawEnter = clamp01(
-          ((vh - rect.top) / (vh * 0.62)) - item.rank * STAGGER
+          ((vh - rect.top) / (vh * ramp)) - item.rank * STAGGER
         );
         // Exit is driven by the BOTTOM edge for the mirror-image reason: it
         // only begins once the last of the element is clearing the top of the

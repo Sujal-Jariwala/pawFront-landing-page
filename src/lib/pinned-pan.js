@@ -23,12 +23,20 @@
  * @param {object}  [o.tune]     per-section overrides for the feel constants
  */
 /* Both phone rows (services, roles) move with one hand: same driver, same
-   feel. The first card comes in from the right once the section pins. */
+   feel. No lead-in: parking the row off the right edge until the pin, with
+   the cards held at opacity 0 until the section was three quarters up, left
+   the header alone over a blank stage for close to a screen of scroll before
+   the first card showed. Instead the first card is already in its slot and
+   simply fades in as the section arrives, and every card after it is dealt
+   in by the pan as it crosses the right edge. */
 export const PHONE_PAN_TUNE = {
   RISE: 52,
   LIFT: 10,
   TILT: [-2.4, 1.8, -1.4, 2.1, -1.8, 2.4],
-  LEAD_IN: true,
+  LEAD_IN: false,
+  FIRST_IN_PLACE: true,
+  // Just as the first card's top edge comes up over the bottom of the screen.
+  ENTRY_AT: 0.82,
 };
 
 export function initPinnedPan({ track, sel, tune = {} }) {
@@ -84,6 +92,11 @@ export function initPinnedPan({ track, sel, tune = {} }) {
     // right edge until the stage pins, and the pan itself brings it in from
     // the right. The runway grows by that distance, so no card loses time.
     LEAD_IN = false,
+    // First card in place: no preroll, so the row rests in its final position
+    // while the section arrives, and the first card only fades in (no rise,
+    // tilt or scale) — the scroll-driven deal-in is left to the cards after
+    // it. Ignored with LEAD_IN, which parks the row off-screen instead.
+    FIRST_IN_PLACE = false,
     TILT = [-3.5, 2.5, -2, 3, -2.5, 3.5],
   } = tune;
 
@@ -185,7 +198,7 @@ export function initPinnedPan({ track, sel, tune = {} }) {
     // With a lead-in the row is simply parked at `lead` until the pin, and
     // the pan starts from there — still one continuous number, so there is
     // no seam at rect.top = 0.
-    const preroll = vpw * PREROLL;
+    const preroll = FIRST_IN_PLACE ? 0 : vpw * PREROLL;
     let shiftTarget;
     if (lead > 0) shiftTarget = rect.top > 0 ? lead : lead - panP * travel;
     else shiftTarget = rect.top > 0 ? Math.min(preroll, rect.top) : -panP * pan;
@@ -213,6 +226,11 @@ export function initPinnedPan({ track, sel, tune = {} }) {
 
       const off = left + widths[i] / 2 - MARK;
       const centred = 1 - Math.min(1, Math.abs(off) / (vpw * 0.62));
+
+      if (FIRST_IN_PLACE && i === 0) {
+        out.push({ y: -centred * LIFT, s: 1, r: 0, o: gate, m: -off * DRIFT });
+        continue;
+      }
 
       out.push({
         y: (1 - rise) * RISE - centred * LIFT,

@@ -121,8 +121,18 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
     const cardCount = slides.length;
 
     /* One viewport of runway per card. Desktop only: on a phone the panned
-       row sizes its own track. */
-    section.style.height = `${cardCount * 100}vh`;
+       row sizes its own track. On a tablet a full screen per card was most of
+       a screen of thumb for each one, so each card after the first gets
+       TABLET_PER_CARD of a screen there instead; the scrub below reads the
+       same figure back, so the height and the mapping cannot disagree. */
+    const TABLET_PER_CARD = 0.55;
+    const tabletQuery = window.matchMedia('(max-width: 1024px)');
+    let screens = cardCount;
+    const sizeRunway = () => {
+      screens = 1 + (cardCount - 1) * (tabletQuery.matches ? TABLET_PER_CARD : 1);
+      section.style.height = `${screens * 100}vh`;
+    };
+    sizeRunway();
 
     /* Which slide reads as current: drives the --active/--before/--after
        classes the stylesheet styles. */
@@ -174,14 +184,14 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
       // section's height is read from the rect too rather than from offsetHeight.
       const rect        = section.getBoundingClientRect();
       // One screen, derived rather than measured. The section is styled as
-      // exactly cardCount screens tall, so its own rect gives the figure
+      // exactly `screens` screens tall, so its own rect gives the figure
       // without touching the stage — and unlike a measurement of the stage it
       // cannot move mid-scroll. That matters more than it used to: the stage
       // is sized in dvh now so the card always fills the visible screen, which
       // makes its height change every time iOS' toolbar collapses. Measured,
       // that is a denominator sliding under the scrub, and the deck jumps a
       // card mid-gesture — backwards on collapse, forwards again on expand.
-      const stageH      = rect.height / cardCount;
+      const stageH      = rect.height / screens;
       // The section stays pinned for exactly its own height minus one screen.
       const extraScroll = rect.height - stageH;
 
@@ -274,6 +284,7 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(card);
     window.addEventListener('resize', measure);
+    tabletQuery.addEventListener('change', sizeRunway);
     // A horizontal swipe on the card steps the deck one card either way.
     let touchStartX = null;
     let touchStartY = null;
@@ -296,6 +307,7 @@ import shopMobile from '../../assets/images/Services Mobile/become_parent.png';
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       window.removeEventListener('resize', measure);
+      tabletQuery.removeEventListener('change', sizeRunway);
       card.removeEventListener('touchstart', onTouchStart);
       card.removeEventListener('touchend', onTouchEnd);
       section.style.height = '';
