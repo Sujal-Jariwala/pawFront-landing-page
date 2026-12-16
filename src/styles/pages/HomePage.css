@@ -616,12 +616,12 @@
      itself, chrome excluded, so the artwork runs to all four edges.
      svh, not vh, so iOS' collapsing toolbar can't push the fold off-screen. */
   --hm-frame: calc(100 * var(--svh) * var(--vfix));
-  /* Scroll runway the wash is scrubbed over. The prototype ran it over 700px
-     of an 844px stage (0.85), which on a phone read as most of a screen of
-     thumb spent on a flat sheet of teal before anything new arrived. Half a
-     screen keeps the whole wash — every keyframe is a share of the runway —
-     at a pace that hands over before it outstays its welcome. */
-  --hm-wash: calc(0.5 * var(--hm-frame));
+  /* Scroll runway the wash is scrubbed over. The prototype runs it over 700px
+     of an 844px stage (0.85). Half a screen was tried and was too quick: the
+     discs filled the screen inside one flick and the motion was never seen.
+     0.8 keeps it readable; the blank beat that used to follow it is handled
+     by the line's shorter lead-in below, not by rushing the wash. */
+  --hm-wash: calc(0.65 * var(--hm-frame));
   /* How far the section below is pulled back up over the frame, so the
      handover lands on the frame the wash finishes rather than a screenful
      later. Zeroed with the wash under reduced motion. */
