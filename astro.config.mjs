@@ -2,13 +2,18 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
+import react from '@astrojs/react';
+
 export default defineConfig({
   site: 'https://test.pawfront.com',
+
   // Every route is a folder with an index.html, so /about-us and /about-us/
   // both resolve on static hosts without a rewrite table.
   trailingSlash: 'ignore',
+
   output:"static",
   build: { format: 'directory' },
+
   vite: {
     plugins: [tailwindcss()],
     // The Register Your Interest transport reads VITE_* variables (see
@@ -29,4 +34,6 @@ export default defineConfig({
       assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined),
     },
   },
+
+  integrations: [react()],
 });

@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/HelpSupport/Header.astro';
-import Questions from '../components/HelpSupport/Questions.astro';
-import ToTopPill from '../components/Shared/ToTopPill.astro';
+import Header from '../components/HelpSupport/Header';
+import Questions from '../components/HelpSupport/Questions';
+import ToTopPill from '../components/Shared/ToTopPill';
 ---
 
 <BaseLayout>
@@ -10,5 +10,11 @@ import ToTopPill from '../components/Shared/ToTopPill.astro';
     <Header />
     <Questions />
     <ToTopPill />
+    <!-- The sections' client scripts, in the order they ran when each
+         section carried its own. -->
+    <script>import '../scripts/Shared/Reveal.js';</script>
+    <script>import '../scripts/Shared/Accordion.js';</script>
+    <script>import '../scripts/HelpSupport/Questions.js';</script>
+    <script>import '../scripts/Shared/ToTopPill.js';</script>
   </div>
 </BaseLayout>

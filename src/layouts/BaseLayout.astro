@@ -7,11 +7,19 @@
  * screen pixels.
  */
 import '../styles/global.css';
-import ViewportScript from '../components/Layout/ViewportScript.astro';
-import Navbar from '../components/Layout/Navbar.astro';
-import Footer from '../components/Layout/Footer.astro';
-import RegisterInterest from '../components/Shared/RegisterInterest.astro';
-import SmoothScroll from '../components/Layout/SmoothScroll.astro';
+import ViewportScript from '../components/Layout/ViewportScript';
+import Navbar from '../components/Layout/Navbar';
+import Footer from '../components/Layout/Footer';
+import RegisterInterest from '../components/Shared/RegisterInterest';
+import { optimize, optimizeAll } from '../lib/optimize-image';
+
+// The shell's pictures, optimized here and handed to its components.
+import pawfrontMark from '../assets/images/Logos/pawfront_mark.png';
+import logo from '../assets/images/Logos/Logo.svg';
+import instagramIcon from '../assets/images/Icons/instagram.svg';
+import linkedinIcon from '../assets/images/Icons/linkedin-01.svg';
+import facebookIcon from '../assets/images/Icons/facebook-01.svg';
+import xIcon from '../assets/images/Icons/x.svg';
 
 interface Props {
   title?: string;
@@ -22,6 +30,9 @@ const {
   title = 'PawFront',
   description = 'Pawfront — your one-stop pet services platform. Launching soon in Switzerland.',
 } = Astro.props;
+
+const mark = await optimize(pawfrontMark);
+const footerImages = await optimizeAll({ logo, instagramIcon, linkedinIcon, facebookIcon, xIcon });
 ---
 
 <!doctype html>
@@ -184,15 +195,20 @@ const {
 
   <body>
     <div id="root">
-      <Navbar />
+      <Navbar pathname={Astro.url.pathname} images={{ pawfrontMark: mark }} />
+      <script>import '../scripts/Layout/Navbar.js';</script>
+      <script>import '../scripts/Shared/Button.js';</script>
       <div class="route-view">
         <slot />
       </div>
-      <Footer />
+      <Footer images={footerImages} />
+      <script>import '../scripts/Layout/Footer.js';</script>
     </div>
 
-    <RegisterInterest />
+    <RegisterInterest images={{ pawfrontMark: mark }} />
+    <script>import '../scripts/Shared/RegisterInterest.js';</script>
 
-    <SmoothScroll />
+    <!-- Momentum scrolling for the whole site (wheel and phone touch). -->
+    <script>import '../scripts/Layout/SmoothScroll.js';</script>
   </body>
 </html>

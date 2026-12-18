@@ -1,30 +1,102 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Home/Hero.astro';
-import WhoLine from '../components/Home/WhoLine.astro';
-import WhoWheel from '../components/Home/WhoWheel.astro';
-import WhoSheet from '../components/Home/WhoSheet.astro';
-import Services from '../components/Home/Services.astro';
-import CommunityPreview from '../components/Home/CommunityPreview.astro';
-import Roles from '../components/Home/Roles.astro';
-import Partners from '../components/Home/Partners.astro';
-import ToTopPill from '../components/Shared/ToTopPill.astro';
-import Reveal from '../components/Shared/Reveal.astro';
+import Hero from '../components/Home/Hero';
+import WhoLine from '../components/Home/WhoLine';
+import WhoWheel from '../components/Home/WhoWheel';
+import WhoSheet from '../components/Home/WhoSheet';
+import Services from '../components/Home/Services';
+import CommunityPreview from '../components/Home/CommunityPreview';
+import Roles from '../components/Home/Roles';
+import Partners from '../components/Home/Partners';
+import ToTopPill from '../components/Shared/ToTopPill';
+import Reveal from '../components/Shared/Reveal';
+import { optimizeAll } from '../lib/optimize-image';
+
+// Every picture this page shows, optimized here and handed to its section.
+import heroBgE1 from '../assets/images/Hero Section/hero_bg_e1.svg';
+import heroBgE2 from '../assets/images/Hero Section/hero_bg_e2.png';
+import heroBgE3 from '../assets/images/Hero Section/hero_bg_e3.png';
+import heroBgE4 from '../assets/images/Hero Section/hero_bg_e4.svg';
+import heroBgE5 from '../assets/images/Hero Section/hero_bg_e5.svg';
+import heroBgE6 from '../assets/images/Hero Section/hero_bg_e6.svg';
+import heroBgE7 from '../assets/images/Hero Section/hero_bg_e7.svg';
+import mainHeroCatDog from '../assets/images/Hero Section/main_hero_cat_dog.webp';
+import heroArrow from '../assets/images/Hero Section/hero_arrow.svg';
+import tabIcon1 from '../assets/images/Hero Section/tab_icon_1.svg';
+import tabIcon2 from '../assets/images/Hero Section/tab_icon_2.svg';
+import tabIcon3 from '../assets/images/Hero Section/tab_icon_3.svg';
+import tabIcon4 from '../assets/images/Hero Section/tab_icon_4.svg';
+import tabIcon5 from '../assets/images/Hero Section/tab_icon_5.svg';
+import sparkBurst from '../assets/images/Hero Section Mobile/spark_burst.svg';
+import whoScrollArrow from '../assets/images/homepage/who_scroll_arrow.svg';
+import petGrooming from '../assets/images/Services/pet-grooming.png';
+import vet from '../assets/images/Services/vet.png';
+import petSitter from '../assets/images/Services/pet-sitter.png';
+import petTrainer from '../assets/images/Services/pet-trainer.png';
+import petshop from '../assets/images/Services/petshop.png';
+import grooming from '../assets/images/Services Mobile/grooming.png';
+import vet2 from '../assets/images/Services Mobile/vet.png';
+import sitting from '../assets/images/Services Mobile/sitting.png';
+import training from '../assets/images/Services Mobile/training.png';
+import becomeParent from '../assets/images/Services Mobile/become_parent.png';
+import arrow from '../assets/images/Services Mobile/arrow.svg';
+import bg from '../assets/images/homepage/bg.png';
+import image551 from '../assets/images/image 551.svg';
+import communityBannerBg from '../assets/images/Events Mobile/community_banner_bg.png';
+import communityLockup from '../assets/images/Events Mobile/community_lockup.svg';
+import petSitter2 from '../assets/images/homepage/pet sitter.jpg';
+import petTrainer2 from '../assets/images/homepage/pet trainer.jpg';
+import vet3 from '../assets/images/homepage/vet.jpg';
+import petShop from '../assets/images/homepage/pet shop.jpg';
+import groomer from '../assets/images/homepage/groomer.jpg';
+import petShelter from '../assets/images/homepage/pet shelter.jpg';
+import petSitter3 from '../assets/images/Roles Mobile/pet sitter.jpg';
+import petTrainer3 from '../assets/images/Roles Mobile/pet trainer.jpg';
+import vet4 from '../assets/images/Roles Mobile/vet.jpg';
+import petShop2 from '../assets/images/Roles Mobile/pet shop.jpg';
+import groomer2 from '../assets/images/Roles Mobile/groomer.jpg';
+import petShelter2 from '../assets/images/Roles Mobile/pet shelter.jpg';
+import photoCustomers from '../assets/images/Partners/photo_customers.png';
+import photoChat from '../assets/images/Partners/photo_chat.png';
+import photoChatMobile from '../assets/images/Partners/photo_chat_mobile.png';
+import photoOneApp from '../assets/images/Partners/photo_one_app.jpg';
+import photoTools from '../assets/images/Partners/photo_tools.png';
+
+const heroImages = await optimizeAll({ heroBgE1, heroBgE2, heroBgE3, heroBgE4, heroBgE5, heroBgE6, heroBgE7, mainHero: mainHeroCatDog, heroArrow, tabIcon1, tabIcon2, tabIcon3, tabIcon4, tabIcon5, spark: sparkBurst });
+const whoLineImages = await optimizeAll({ scrollArrow: whoScrollArrow });
+const whoWheelImages = await optimizeAll({ scrollArrow: whoScrollArrow });
+const whoSheetImages = await optimizeAll({ scrollArrow: whoScrollArrow });
+const servicesImages = await optimizeAll({ grooming: petGrooming, vet, sitter: petSitter, trainer: petTrainer, shop: petshop, groomingMobile: grooming, vetMobile: vet2, sitterMobile: sitting, trainerMobile: training, shopMobile: becomeParent, scrollArrow: whoScrollArrow, cardArrow: arrow });
+const communityPreviewImages = await optimizeAll({ bannerBg: bg, bannerText: image551, mobileBannerBg: communityBannerBg, mobileLockup: communityLockup });
+const rolesImages = await optimizeAll({ petSitter: petSitter2, petTrainer: petTrainer2, vet: vet3, petShop, groomer, petShelter, petSitterMobile: petSitter3, petTrainerMobile: petTrainer3, vetMobile: vet4, petShopMobile: petShop2, groomerMobile: groomer2, petShelterMobile: petShelter2, scrollArrow: whoScrollArrow });
+const partnersImages = await optimizeAll({ photoCustomers, photoChat, photoChatMobile, photoOneApp, photoTools });
 ---
 
 <BaseLayout>
   <!-- [data-motion-phone]: the connective reveals on this page are phone-only;
        every big section owns bespoke scroll-driven motion instead. -->
   <main data-motion-phone data-home>
-    <Hero />
-    <WhoLine />
-    <WhoWheel />
-    <WhoSheet />
-    <Services />
-    <CommunityPreview />
-    <Roles />
-    <Partners />
+    <Hero images={heroImages} />
+    <WhoLine images={whoLineImages} />
+    <WhoWheel images={whoWheelImages} />
+    <WhoSheet images={whoSheetImages} />
+    <Services images={servicesImages} />
+    <CommunityPreview images={communityPreviewImages} />
+    <Roles images={rolesImages} />
+    <Partners images={partnersImages} />
     <ToTopPill />
     <Reveal />
+    <!-- The sections' client scripts, in the order they ran when each
+         section carried its own. -->
+    <script>import '../scripts/Home/Hero.js';</script>
+    <script>import '../scripts/Home/WhoLine.js';</script>
+    <script>import '../scripts/Home/WhoWheel.js';</script>
+    <script>import '../scripts/Home/WhoSheet.js';</script>
+    <script>import '../scripts/Home/Services.js';</script>
+    <script>import '../scripts/Home/CommunityPreview.js';</script>
+    <script>import '../scripts/Home/Roles.js';</script>
+    <script>import '../scripts/Home/Partners.js';</script>
+    <script>import '../scripts/Shared/ToTopPill.js';</script>
+    <script>import '../scripts/Shared/Reveal.js';</script>
   </main>
 </BaseLayout>

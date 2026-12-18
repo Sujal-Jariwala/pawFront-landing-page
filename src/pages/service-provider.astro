@@ -1,32 +1,92 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/ServiceProvider/Hero.astro';
-import PartnerIntro from '../components/ServiceProvider/PartnerIntro.astro';
-import AreYou from '../components/ServiceProvider/AreYou.astro';
-import Benefits from '../components/ServiceProvider/Benefits.astro';
-import Inside from '../components/ServiceProvider/Inside.astro';
-import Pricing from '../components/ServiceProvider/Pricing.astro';
-import Steps from '../components/ServiceProvider/Steps.astro';
-import EarlyAccess from '../components/ServiceProvider/EarlyAccess.astro';
-import Faqs from '../components/ServiceProvider/Faqs.astro';
-import ToTopPill from '../components/Shared/ToTopPill.astro';
-import Reveal from '../components/Shared/Reveal.astro';
+import Hero from '../components/ServiceProvider/Hero';
+import PartnerIntro from '../components/ServiceProvider/PartnerIntro';
+import AreYou from '../components/ServiceProvider/AreYou';
+import Benefits from '../components/ServiceProvider/Benefits';
+import Inside from '../components/ServiceProvider/Inside';
+import Pricing from '../components/ServiceProvider/Pricing';
+import Steps from '../components/ServiceProvider/Steps';
+import EarlyAccess from '../components/ServiceProvider/EarlyAccess';
+import Faqs from '../components/ServiceProvider/Faqs';
+import ToTopPill from '../components/Shared/ToTopPill';
+import Reveal from '../components/Shared/Reveal';
+import { optimizeAll } from '../lib/optimize-image';
+
+// Every picture this page shows, optimized here and handed to its section.
+import partnerPageWomanImage from '../assets/images/Hero Section/partner_page_woman_image.png';
+import heroSparkle from '../assets/images/ServiceProvider/hero_sparkle.svg';
+import spBgBloom from '../assets/images/Hero Section Mobile/sp_bg_bloom.svg';
+import spArrow from '../assets/images/Hero Section Mobile/sp_arrow.svg';
+import vetClinicsIcon from '../assets/images/Icons/Vet Clinics Icon.svg';
+import groomingIcon from '../assets/images/Icons/Grooming Icon.svg';
+import trainingIcon from '../assets/images/Icons/Training Icon.svg';
+import petShopIcon from '../assets/images/Icons/Pet Shop Icon.svg';
+import petSitterIcon from '../assets/images/Icons/Pet Sitter Icon.svg';
+import hardwareFrame from '../assets/images/ServiceProvider/hardware_frame.png';
+import partnerIntroScreen from '../assets/images/ServiceProvider/partner_intro_screen.png';
+import partnerScreenVet from '../assets/images/ServiceProvider/partner_screen_vet.png';
+import partnerScreenTrainer from '../assets/images/ServiceProvider/partner_screen_trainer.png';
+import partnerScreenSitter from '../assets/images/ServiceProvider/partner_screen_sitter.png';
+import partnerScreenGroomer from '../assets/images/ServiceProvider/partner_screen_groomer.png';
+import partnerScreenShelter from '../assets/images/ServiceProvider/partner_screen_shelter.png';
+import image552 from '../assets/images/image 552.png';
+import areYouMobile from '../assets/images/ServiceProvider/are_you_mobile.jpg';
+import whatsBoss from '../assets/images/ServiceProvider/whats_boss.jpg';
+import whatsBusiness from '../assets/images/ServiceProvider/whats_business.jpg';
+import whatsWho from '../assets/images/ServiceProvider/whats_who.jpg';
+import whatsCustomers from '../assets/images/ServiceProvider/whats_customers.jpg';
+import whatsBring from '../assets/images/ServiceProvider/whats_bring.jpg';
+import whatsMCustomers from '../assets/images/ServiceProvider/whats_m_customers.jpg';
+import whatsMBusiness from '../assets/images/ServiceProvider/whats_m_business.jpg';
+import whatsMBoss from '../assets/images/ServiceProvider/whats_m_boss.jpg';
+import whatsMWho from '../assets/images/ServiceProvider/whats_m_who.jpg';
+import whatsMBring from '../assets/images/ServiceProvider/whats_m_bring.jpg';
+import insideArrow from '../assets/images/ServiceProvider/inside_arrow.svg';
+import screenAgenda from '../assets/images/ServiceProvider/screen_agenda.png';
+import screenWorkingHours from '../assets/images/ServiceProvider/screen_working_hours.png';
+import screenChat from '../assets/images/ServiceProvider/screen_chat.png';
+import screenCustomers from '../assets/images/ServiceProvider/screen_customers.png';
+import screenPawprints from '../assets/images/ServiceProvider/screen_pawprints.png';
+import screenPayouts from '../assets/images/ServiceProvider/screen_payouts.png';
+import insideBullet from '../assets/images/ServiceProvider/inside_bullet.svg';
+import step1Screen from '../assets/images/ServiceProvider/step1_screen.png';
+import pawfrontMark from '../assets/images/Logos/pawfront_mark.png';
+import earlyAccessPhoneFull from '../assets/images/ServiceProvider/early_access_phone_full.png';
+
+const heroImages = await optimizeAll({ partnerWoman: partnerPageWomanImage, sparkle: heroSparkle, mobileBloom: spBgBloom, mobileArrow: spArrow });
+const partnerIntroImages = await optimizeAll({ vetIcon: vetClinicsIcon, groomerIcon: groomingIcon, trainingIcon, shopIcon: petShopIcon, sitterIcon: petSitterIcon, phoneFrame: hardwareFrame, screenDefault: partnerIntroScreen, screenVet: partnerScreenVet, screenTrainer: partnerScreenTrainer, screenSitter: partnerScreenSitter, screenGroomer: partnerScreenGroomer, screenShelter: partnerScreenShelter });
+const areYouImages = await optimizeAll({ banner: image552, bannerMobile: areYouMobile });
+const benefitsImages = await optimizeAll({ boss: whatsBoss, business: whatsBusiness, who: whatsWho, customers: whatsCustomers, bring: whatsBring, customersMobile: whatsMCustomers, businessMobile: whatsMBusiness, bossMobile: whatsMBoss, whoMobile: whatsMWho, bringMobile: whatsMBring });
+const insideImages = await optimizeAll({ arrow: insideArrow, phoneFrame: hardwareFrame, agenda: screenAgenda, workingHours: screenWorkingHours, chats: screenChat, customers: screenCustomers, pawprints: screenPawprints, payouts: screenPayouts, bullet: insideBullet });
+const stepsImages = await optimizeAll({ step1: step1Screen, registration: partnerIntroScreen, agenda: screenAgenda, payouts: screenPayouts, phoneFrame: hardwareFrame });
+const earlyAccessImages = await optimizeAll({ mark: pawfrontMark, phone: earlyAccessPhoneFull });
 ---
 
 <BaseLayout>
   <div class="service-provider-page" data-service-provider>
-    <Hero />
-    <PartnerIntro />
-    <AreYou />
-    <Benefits />
-    <Inside />
+    <Hero images={heroImages} />
+    <PartnerIntro images={partnerIntroImages} />
+    <AreYou images={areYouImages} />
+    <Benefits images={benefitsImages} />
+    <Inside images={insideImages} />
     <Pricing />
-    <Steps />
-    <EarlyAccess />
+    <Steps images={stepsImages} />
+    <EarlyAccess images={earlyAccessImages} />
     <Faqs />
     <ToTopPill />
     <!-- threshold 0 + a bottom-only inset: a ratio threshold strands
          elements taller than the viewport. -->
     <Reveal variant="class" selector="[data-animate]" rootMargin="0px 0px -10% 0px" />
+    <!-- The sections' client scripts, in the order they ran when each
+         section carried its own. -->
+    <script>import '../scripts/Shared/DotPatternCanvas.js';</script>
+    <script>import '../scripts/ServiceProvider/PartnerIntro.js';</script>
+    <script>import '../scripts/Shared/FeatureCardCarousel.js';</script>
+    <script>import '../scripts/ServiceProvider/Benefits.js';</script>
+    <script>import '../scripts/ServiceProvider/Inside.js';</script>
+    <script>import '../scripts/Shared/Accordion.js';</script>
+    <script>import '../scripts/Shared/ToTopPill.js';</script>
+    <script>import '../scripts/Shared/Reveal.js';</script>
   </div>
 </BaseLayout>

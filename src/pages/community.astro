@@ -1,28 +1,85 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Community/Hero.astro';
-import Introducing from '../components/Community/Introducing.astro';
-import PetLovers from '../components/Community/PetLovers.astro';
-import Events from '../components/Community/Events.astro';
-import Steps from '../components/Community/Steps.astro';
-import Host from '../components/Community/Host.astro';
-import Unlock from '../components/Community/Unlock.astro';
-import Faqs from '../components/Community/Faqs.astro';
-import ToTopPill from '../components/Shared/ToTopPill.astro';
-import Reveal from '../components/Shared/Reveal.astro';
+import Hero from '../components/Community/Hero';
+import Introducing from '../components/Community/Introducing';
+import PetLovers from '../components/Community/PetLovers';
+import Events from '../components/Community/Events';
+import Steps from '../components/Community/Steps';
+import Host from '../components/Community/Host';
+import Unlock from '../components/Community/Unlock';
+import Faqs from '../components/Community/Faqs';
+import ToTopPill from '../components/Shared/ToTopPill';
+import Reveal from '../components/Shared/Reveal';
+import { optimizeAll } from '../lib/optimize-image';
+
+// Every picture this page shows, optimized here and handed to its section.
+import commHeroCar from '../assets/images/Community/comm_hero_car.png';
+import image551 from '../assets/images/image 551.svg';
+import commHeroBgBloom from '../assets/images/Community/comm_hero_bg_bloom.svg';
+import commHeroMegaphone from '../assets/images/Community/comm_hero_megaphone.png';
+import commHeroBurst from '../assets/images/Community/comm_hero_burst.svg';
+import commIntroCardDiscover from '../assets/images/Community/comm_intro_card_discover.jpg';
+import commIntroCardCreate from '../assets/images/Community/comm_intro_card_create.jpg';
+import commIntroCardJoin from '../assets/images/Community/comm_intro_card_join.jpg';
+import commIntro2Discover from '../assets/images/Community/comm_intro2_discover.jpg';
+import commIntro2Join from '../assets/images/Community/comm_intro2_join.jpg';
+import commIntro2Host from '../assets/images/Community/comm_intro2_host.png';
+import commPetLoversDesktop from '../assets/images/Community/comm_pet_lovers_desktop.jpg';
+import commPetLoversMobile from '../assets/images/Community/comm_pet_lovers_mobile.jpg';
+import eventAdoption from '../assets/images/Events/event_adoption.jpg';
+import eventCelebrations from '../assets/images/Events/event_celebrations.jpg';
+import eventHealth from '../assets/images/Events/event_health.jpg';
+import eventCharity from '../assets/images/Events/event_charity.jpg';
+import eventShows from '../assets/images/Events/event_shows.jpg';
+import eventSports from '../assets/images/Events/event_sports.jpg';
+import eventTalks from '../assets/images/Events/event_talks.jpg';
+import eventTraining from '../assets/images/Events/event_training.jpg';
+import eventWalks from '../assets/images/Events/event_walks.jpg';
+import eventMeetups from '../assets/images/Events/event_meetups.jpg';
+import step1Logo from '../assets/images/ServiceProvider/step1_logo.png';
+import googlePlay from '../assets/images/ServiceProvider/google_play.svg';
+import ppAppStoreBadge from '../assets/images/PetParents/pp_app_store_badge.svg';
+import commJoinStep2Screen from '../assets/images/Community/comm_join_step2_screen.png';
+import commJoinStep3Screen from '../assets/images/Community/comm_join_step3_screen.png';
+import commJoinStep4Screen from '../assets/images/Community/comm_join_step4_screen.png';
+import ppPhoneFrame from '../assets/images/PetParents/pp_phone_frame.png';
+import commHostMap from '../assets/images/Community/comm_host_map.png';
+import commHostPin from '../assets/images/Community/comm_host_pin.png';
+import commHostStep1 from '../assets/images/Community/comm_host_step1.png';
+import commHostStep2 from '../assets/images/Community/comm_host_step2.png';
+import commHostStep3 from '../assets/images/Community/comm_host_step3.png';
+import commHostStep4 from '../assets/images/Community/comm_host_step4.png';
+import pawfrontMark from '../assets/images/Logos/pawfront_mark.png';
+import commUnlockCatMegaphone from '../assets/images/Community/comm_unlock_cat_megaphone.png';
+
+const heroImages = await optimizeAll({ car: commHeroCar, bannerText: image551, bloom: commHeroBgBloom, megaphone: commHeroMegaphone, burst: commHeroBurst });
+const introducingImages = await optimizeAll({ highlightDiscover: commIntroCardDiscover, highlightCreate: commIntroCardCreate, highlightJoin: commIntroCardJoin, discover: commIntro2Discover, join: commIntro2Join, host: commIntro2Host });
+const petLoversImages = await optimizeAll({ desktopImage: commPetLoversDesktop, mobileImage: commPetLoversMobile });
+const eventsImages = await optimizeAll({ adoption: eventAdoption, celebrations: eventCelebrations, health: eventHealth, charity: eventCharity, shows: eventShows, sports: eventSports, talks: eventTalks, training: eventTraining, walks: eventWalks, meetups: eventMeetups });
+const stepsImages = await optimizeAll({ step1Logo, googlePlay, appStore: ppAppStoreBadge, step2: commJoinStep2Screen, step3: commJoinStep3Screen, step4: commJoinStep4Screen, phoneFrame: ppPhoneFrame });
+const hostImages = await optimizeAll({ map: commHostMap, pin: commHostPin, step1: commHostStep1, step2: commHostStep2, step3: commHostStep3, step4: commHostStep4, phoneFrame: ppPhoneFrame });
+const unlockImages = await optimizeAll({ mark: pawfrontMark, catMegaphone: commUnlockCatMegaphone });
 ---
 
 <BaseLayout>
   <div class="community-page" data-community>
-    <Hero />
-    <Introducing />
-    <PetLovers />
-    <Events />
-    <Steps />
-    <Host />
-    <Unlock />
+    <Hero images={heroImages} />
+    <Introducing images={introducingImages} />
+    <PetLovers images={petLoversImages} />
+    <Events images={eventsImages} />
+    <Steps images={stepsImages} />
+    <Host images={hostImages} />
+    <Unlock images={unlockImages} />
     <Faqs />
     <ToTopPill />
     <Reveal />
+    <!-- The sections' client scripts, in the order they ran when each
+         section carried its own. -->
+    <script>import '../scripts/Shared/FeatureCardCarousel.js';</script>
+    <script>import '../scripts/Community/Introducing.js';</script>
+    <script>import '../scripts/Community/Events.js';</script>
+    <script>import '../scripts/Shared/Accordion.js';</script>
+    <script>import '../scripts/Shared/ToTopPill.js';</script>
+    <script>import '../scripts/Shared/Reveal.js';</script>
   </div>
 </BaseLayout>

@@ -1,26 +1,47 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/AboutUs/Hero.astro';
-import Story from '../components/AboutUs/Story.astro';
-import Values from '../components/AboutUs/Values.astro';
-import Products from '../components/AboutUs/Products.astro';
-import Company from '../components/AboutUs/Company.astro';
-import Pledge from '../components/AboutUs/Pledge.astro';
-import Contact from '../components/AboutUs/Contact.astro';
-import ToTopPill from '../components/Shared/ToTopPill.astro';
-import Reveal from '../components/Shared/Reveal.astro';
+import Hero from '../components/AboutUs/Hero';
+import Story from '../components/AboutUs/Story';
+import Values from '../components/AboutUs/Values';
+import Products from '../components/AboutUs/Products';
+import Company from '../components/AboutUs/Company';
+import Pledge from '../components/AboutUs/Pledge';
+import Contact from '../components/AboutUs/Contact';
+import ToTopPill from '../components/Shared/ToTopPill';
+import Reveal from '../components/Shared/Reveal';
+import { optimizeAll } from '../lib/optimize-image';
+
+// Every picture this page shows, optimized here and handed to its section.
+import aboutUsHeroTeam from '../assets/images/Hero Section/about_us_hero_team.png';
+import logo from '../assets/images/Logo.svg';
+import aboutUsPhone003 from '../assets/images/Mockups/about_us_phone_003.png';
+import pawfrontTabLogo from '../assets/images/Logos/pawfront_tab_logo.png';
+import petWelfarePledge from '../assets/images/AboutUs/pet_welfare_pledge.jpg';
+import aboutUsLetsTalkArrow from '../assets/vectors/about_us_lets_talk_arrow.svg';
+
+const heroImages = await optimizeAll({ heroImage: aboutUsHeroTeam });
+const storyImages = await optimizeAll({ logo });
+const productsImages = await optimizeAll({ phoneMockup: aboutUsPhone003, tabLogo: pawfrontTabLogo });
+const pledgeImages = await optimizeAll({ pledgePhoto: petWelfarePledge });
+const contactImages = await optimizeAll({ letsTalkArrow: aboutUsLetsTalkArrow });
 ---
 
 <BaseLayout title="PawFront">
   <main class="about-us" data-about>
-    <Hero />
-    <Story />
+    <Hero images={heroImages} />
+    <Story images={storyImages} />
     <Values />
-    <Products />
+    <Products images={productsImages} />
     <Company />
-    <Pledge />
-    <Contact />
+    <Pledge images={pledgeImages} />
+    <Contact images={contactImages} />
     <ToTopPill />
     <Reveal variant="class" selector="[data-reveal]" threshold={0.12} rootMargin="0px 0px -8% 0px" />
+    <!-- The sections' client scripts, in the order they ran when each
+         section carried its own. -->
+    <script>import '../scripts/AboutUs/Story.js';</script>
+    <script>import '../scripts/AboutUs/Values.js';</script>
+    <script>import '../scripts/Shared/ToTopPill.js';</script>
+    <script>import '../scripts/Shared/Reveal.js';</script>
   </main>
 </BaseLayout>

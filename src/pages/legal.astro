@@ -1,10 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Policies from '../components/Legal/Policies.astro';
+import Policies from '../components/Legal/Policies';
+import { optimizeAll } from '../lib/optimize-image';
+
+// Every picture this page shows, optimized here and handed to its section.
+import clock from '../assets/images/Icons/clock.svg';
+
+const policiesImages = await optimizeAll({ clockIcon: clock });
 ---
 
 <BaseLayout>
   <div class="legal-page" data-legal>
-    <Policies />
+    <Policies images={policiesImages} />
+    <!-- The sections' client scripts, in the order they ran when each
+         section carried its own. -->
+    <script>import '../scripts/Legal/Policies.js';</script>
   </div>
 </BaseLayout>

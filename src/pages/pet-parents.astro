@@ -1,24 +1,68 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/PetParents/Hero.astro';
-import App from '../components/PetParents/App.astro';
-import Features from '../components/PetParents/Features.astro';
-import Steps from '../components/PetParents/Steps.astro';
-import Unlock from '../components/PetParents/Unlock.astro';
-import Faqs from '../components/PetParents/Faqs.astro';
-import ToTopPill from '../components/Shared/ToTopPill.astro';
-import Reveal from '../components/Shared/Reveal.astro';
+import Hero from '../components/PetParents/Hero';
+import App from '../components/PetParents/App';
+import Features from '../components/PetParents/Features';
+import Steps from '../components/PetParents/Steps';
+import Unlock from '../components/PetParents/Unlock';
+import Faqs from '../components/PetParents/Faqs';
+import ToTopPill from '../components/Shared/ToTopPill';
+import Reveal from '../components/Shared/Reveal';
+import { optimizeAll } from '../lib/optimize-image';
+
+// Every picture this page shows, optimized here and handed to its section.
+import ppHeroLines from '../assets/vectors/pp_hero_lines.svg';
+import ppHeroHeart from '../assets/vectors/pp_hero_heart.svg';
+import ppHeroDog from '../assets/images/Hero Section/pp_hero_dog.png';
+import ppHeroGradient from '../assets/vectors/pp_hero_gradient.png';
+import ppBgBloom from '../assets/images/Hero Section Mobile/pp_bg_bloom.svg';
+import ppHeart from '../assets/images/Hero Section Mobile/pp_heart.svg';
+import ppPhoneFrame from '../assets/images/PetParents/pp_phone_frame.png';
+import ppIntroServicesScreen from '../assets/images/PetParents/pp_intro_services_screen.png';
+import ppMockChat from '../assets/images/PetParents/pp_mock_chat.png';
+import ppMockModify from '../assets/images/PetParents/pp_mock_modify.png';
+import ppMockBuyAdopt from '../assets/images/PetParents/pp_mock_buy_adopt.png';
+import ppMockOfferPet from '../assets/images/PetParents/pp_mock_offer_pet.png';
+import ppGrooming from '../assets/images/Services/pp_grooming.jpg';
+import ppVetCare from '../assets/images/Services/pp_vet_care.jpg';
+import ppPetSitting from '../assets/images/Services/pp_pet_sitting.jpg';
+import ppPetTraining from '../assets/images/Services/pp_pet_training.jpg';
+import ppPetSale from '../assets/images/Services/pp_pet_sale.jpg';
+import ppPetAdoption from '../assets/images/Services/pp_pet_adoption.jpg';
+import ppCheckmark from '../assets/images/PetParents/pp_checkmark.svg';
+import step1Logo from '../assets/images/ServiceProvider/step1_logo.png';
+import googlePlay from '../assets/images/ServiceProvider/google_play.svg';
+import ppAppStoreBadge from '../assets/images/PetParents/pp_app_store_badge.svg';
+import ppStep2ProvidersScreen from '../assets/images/PetParents/pp_step2_providers_screen.png';
+import ppStep4ReviewScreen from '../assets/images/PetParents/pp_step4_review_screen.png';
+import logo from '../assets/images/Logos/Logo.svg';
+import pawfrontMark from '../assets/images/Logos/pawfront_mark.png';
+import ppUnlockPhone from '../assets/images/PetParents/pp_unlock_phone.png';
+
+const heroImages = await optimizeAll({ lines: ppHeroLines, heart: ppHeroHeart, dog: ppHeroDog, gradient: ppHeroGradient, mobileBloom: ppBgBloom, mobileHeart: ppHeart });
+const appImages = await optimizeAll({ phoneFrame: ppPhoneFrame, services: ppIntroServicesScreen, chat: ppMockChat, modify: ppMockModify, buyAdopt: ppMockBuyAdopt, offer: ppMockOfferPet });
+const featuresImages = await optimizeAll({ grooming: ppGrooming, veterinary: ppVetCare, petsitting: ppPetSitting, pettraining: ppPetTraining, petsale: ppPetSale, adoption: ppPetAdoption, checkmark: ppCheckmark });
+const stepsImages = await optimizeAll({ phoneFrame: ppPhoneFrame, step1Logo, googlePlay, appStore: ppAppStoreBadge, providers: ppStep2ProvidersScreen, chat: ppMockChat, review: ppStep4ReviewScreen });
+const unlockImages = await optimizeAll({ logo, mark: pawfrontMark, phone: ppUnlockPhone });
 ---
 
 <BaseLayout>
   <div class="pet-parents-page" data-pet-parents>
-    <Hero />
-    <App />
-    <Features />
-    <Steps />
-    <Unlock />
+    <Hero images={heroImages} />
+    <App images={appImages} />
+    <Features images={featuresImages} />
+    <Steps images={stepsImages} />
+    <Unlock images={unlockImages} />
     <Faqs />
     <ToTopPill />
     <Reveal variant="class" selector="[data-reveal]" className="pp-reveal--visible" threshold={0.1} rootMargin="0px 0px -4% 0px" />
+    <!-- The sections' client scripts, in the order they ran when each
+         section carried its own. -->
+    <script>import '../scripts/Shared/FeatureCardCarousel.js';</script>
+    <script>import '../scripts/PetParents/App.js';</script>
+    <script>import '../scripts/PetParents/Features.js';</script>
+    <script>import '../scripts/Shared/Accordion.js';</script>
+    <script>import '../scripts/Shared/ToTopPill.js';</script>
+    <script>import '../scripts/Shared/Reveal.js';</script>
   </div>
 </BaseLayout>
