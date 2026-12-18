@@ -7,6 +7,7 @@ export default defineConfig({
   // Every route is a folder with an index.html, so /about-us and /about-us/
   // both resolve on static hosts without a rewrite table.
   trailingSlash: 'ignore',
+  output:"static",
   build: { format: 'directory' },
   vite: {
     plugins: [tailwindcss()],

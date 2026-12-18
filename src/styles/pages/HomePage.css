@@ -619,13 +619,19 @@
   /* Scroll runway the wash is scrubbed over. The prototype runs it over 700px
      of an 844px stage (0.85). Half a screen was tried and was too quick: the
      discs filled the screen inside one flick and the motion was never seen.
-     0.8 keeps it readable; the blank beat that used to follow it is handled
-     by the line's shorter lead-in below, not by rushing the wash. */
-  --hm-wash: calc(0.65 * var(--hm-frame));
-  /* How far the section below is pulled back up over the frame, so the
-     handover lands on the frame the wash finishes rather than a screenful
-     later. Zeroed with the wash under reduced motion. */
-  --hm-pull: var(--hm-frame);
+     The beat that used to follow it is closed by --hm-overlap below, not by
+     rushing the wash. */
+  --hm-wash: calc(0.9 * var(--hm-frame));
+  /* How much of the wash the line below runs under. The wash ends by fading
+     the frame out (FADE_MS of its FADE_AT + FADE_MS timeline in Hero.astro:
+     520 of 1120ms, 0.46 of the runway), and the line's stage starts pinning
+     right as that fade begins, so the teal dissolves onto a line that is
+     already sliding in instead of onto an empty screen. */
+  --hm-overlap: calc(0.5 * var(--hm-wash));
+  /* How far the section below is pulled back up over the frame: one frame,
+     so the handover is on screen rather than a screenful later, plus the
+     overlap above. Zeroed with the wash under reduced motion. */
+  --hm-pull: calc(var(--hm-frame) + var(--hm-overlap));
   /* The artwork's design width — discs, mascot and spark are all fractions
      of it, so the cluster scales as one piece. The mock is 390 across on a
      662-tall viewport (0.589 of it), so on anything proportionally shorter
@@ -1068,13 +1074,11 @@
   margin: 0;
   width: max-content;
   white-space: nowrap;
-  /* Most of a viewport of lead, so "are you a" is still scrolled in from the
-     right edge rather than sitting on screen the moment the section arrives,
-     and the opening words get some of the per-letter settle. A full 100vw
-     left the stage a blank grey screen for a stretch of scroll right after
-     the hero's wash; at 65 the first words are already crossing in at the
-     handover. */
-  padding-left: calc(65vw * var(--vfix));
+  /* The stage starts pinning while the hero's teal is still fading out over
+     it (--hm-overlap), so the first ~quarter screen of lead runs under the
+     opaque teal, then "are you a" slides in from the right edge as the teal
+     dissolves, and is well on screen by the time the wash is gone. */
+  padding-left: calc(125vw * var(--vfix));
   /* 101vw, not 100 — the last letter has to clear the left edge completely
      with a hair to spare before the travel budget runs out. */
   padding-right: calc(101vw * var(--vfix));
