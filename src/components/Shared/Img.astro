@@ -1,8 +1,13 @@
 ---
 /**
- * Every <img> on the site: optimized at build by lib/optimize-image.ts
- * (WebP at quality 75; SVGs stay vectors), with the intrinsic width and
- * height written out so the layout never jumps.
+ * Every <img> on the site: optimized at build by lib/optimize-image.ts, with
+ * the intrinsic width and height written out so the layout never jumps.
+ *
+ * Raster images render as <picture>: an AVIF <source> for browsers that take
+ * it, and the WebP <img> as the fallback (Safari 15 and older). The <picture>
+ * is `display: contents` (global.css), so the <img> still lays out as a direct
+ * child of the parent, and every class and attribute passed here lands on the
+ * <img>. SVGs stay a plain <img>.
  *
  * Eager by default: nearly every picture here lives inside a pinned,
  * scroll-scrubbed or transformed stage, where native lazy-loading misjudges
@@ -11,7 +16,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import type { HTMLAttributes } from 'astro/types';
-import { optimizeImage } from '../../lib/optimize-image';
+import { optimizeImage, optimizeImageAvif } from '../../lib/optimize-image';
 
 type Props = Omit<HTMLAttributes<'img'>, 'src' | 'width' | 'height'> & {
   src: ImageMetadata;
@@ -20,8 +25,22 @@ type Props = Omit<HTMLAttributes<'img'>, 'src' | 'width' | 'height'> & {
 
 const { src, alt, loading = 'eager', decoding = 'async', ...rest } = Astro.props;
 const image = await optimizeImage(src);
+const raster = src.format !== 'svg';
+// No AVIF under `astro dev`: the dev server encodes images per request with no
+// cache, and an AVIF takes it 3–4s each (WebP: ~0.1s), which made every page
+// crawl. The build encodes each once, so production always gets the AVIF.
+const avif = raster && !import.meta.env.DEV ? await optimizeImageAvif(src) : null;
 // getImage() suggests loading="lazy"; this component decides that itself.
 const { loading: _loading, decoding: _decoding, ...size } = image.attributes;
 ---
 
-<img src={image.src} alt={alt} {...size} loading={loading} decoding={decoding} {...rest} />
+{
+  raster ? (
+    <picture>
+      {avif && <source srcset={avif.src} type="image/avif" />}
+      <img src={image.src} alt={alt} {...size} loading={loading} decoding={decoding} {...rest} />
+    </picture>
+  ) : (
+    <img src={image.src} alt={alt} {...size} loading={loading} decoding={decoding} {...rest} />
+  )
+}

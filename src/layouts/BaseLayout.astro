@@ -54,7 +54,9 @@ const {
            typed into the Register Interest form (č, ł, ő …) stay in Poppins;
            a subset only downloads when its characters appear.
          - Inter 500: the phone menu rows.
-         - Geist (variable, set at 600): the Home "who" word line. -->
+         - Geist 600: the Home "who" word line and sheet.
+         Inter and Geist are static single-weight cuts of their variable
+         fonts, half the size; re-cut them if another weight is ever used. -->
     <style is:global>
       /* Poppins 400 — latin-ext */
       @font-face {
@@ -166,13 +168,14 @@ const {
         unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
       }
 
-      /* Geist 100-900 — latin */
+      /* Geist 600 — latin (a static cut of the variable font: 600 is the
+         only weight the site draws it at) */
       @font-face {
         font-family: 'Geist';
         font-style: normal;
-        font-weight: 100 900;
+        font-weight: 600;
         font-display: swap;
-        src: url(/fonts/geist-100-900-latin.woff2) format('woff2');
+        src: url(/fonts/geist-600-latin.woff2) format('woff2');
         unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
       }
     </style>

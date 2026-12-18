@@ -34,6 +34,13 @@
     height: auto;
   }
 
+  /* <Img> wraps rasters in <picture> for the AVIF source. `contents` takes
+     the wrapper out of layout, so the <img> still sizes, flexes and
+     positions as a direct child of its parent, as every rule here expects. */
+  picture {
+    display: contents;
+  }
+
   /* As Tailwind's preflight does: [hidden] wins over a component's own
      display, so scripts can hide chips, rows and panels with the attribute. */
   [hidden]:where(:not([hidden='until-found'])) {
