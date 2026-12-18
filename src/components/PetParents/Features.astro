@@ -1,7 +1,6 @@
 ---
 /**
- * "What's Available on Pawfront App". Desktop (Figma 4154:32085): a column of
- * pill tabs beside one card — photo, then name, blurb and bullets.
+ * "What's Available on Pawfront App". Desktop: a tab row over one card.
  * Phone (Figma 3299:387): the tabs and the card become one swipeable strip.
  * The copy for each service is listed once here and feeds both variants,
  * which ship as templates (only the one for the current width is stamped).
@@ -9,29 +8,24 @@
 import FeatureCardCarousel from '../Shared/FeatureCardCarousel.astro';
 import Slide from './FeatureSlide.astro';
 import Card from './FeatureCard.astro';
-// Figma 3724:18544 (and 4154:32125 for grooming). Square sources: each
-// service's `focus` is the vertical object-position that keeps the board's
-// crop of it once the photo is cut to the card's frame.
-import grooming from '../../assets/images/Services/pp_service_grooming.png';
-import veterinary from '../../assets/images/Services/pp_service_vet.png';
-import petsitting from '../../assets/images/Services/pp_service_sitting.png';
-import pettraining from '../../assets/images/Services/pp_service_training.png';
-import petsale from '../../assets/images/Services/pp_service_buy.png';
-import adoption from '../../assets/images/Services/pp_service_adopt.png';
+import grooming from '../../assets/images/Services/pp_grooming.jpg';
+import veterinary from '../../assets/images/Services/pp_vet_care.jpg';
+import petsitting from '../../assets/images/Services/pp_pet_sitting.jpg';
+import pettraining from '../../assets/images/Services/pp_pet_training.jpg';
+import petsale from '../../assets/images/Services/pp_pet_sale.jpg';
+import adoption from '../../assets/images/Services/pp_pet_adoption.jpg';
 
 const services = [
   {
     id: 'grooming',
     image: grooming,
-    focus: '50%',
     name: 'Grooming',
-    description: 'Keep your pet clean, healthy & looking their best with professional grooming services tailored to their needs',
-    features: ['Experienced pet groomers', 'Services for all breeds & coat types', 'Provider driven pricing'],
+    description: 'Book a professional groomer for any grooming need.',
+    features: ['Choose from 18 grooming services', 'Find groomers who specialise in your breed', 'Book a time that suits you and your pet'],
   },
   {
     id: 'veterinary',
     image: veterinary,
-    focus: '0%',
     name: 'Veterinary Care',
     description: "Get expert medical care to support your pet's overall health.",
     features: ['Book a vet consultation whenever your pet needs one', 'Licensed vets, checked by Pawfront', 'Home visits, where the vet offers them'],
@@ -39,7 +33,6 @@ const services = [
   {
     id: 'petsitting',
     image: petsitting,
-    focus: '28%',
     name: 'Pet Sitting',
     description: "Leave your pet in good hands, whether you're at work or on holiday.",
     features: ['Day Care for up to 12 hours', "Night Stay for when you're away overnight", "At the sitter's home, or in yours"],
@@ -47,7 +40,6 @@ const services = [
   {
     id: 'pettraining',
     image: pettraining,
-    focus: '42%',
     name: 'Pet Training',
     description: 'Help your pet learn good habits with a professional trainer.',
     features: ['Meet the trainer before you book', "Lessons tailored to your pet's needs", 'Book private sessions with a local trainer'],
@@ -55,7 +47,6 @@ const services = [
   {
     id: 'petsale',
     image: petsale,
-    focus: '0%',
     name: 'Buy a Pet',
     description: 'Find the breed you want, from licensed shops.',
     features: ['Rare and popular breeds', "Check out each pet's profile and health history", 'Meet the pet and seller to find the right match'],
@@ -64,7 +55,6 @@ const services = [
   {
     id: 'adoption',
     image: adoption,
-    focus: '51%',
     name: 'Adopt a Pet',
     description: 'Adopt your next pet from a shelter near you.',
     features: ["Read each pet's story and personality", 'Visit them before you decide', 'Know the adoption terms before you commit'],
@@ -94,24 +84,20 @@ const services = [
   </template>
 
   <template data-bp="desktop">
-    <div class="pp-features__body">
-      <div class="pp-features__tabs pp-reveal" data-reveal style="--reveal-delay: 60ms">
-        {
-          services.map((service, index) => (
-            <button
-              type="button"
-              class:list={['pp-features__tab', { 'pp-features__tab--active': index === 0 }]}
-              data-feature-tab={service.id}
-            >
-              {service.name}
-            </button>
-          ))
-        }
-      </div>
-      <div class="pp-features__cards">
-        {services.map((service, index) => <Card {...service} active={index === 0} />)}
-      </div>
+    <div class="pp-features__tabs pp-reveal" data-reveal style="--reveal-delay: 60ms">
+      {
+        services.map((service, index) => (
+          <button
+            type="button"
+            class:list={['pp-features__tab', { 'pp-features__tab--active': index === 0 }]}
+            data-feature-tab={service.id}
+          >
+            {service.name}
+          </button>
+        ))
+      }
     </div>
+    {services.map((service, index) => <Card {...service} active={index === 0} />)}
   </template>
 </section>
 
