@@ -2,19 +2,18 @@
 /**
  * "Are you a business or freelancer?" banner — two crops of the same board:
  * the wide desktop strip and Figma 3247:12506's 390 × 844 portrait for phones.
- * <picture> so only the matching one loads.
+ * Img's `mobile` puts both in one <picture>, so only the matching one loads.
  */
-import { optimizeImage } from '../../lib/optimize-image';
 import Img from '../Shared/Img.astro';
 import banner from '../../assets/images/image 552.png';
 import bannerMobile from '../../assets/images/ServiceProvider/are_you_mobile.jpg';
-
-const mobile = await optimizeImage(bannerMobile);
 ---
 
 <section class="sp__are-you">
-  <picture>
-    <source media="(max-width: 768px)" srcset={mobile.src} />
-    <Img src={banner} alt="Are you a business or freelancer? Pawfront Provider is for you." class="sp__are-you-img" />
-  </picture>
+  <Img
+    src={banner}
+    mobile={bannerMobile}
+    alt="Are you a business or freelancer? Pawfront Provider is for you."
+    class="sp__are-you-img"
+  />
 </section>

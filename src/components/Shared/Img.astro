@@ -9,6 +9,13 @@
  * child of the parent, and every class and attribute passed here lands on the
  * <img>. SVGs stay a plain <img>.
  *
+ * `mobile` is a different crop for phones (≤ 768px). It goes in THIS
+ * <picture>, never in a <picture> wrapped around <Img>: a browser only reads
+ * the sources of an <img>'s own parent <picture>, so an outer one's phone
+ * source would be ignored and phones would get the desktop crop. Order is
+ * phone AVIF, phone WebP, AVIF, then the <img>: the first source whose media
+ * and type both match wins.
+ *
  * Eager by default: nearly every picture here lives inside a pinned,
  * scroll-scrubbed or transformed stage, where native lazy-loading misjudges
  * visibility and lets a card slide in blank. Pass loading="lazy" for plain,
@@ -21,22 +28,34 @@ import { optimizeImage, optimizeImageAvif } from '../../lib/optimize-image';
 type Props = Omit<HTMLAttributes<'img'>, 'src' | 'width' | 'height'> & {
   src: ImageMetadata;
   alt: string;
+  /** The crop phones get instead of `src`. */
+  mobile?: ImageMetadata | null;
+  /** Class for the <picture> itself. */
+  pictureClass?: string;
 };
 
-const { src, alt, loading = 'eager', decoding = 'async', ...rest } = Astro.props;
-const image = await optimizeImage(src);
+const PHONE = '(max-width: 768px)';
+
+const { src, alt, mobile, pictureClass, loading = 'eager', decoding = 'async', ...rest } = Astro.props;
 const raster = src.format !== 'svg';
 // No AVIF under `astro dev`: the dev server encodes images per request with no
 // cache, and an AVIF takes it 3–4s each (WebP: ~0.1s), which made every page
 // crawl. The build encodes each once, so production always gets the AVIF.
-const avif = raster && !import.meta.env.DEV ? await optimizeImageAvif(src) : null;
+const withAvif = !import.meta.env.DEV;
+
+const image = await optimizeImage(src);
+const avif = raster && withAvif ? await optimizeImageAvif(src) : null;
+const phone = mobile ? await optimizeImage(mobile) : null;
+const phoneAvif = mobile && mobile.format !== 'svg' && withAvif ? await optimizeImageAvif(mobile) : null;
 // getImage() suggests loading="lazy"; this component decides that itself.
 const { loading: _loading, decoding: _decoding, ...size } = image.attributes;
 ---
 
 {
-  raster ? (
-    <picture>
+  raster || phone ? (
+    <picture class={pictureClass}>
+      {phoneAvif && <source media={PHONE} srcset={phoneAvif.src} type="image/avif" />}
+      {phone && <source media={PHONE} srcset={phone.src} />}
       {avif && <source srcset={avif.src} type="image/avif" />}
       <img src={image.src} alt={alt} {...size} loading={loading} decoding={decoding} {...rest} />
     </picture>

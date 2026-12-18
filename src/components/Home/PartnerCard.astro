@@ -2,10 +2,9 @@
 /**
  * One partner card (Figma 3496:12338): a full-bleed photograph with the copy
  * over its backdrop. `tint` is the photo's own backdrop colour, shown while it
- * decodes. A `mobilePhoto` swaps the picture on phones via <picture>.
+ * decodes. A `mobilePhoto` swaps the picture on phones (Img's `mobile`).
  */
 import type { ImageMetadata } from 'astro';
-import { optimizeImage } from '../../lib/optimize-image';
 import Img from '../Shared/Img.astro';
 
 interface Props {
@@ -18,14 +17,10 @@ interface Props {
 }
 
 const { id, title, desc, tint, photo, mobilePhoto } = Astro.props;
-const mobile = mobilePhoto ? await optimizeImage(mobilePhoto) : null;
 ---
 
 <div class={`psec__card psec__card--${id}`} style={`--psec-tint: ${tint}`}>
-  <picture class="psec__picture">
-    {mobile && <source media="(max-width: 768px)" srcset={mobile.src} />}
-    <Img src={photo} alt="" class="psec__photo" aria-hidden="true" />
-  </picture>
+  <Img src={photo} mobile={mobilePhoto} alt="" class="psec__photo" pictureClass="psec__picture" aria-hidden="true" />
   <div class="psec__card-text">
     <h3 class="psec__card-title">{title}</h3>
     <p class="psec__card-desc">{desc}</p>
