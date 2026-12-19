@@ -1,5 +1,6 @@
 import { createBreakpointSwap } from '../../lib/breakpoint-swap.js';
 import { PHONE_PAN_TUNE, initPinnedPan } from '../../lib/pinned-pan.js';
+import { scrollDriven } from '../../lib/scroll-driven.js';
 
 /**
  * Roles, desktop: the header and card row pin for an extended scroll while
@@ -130,6 +131,17 @@ function initRolesArc(track) {
   }
   window.addEventListener('resize', fit);
 
+  // Where the browser has scroll-driven animations the rise is CSS ("The
+  // arc, scrubbed by the scroll itself" in HomePage.css); only the fit above
+  // is left to do here.
+  if (scrollDriven) {
+    return () => {
+      if (fitObserver) fitObserver.disconnect();
+      window.removeEventListener('resize', fit);
+      if (stage) stage.style.removeProperty('--roles-fit');
+    };
+  }
+
   const loop = () => {
     update();
     raf = requestAnimationFrame(loop);
@@ -145,10 +157,10 @@ function initRolesArc(track) {
 
 }
 
-/* Why JS: desktop raises each card into its arc on its own staggered,
-   lag-smoothed scroll window and fits the arc to short screens; phones pan a
-   pinned row (lib/pinned-pan.js). The card order differs per breakpoint, so
-   both variants are templates. */
+/* Desktop raises each card into its arc on its own staggered scroll window
+   (CSS where the browser can scrub it, else the loop above, lag-smoothed) and
+   fits the arc to short screens; phones pan a pinned row (lib/pinned-pan.js).
+   The card order differs per breakpoint, so both variants are templates. */
 document.querySelectorAll('[data-roles]').forEach((section) => {
   const swap = createBreakpointSwap(section);
   let variant = null;

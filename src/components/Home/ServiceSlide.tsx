@@ -16,14 +16,15 @@ interface Props {
 }
 
 /**
- * One card of the desktop services deck. The rAF loop in Services.astro
- * writes each slide's position; the
- * inline z-index only sets stacking (later cards ride over earlier ones).
+ * One card of the desktop services deck. Its position follows the scroll —
+ * CSS where the browser has scroll-driven animations (reading --i), the
+ * script in Services.js elsewhere. The inline z-index only sets stacking
+ * (later cards ride over earlier ones).
  */
 export default function ServiceSlide({ index, title, body, image, mobileImage, color, scrim, arrow, scrollArrow }: Props) {
   const position = index === 0 ? 'services-card__slide--active' : 'services-card__slide--after';
   return (
-    <div className={`services-card__slide ${position}`} style={css(`z-index: ${index + 1}`)} data-service-slide="">
+    <div className={`services-card__slide ${position}`} style={css(`z-index: ${index + 1}; --i: ${index}`)} data-service-slide="">
       {/* Desktop treatment: full-bleed photo with text overlay */}
       <div className="services-card__desktop">
         <Img src={image} alt={title} className="services-card__bg" draggable="false" />

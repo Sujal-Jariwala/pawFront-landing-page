@@ -927,6 +927,109 @@
   .hero-mobile__cta { animation: none; }
 }
 
+/* ── the wash, scrubbed by the scroll itself ─────────────
+   The frame pins for --hm-wash and the wash plays across exactly that
+   stretch. The section is --hm-frame + --hm-wash tall (1.9 frames), so the
+   pin runs from exit-crossing 0% (its top at the screen's top) to
+   0.9 / 1.9 = 47.368% of exit-crossing — independent of the screen size.
+   Inside that runway each track keeps the prototype's 1120ms timeline:
+   a track at a–b ms runs over exit-crossing (a/1120 × 47.368%) to
+   (b/1120 × 47.368%).
+
+   The browser runs this off the main thread, so the pinned frame and the
+   motion inside it can never drift a frame apart the way a scripted
+   transform does. Browsers without scroll-driven animations get the same
+   timeline from Hero.js instead. Each entry animation is listed last so it
+   still wins while it plays; once it has run, the wash owns the property. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-mobile {
+      view-timeline: --hm block;
+      /* The scale at which the smallest disc — painted on top — still
+         reaches the frame's top corners. Ellipse containment, as Hero.js
+         measures it: hypot(Δx / rx, Δy / ry) from the disc's centre, with
+         the disc's own Figma proportions (271 × 274 at 0.09744 --hm-s below
+         the frame's bottom edge). tan(atan2(a, b)) is a / b as a plain
+         number, which calc() cannot divide its way to on its own. The
+         larger discs sit lower and wider, so they always need less. */
+      --hm-grow: calc(1.02 * hypot(
+        tan(atan2(calc(100vw * var(--vfix)), calc(0.69487 * var(--hm-s)))),
+        tan(atan2(calc(2 * var(--hm-frame) - 0.50768 * var(--hm-s)), calc(0.70256 * var(--hm-s))))
+      ));
+      animation: hm-wash-ground linear both, hm-wash-clear linear forwards, hm-wash-gone linear forwards;
+      animation-timeline: --hm, --hm, --hm;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55), cubic-bezier(0.4, 0, 0.2, 1), linear;
+      animation-range:
+        exit-crossing 0% exit-crossing 10.996%,
+        exit-crossing 25.376% exit-crossing 47.368%,
+        exit-crossing 47% exit-crossing 47.368%;
+    }
+    .hero-mobile__frame {
+      animation: hm-wash-out linear forwards;
+      animation-timeline: --hm;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      animation-range: exit-crossing 25.376% exit-crossing 47.368%;
+    }
+    /* Lifted over the copy as soon as the wash starts, so the growing teal
+       swallows the text instead of sliding under it. */
+    .hero-mobile__art {
+      animation: hm-wash-lift linear both;
+      animation-timeline: --hm;
+      animation-range: exit-crossing 0% exit-crossing 0.1%;
+    }
+    .hero-mobile__disc {
+      animation: hm-wash-grow both, hm-disc-in 900ms var(--ease-out-expo) backwards;
+      animation-timeline: --hm, auto;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55), var(--ease-out-expo);
+      animation-range: exit-crossing 0% exit-crossing 38.064%, normal;
+    }
+    .hero-mobile__disc--1 { animation-delay: 0s, 80ms; }
+    .hero-mobile__disc--2 { animation-delay: 0s, 170ms; }
+    /* The two lighter rings converge on the brand teal, so what ends up
+       covering the frame is one flat colour and not a bullseye. */
+    .hero-mobile__disc--3,
+    .hero-mobile__disc--4 {
+      animation: hm-wash-grow both, hm-wash-tint both, hm-disc-in 900ms var(--ease-out-expo) backwards;
+      animation-timeline: --hm, --hm, auto;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55), cubic-bezier(0.33, 1, 0.68, 1), var(--ease-out-expo);
+      animation-range:
+        exit-crossing 0% exit-crossing 38.064%,
+        exit-crossing 7.613% exit-crossing 29.605%,
+        normal;
+    }
+    .hero-mobile__disc--3 { --hm-tint: #23adab; animation-delay: 0s, 0s, 260ms; }
+    .hero-mobile__disc--4 { --hm-tint: #5cc0be; animation-delay: 0s, 0s, 350ms; }
+    .hero-mobile__mascot-img {
+      animation: hm-wash-out both, hm-dog-in 1000ms var(--ease-spring) 330ms backwards;
+      animation-timeline: --hm, auto;
+      animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35), var(--ease-spring);
+      animation-delay: 0s, 330ms;
+      animation-range: exit-crossing 0% exit-crossing 15.226%, normal;
+    }
+    .hero-mobile__spark {
+      animation: hm-wash-out both, hm-spark-in 620ms var(--ease-spring) 900ms backwards;
+      animation-timeline: --hm, auto;
+      animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35), var(--ease-spring);
+      animation-delay: 0s, 900ms;
+      animation-range: exit-crossing 0% exit-crossing 10.996%, normal;
+    }
+  }
+}
+
+@keyframes hm-wash-grow   { from { scale: 1; } to { scale: var(--hm-grow); } }
+@keyframes hm-wash-tint   { from { background-color: var(--hm-tint); } to { background-color: #1ea7a5; } }
+@keyframes hm-wash-out    { from { opacity: 1; } to { opacity: 0; } }
+@keyframes hm-wash-lift   { from { z-index: 1; } to { z-index: 3; } }
+/* The section carries the same two colours, so the strip iOS' collapsing
+   toolbar opens up under the pinned frame never flashes white. It fades to
+   transparent rather than to another colour, so the line's stage shows
+   through it. */
+@keyframes hm-wash-ground { from { background-color: #ffffff; } to { background-color: #1ea7a5; } }
+@keyframes hm-wash-clear  { from { background-color: #1ea7a5; } to { background-color: rgba(30, 167, 165, 0); } }
+/* Fully transparent by now, so dropping it out is invisible — and it takes
+   the section out of hit-testing over the line it overlaps. */
+@keyframes hm-wash-gone   { to { visibility: hidden; } }
+
 @media (max-width: 768px) {
   .hero-wrapper { display: none; }
   .hero-mobile  { display: block; }
@@ -1337,6 +1440,23 @@
    The word-wheel effect drives the highlight continuously instead, so a soft
    stop between words reads fine. */
 
+/* The sheet's geometry, shared by its layout and by the scroll timelines
+   that animate it and the word wheel above it (which is why they live on
+   the page rather than on .who-main-wrap: the wheel is its sibling).
+   --who-top   where the card pins: under the navbar, which shrinks at 768
+               and 480.
+   --who-hold  pinned scroll after the card arrives (80vh; 50vh ≤1024).
+   --who-rise  scroll from the card's top edge entering at the bottom of
+               the screen to it pinning: the layers' rise.
+   --who-pin   the pinned hold itself, in scroll: the wrap's height less
+               the card's. */
+[data-home] {
+  --who-top: 80px;
+  --who-hold: calc(80vh * var(--vfix));
+  --who-rise: calc(100 * var(--svh) * var(--vfix) - var(--who-top));
+  --who-pin: calc(100vh * var(--vfix) + var(--who-hold) - var(--who-rise));
+}
+
 .who-main-wrap {
   /* Container for the sticky section: 100vh for the card itself plus 80vh
      of pinned "hold" scroll during which the text highlights sweep
@@ -1344,7 +1464,7 @@
      to get through; the text no longer fades in, so the hold is only the
      two sweeps. */
   position: relative;
-  height: calc(calc(100vh * var(--vfix)) + calc(80vh * var(--vfix)));
+  height: calc(calc(100vh * var(--vfix)) + var(--who-hold));
 }
 
 .who-main {
@@ -1353,9 +1473,10 @@
      edge and clipped its rounded corners before the stack ever fully
      showed. */
   position: sticky;
-  top: 80px;
+  top: var(--who-top);
   width: calc(100% + 4rem);
-  height: calc(calc(calc(100 * var(--svh)) * var(--vfix)) - 80px);
+  height: calc(100vh - var(--who-top));
+  height: calc(calc(calc(100 * var(--svh)) * var(--vfix)) - var(--who-top));
   margin: 0 -2rem 0;
   z-index: 2;
   box-sizing: border-box;
@@ -1428,6 +1549,112 @@
     display: grid;
     place-items: center;
   }
+}
+
+/* ── Word wheel and sheet, scrubbed by the scroll itself ──────────────────
+   Where the browser has scroll-driven animations, all of this is CSS and
+   WhoWheel.js / WhoSheet.js stand down (the wheel's glide excepted, which
+   steers the wheel input and isn't an animation). The browser runs it in
+   step with the scroll, so the pinned card and its layers can't drift a
+   frame apart.
+
+   Every timeline here hangs off a wrapper that never sticks. A view
+   timeline on a sticky element spreads its progress over the whole pinned
+   stretch — it keeps advancing while the element sits still — so the stick
+   points are worked into the ranges instead, from the same custom
+   properties the layout is built from. */
+@supports (animation-timeline: view()) {
+  /* The wheel fades on the sheet's timeline, and the wheel is the sheet's
+     sibling: hoist the name to their common parent. */
+  [data-home] { timeline-scope: --who-sheet; }
+  .who-header-wrap { view-timeline: --who-wheel block; }
+  .who-main-wrap { view-timeline: --who-sheet block; }
+
+  /* The red band. Each word's gradient box is one screen tall and has to
+     sit at the top of the screen wherever the word is (what
+     background-attachment: fixed would do, if iOS did it), so it slides by
+     the word's distance from the top of the screen. That distance falls
+     1:1 with the scroll until the word column pins — (--count − 1) lines
+     above the top, once the last word reaches the band — and then holds.
+     --d is the word's offset inside the wrap: the column's top padding plus
+     --i lines. */
+  .who-header ul li {
+    --d: calc(var(--start) + (var(--i) - 0.5) * var(--who-lh));
+    animation: who-wheel-band linear both;
+    animation-timeline: --who-wheel;
+    animation-range: cover 0px cover calc(100vh * var(--vfix) + (var(--count) - 1) * var(--who-lh));
+  }
+
+  /* The wheel fades out over the last 30% of the sheet's rise, so its last
+     word doesn't show through the strip above the sheet; the cue goes in
+     the first 12%, before the sheet's top edge reaches it. */
+  .who-header {
+    animation: who-fade-out linear both;
+    animation-timeline: --who-sheet;
+    animation-range: cover calc(0.7 * var(--who-rise)) cover var(--who-rise);
+  }
+  .who-scroll--wheel {
+    animation: who-fade-out linear both;
+    animation-timeline: --who-sheet;
+    animation-range: cover 0px cover calc(0.12 * var(--who-rise));
+  }
+
+  /* The three layers rise over the card's own approach and land as it pins.
+     The script ran them on a spring chain — teal chasing the scroll, yellow
+     chasing teal, white chasing yellow. A spring can't be written as a
+     keyframe, so the chain is drawn as a stagger: teal tracks the scroll
+     exactly, yellow and white set off later and catch up, so the chain is
+     stretched as it comes in and closes up as the card pins. None of them
+     ever runs ahead of the scroll, as no link of a chain would. --rise is
+     130% of the card in each layer's own height. */
+  .who-main__layer {
+    animation: who-sheet-rise linear both;
+    animation-timeline: --who-sheet;
+    animation-range: cover 0px cover var(--who-rise);
+  }
+  .who-main__layer--teal   { --rise: 130%; }
+  .who-main__layer--yellow { --rise: 133.731%; animation-range-start: cover calc(0.08 * var(--who-rise)); }
+  .who-main__layer--white  { --rise: 140.404%; animation-range-start: cover calc(0.16 * var(--who-rise)); }
+  @media (prefers-reduced-motion: reduce) {
+    .who-main__layer { animation-range-start: cover 0px; }
+  }
+
+  /* While pinned, "Pawfront" fills yellow and then "pet world" teal: 2–38%
+     and 44–80% of the hold, which leaves a beat fully coloured before the
+     card lets go. */
+  .who-hl-accent {
+    animation: who-hl-fill linear both;
+    animation-timeline: --who-sheet;
+    animation-range:
+      cover calc(var(--who-rise) + 0.02 * var(--who-pin))
+      cover calc(var(--who-rise) + 0.38 * var(--who-pin));
+  }
+  .who-hl-teal {
+    animation: who-hl-fill-teal linear both;
+    animation-timeline: --who-sheet;
+    animation-range:
+      cover calc(var(--who-rise) + 0.44 * var(--who-pin))
+      cover calc(var(--who-rise) + 0.8 * var(--who-pin));
+  }
+}
+
+@keyframes who-wheel-band {
+  from { background-position-y: calc(-100vh * var(--vfix) - var(--d)); }
+  to   { background-position-y: calc((var(--count) - 1) * var(--who-lh) - var(--d)); }
+}
+@keyframes who-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes who-sheet-rise {
+  from { transform: translate3d(0, var(--rise), 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+@keyframes who-hl-fill { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+/* The text turns white once the teal is halfway under it, as the script's
+   .is-on did. */
+@keyframes who-hl-fill-teal {
+  from   { background-size: 0% 100%; color: #000; }
+  49.99% { color: #000; }
+  50%    { color: #fff; }
+  to     { background-size: 100% 100%; color: #fff; }
 }
 
 .who-main section {
@@ -1561,7 +1788,7 @@
      highlight sweeps are fractions of the hold, so they simply run faster;
      the 80vh left the finished card sitting still for most of a screen of
      thumb. Desktop keeps the longer hold. */
-  .who-main-wrap { height: calc(calc(100vh * var(--vfix)) + calc(50vh * var(--vfix))); }
+  [data-home] { --who-hold: calc(50vh * var(--vfix)); }
 }
 
 /* Tablets (the word wheel's narrowest range). The wrap is two screens tall so
@@ -1586,14 +1813,14 @@
 @media (max-width: 768px) {
   /* Navbar drops to 60px at this breakpoint — match the pin offset so the
      card still clears it instead of pinning at the old 80px gap. */
-  .who-main { top: 60px; height: calc(100vh - 60px); height: calc(calc(100 * var(--svh)) - 60px); }
+  [data-home] { --who-top: 60px; }
   .who-main section p { font-size: 38px; letter-spacing: -1.4px; max-width: 560px; }
   .who-main section { gap: 72px; }
 }
 
 @media (max-width: 480px) {
   /* Navbar drops to 56px at this breakpoint. */
-  .who-main { top: 56px; height: calc(100vh - 56px); height: calc(calc(100 * var(--svh)) - 56px); }
+  [data-home] { --who-top: 56px; }
   .who-main section p { font-size: 30px; letter-spacing: -1px; max-width: 380px; }
   .who-main section { gap: 57px; }
 }
@@ -2093,6 +2320,62 @@
   .services-card__mobile-panel { padding: 20px 16px 16px; }
 }
 
+/* ── The deck, scrubbed by the scroll itself ─────────────────────────────
+   Desktop and tablet. The section is a screen of runway per card and pins
+   its stage; the cards ride over each other with the scroll. Where the
+   browser has scroll-driven animations this is all CSS, run in step with
+   the scroll; Services.js then only marks which card is current (that
+   starts the photo's 1.4s settle, a time-based transition the scroll can't
+   scrub). Browsers without them get the whole deck from Services.js.
+
+   The timeline is the section's, never the sticky stage's: a sticky
+   element's view timeline keeps advancing through its pin. --svc-n is the
+   number of slides in Services.tsx; the keyframe stop where the first card
+   lands (1 / screens) is written for five. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 769px) {
+    .services-section {
+      --svc-n: 5;
+      /* Screens of runway: one for the first card, then a screen per card
+         (0.55 of one on a tablet, where a full screen per card was most of a
+         screen of thumb each). */
+      --svc-per-card: 1;
+      height: calc((1 + (var(--svc-n) - 1) * var(--svc-per-card)) * 100vh);
+      view-timeline: --svc block;
+    }
+    /* From the section's top edge coming up the screen to its bottom edge
+       reaching the bottom of it: the first card slides in from one step to
+       the right as the section arrives, then the train runs a step per
+       screen while pinned. A step is the card plus the gap between cards
+       (24px at the 1440 design width, 16px at least). */
+    .services-card__slide {
+      --svc-step: calc(100% + max(16px, 100vw * 24 / 1440));
+      animation: svc-deck linear both;
+      animation-timeline: --svc;
+      animation-range: entry 0% exit 0%;
+    }
+  }
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .services-section { --svc-per-card: 0.55; }
+    .services-card__slide { animation-name: svc-deck-tablet; }
+  }
+}
+
+/* Slide i sits (i − t) steps across, where t is the deck's position: −1 as
+   the section arrives, 0 once it pins, n − 1 at the end. */
+@keyframes svc-deck {
+  from { transform: translate3d(calc((var(--i) + 1) * var(--svc-step)), 0, 0); }
+  20%  { transform: translate3d(calc(var(--i) * var(--svc-step)), 0, 0); }
+  to   { transform: translate3d(calc((var(--i) - var(--svc-n) + 1) * var(--svc-step)), 0, 0); }
+}
+/* The same, on the tablet's shorter runway: the arrival is one screen of
+   1 + 4 × 0.55 = 3.2. */
+@keyframes svc-deck-tablet {
+  from   { transform: translate3d(calc((var(--i) + 1) * var(--svc-step)), 0, 0); }
+  31.25% { transform: translate3d(calc(var(--i) * var(--svc-step)), 0, 0); }
+  to     { transform: translate3d(calc((var(--i) - var(--svc-n) + 1) * var(--svc-step)), 0, 0); }
+}
+
 /* ══════════════════════════════════════════════════════
    Services — phone treatment (Figma node 3197:260)
 
@@ -2448,6 +2731,85 @@
   .who-scroll--spanel { display: none; }
 }
 
+/* ── The phone pan, scrubbed by the scroll itself ────────────────────────
+   Services and Roles on a phone: the stage pins, the row pans sideways, and
+   each card rises (righting its tilt) as it crosses the right edge, then
+   lifts as it passes the focus mark. Where the browser has scroll-driven
+   animations, lib/pinned-pan.js only measures and marks the elements up
+   (data-pan-*); everything that moves is here, run in step with the scroll.
+
+   pinned-pan.js publishes each card's windows as scroll offsets from the
+   track's top reaching the top of the screen (exit-crossing 0%), with the
+   values at either end:
+     --pr-*  the rise, 0 (dropped, tilted, small) → 1 (in its slot)
+     --pu-*  the lift building up as the card nears the focus mark
+     --pd-*  …and falling away past it, added on top
+   The deal-in when the section arrives (data-pan-in) is time-based: the
+   cards fade in on a stagger, and any card already part-risen finishes the
+   rise it had. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-pan-track] { view-timeline: --pan block; }
+
+    [data-pan-row] {
+      animation: pan-row linear both;
+      animation-timeline: --pan;
+      animation-range: exit-crossing 0px exit-crossing var(--pan-end);
+    }
+
+    [data-pan-card] {
+      animation: pan-rise linear both, pan-lift-up linear both, pan-lift-down linear both;
+      animation-composition: replace, replace, add;
+      animation-timeline: --pan, --pan, --pan;
+      animation-range:
+        exit-crossing var(--pr-a) exit-crossing var(--pr-b),
+        exit-crossing var(--pu-a) exit-crossing var(--pu-b),
+        exit-crossing var(--pd-a) exit-crossing var(--pd-b);
+    }
+    [data-pan-in] [data-pan-card] {
+      animation:
+        pan-rise linear both, pan-lift-up linear both, pan-lift-down linear both,
+        pan-deal 0.82s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) both;
+      animation-delay: 0s, 0s, 0s, calc(0.36s + var(--pan-i) * 0.09s);
+      animation-composition: replace, replace, add, add;
+      animation-timeline: --pan, --pan, --pan, auto;
+      animation-range:
+        exit-crossing var(--pr-a) exit-crossing var(--pr-b),
+        exit-crossing var(--pu-a) exit-crossing var(--pu-b),
+        exit-crossing var(--pd-a) exit-crossing var(--pd-b),
+        normal;
+    }
+  }
+}
+
+@keyframes pan-row {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(calc(-1 * var(--pan-shift)), 0, 0); }
+}
+@keyframes pan-rise {
+  from {
+    transform: translate3d(0, calc((1 - var(--pr-0)) * var(--pan-rise)), 0)
+      rotate(calc((1 - var(--pr-0)) * var(--pan-tilt))) scale(calc(0.945 + 0.055 * var(--pr-0)));
+  }
+  to {
+    transform: translate3d(0, calc((1 - var(--pr-1)) * var(--pan-rise)), 0)
+      rotate(calc((1 - var(--pr-1)) * var(--pan-tilt))) scale(calc(0.945 + 0.055 * var(--pr-1)));
+  }
+}
+@keyframes pan-lift-up {
+  from { translate: 0 calc(-1 * var(--pu-0) * var(--pan-lift)); }
+  to   { translate: 0 calc(-1 * var(--pu-1) * var(--pan-lift)); }
+}
+@keyframes pan-lift-down {
+  from { translate: 0 calc(var(--pd-0) * var(--pan-lift)); }
+  to   { translate: 0 calc(var(--pd-1) * var(--pan-lift)); }
+}
+/* Added to the card's resting opacity (0) and position. */
+@keyframes pan-deal {
+  from { opacity: 0; translate: 0 calc(var(--pg) * var(--pan-rise)); }
+  to   { opacity: 1; translate: 0 0; }
+}
+
 /* ══════════════════════════════════════════════════════
    Roles Section — "Find Your Place in Pawfront"
    ══════════════════════════════════════════════════════ */
@@ -2459,14 +2821,17 @@
    continuing to scroll. */
 .roles__track {
   position: relative;
-  height: calc(220vh * var(--vfix));
+  /* Named so the arc's scroll timeline can read it (see "the arc, scrubbed
+     by the scroll itself" below). */
+  --roles-h: calc(220vh * var(--vfix));
+  height: var(--roles-h);
 }
 
 /* Tablets: 170vh instead of 220. The arc's staggered rise is a function of
    the track's progress, so it plays through in full, just over less thumb.
    (Phones replace this runway outright further down.) */
 @media (min-width: 769px) and (max-width: 1024px) {
-  .roles__track { height: calc(170vh * var(--vfix)); }
+  .roles__track { --roles-h: calc(170vh * var(--vfix)); }
 }
 
 .roles {
@@ -2544,7 +2909,10 @@
   /* Figma 3670:12440: the middle cards sit 152px under the "For every
      Profession" line (32px of it is the header's padding), so the outer
      cards, risen their 174px, top out level with the line itself. */
-  padding: 120px 20px 0;
+  /* The room above the cards they rise into; the arc offsets are drawn
+     against 120 and shrink with it at the narrower breakpoints. */
+  --arc-pad: 120px;
+  padding: var(--arc-pad) 20px 0;
   flex-wrap: nowrap;
   width: 100%;
   box-sizing: border-box;
@@ -2600,21 +2968,63 @@
 }
 
 @media (max-width: 1400px) {
-  .roles__arc { gap: 18px; padding: 107px 20px 0; }
+  .roles__arc { gap: 18px; --arc-pad: 107px; padding: var(--arc-pad) 20px 0; }
   .roles__card { width: 180px; height: 270px; }
 }
 
 @media (max-width: 1100px) {
-  .roles__arc { gap: 12px; padding: 88px 16px 0; }
+  .roles__arc { gap: 12px; --arc-pad: 88px; padding: var(--arc-pad) 16px 0; }
   .roles__card { width: 155px; height: 232px; }
 }
 
 @media (max-width: 900px) {
   .roles__heading { font-size: 36px; }
   .roles__built-for { font-size: 20px; }
-  .roles__arc { gap: 10px; padding: 76px 14px 0; }
+  .roles__arc { gap: 10px; --arc-pad: 76px; padding: var(--arc-pad) 14px 0; }
   .roles__card { width: 140px; height: 210px; }
 }
+
+/* ── The arc, scrubbed by the scroll itself ──────────────────────────────
+   Desktop and tablet. The header and the row pin while each card, left to
+   right, rises into its place on the arc: on its own window of the track's
+   progress, starting 0.15 after the card before it and taking 0.25, eased
+   out. A card is hidden until its window opens, then simply there — no
+   fade. Progress runs from half a screen before the pin (so the first card
+   is already rising as the section settles) to the track's end.
+
+   In cover offsets (0 = the track's top at the bottom of the screen) that
+   is 50vh → --roles-h, so card i's window is
+   50vh + (0.15 i … 0.15 i + 0.25) × (--roles-h − 50vh).
+
+   Where the browser has scroll-driven animations this is all CSS and
+   Roles.js only fits the arc to short screens (--roles-fit, on resize).
+   Each card's height on the arc is its Figma offset (--arc, inline) scaled
+   with the room the arc leaves above the cards (--arc-pad, drawn at 120). */
+@supports (animation-timeline: view()) {
+  @media (min-width: 769px) {
+    .roles__track { view-timeline: --roles block; }
+    .roles__card[data-arc-offset] {
+      --arc-y: calc(-1 * var(--arc) * var(--arc-pad) / 120);
+      --roles-run: calc(var(--roles-h) - 50vh * var(--vfix));
+      animation: roles-rise both, roles-there linear forwards;
+      animation-timeline: --roles, --roles;
+      /* easeOutCubic */
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear;
+      animation-range:
+        cover calc(50vh * var(--vfix) + 0.15 * var(--i) * var(--roles-run))
+          cover calc(50vh * var(--vfix) + (0.15 * var(--i) + 0.25) * var(--roles-run)),
+        cover calc(50vh * var(--vfix) + 0.15 * var(--i) * var(--roles-run))
+          cover calc(50vh * var(--vfix) + (0.15 * var(--i) + 0.25) * var(--roles-run));
+    }
+  }
+}
+
+@keyframes roles-rise {
+  from { transform: translateY(calc(var(--arc-y) + 35vh * var(--vfix))); }
+  to   { transform: translateY(var(--arc-y)); }
+}
+/* Overrides the inline opacity: 0 from the moment the window opens. */
+@keyframes roles-there { from, to { opacity: 1; } }
 
 /* ══════════════════════════════════════════════════════
    Roles — Mobile
@@ -3368,6 +3778,98 @@
 @media (max-width: 480px) {
   .psec__heading { font-size: 25px; }
 }
+
+/* ── Entry and exit, scrubbed by the scroll itself ───────────────────────
+   Each element rises in from below as its top edge comes up the screen and
+   lifts back out through the top as its bottom edge leaves — scroll back up
+   and it all plays in reverse. Where the browser has scroll-driven
+   animations this is CSS and Partners.js stands down.
+
+   Entry: over --ramp of a screen from the element's top edge appearing,
+   delayed by its --rank × 0.055 of that ramp so the group cascades rather
+   than moving as one slab; expo-out. Exit: as its bottom edge goes from
+   15% of a screen below the top to 15% above it. The two windows never
+   overlap — entry is done by 0.8 of a screen, exit starts at 0.85 plus the
+   element's own height — so exit fills forwards only and takes over from a
+   finished entry.
+
+   Each card names its own timeline, so its photograph can drift on the
+   card's windows — trailing 20px on the way in, leading 12px on the way
+   out, inside the headroom its 1.1 scale leaves (desktop only). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .psec { --ramp: 0.62; }
+    .psec__heading { --rank: 0; --rise: 56px; --blur: 8px; }
+    .psec__card    { --rise: 78px; view-timeline: --psec-card block; }
+    .psec__card:nth-child(1) { --rank: 1; }
+    .psec__card:nth-child(2) { --rank: 2; }
+    .psec__card:nth-child(3) { --rank: 3; }
+    .psec__card:nth-child(4) { --rank: 4; }
+    .psec__cta-row { --rank: 5; --rise: 46px; --blur: 6px; }
+
+    .psec__heading,
+    .psec__card,
+    .psec__cta-row {
+      /* The script measured each element with its rise already applied, so
+         an element started arriving once its *dropped* top edge came up —
+         up to --rise later than its layout box, less as it rose. Half of it
+         keeps the cascade landing where it always has. */
+      --in-a: calc(var(--rank) * 0.055 * var(--ramp) * 100vh * var(--vfix) + 0.5 * var(--rise));
+      --in-b: calc((1 + var(--rank) * 0.055) * var(--ramp) * 100vh * var(--vfix));
+      animation: psec-in both, psec-out linear forwards;
+      animation-timeline: view(), view();
+      animation-timing-function: var(--ease-out-expo), linear;
+      animation-range:
+        cover var(--in-a) cover var(--in-b),
+        cover calc(100% - 15vh * var(--vfix)) cover calc(100% + 15vh * var(--vfix));
+    }
+    .psec__card { animation-timeline: --psec-card, --psec-card; }
+    /* The heading and the button row also soften in and out of focus. The
+       cards don't: they are ~500px tall, and blurring four of them every
+       frame is a repaint the compositor cannot absorb. */
+    .psec__heading,
+    .psec__cta-row {
+      animation: psec-in both, psec-out linear forwards, psec-blur-in both, psec-blur-out linear forwards;
+      animation-timeline: view(), view(), view(), view();
+      animation-timing-function: var(--ease-out-expo), linear, var(--ease-out-expo), linear;
+      animation-range:
+        cover var(--in-a) cover var(--in-b),
+        cover calc(100% - 15vh * var(--vfix)) cover calc(100% + 15vh * var(--vfix)),
+        cover var(--in-a) cover var(--in-b),
+        cover calc(100% - 15vh * var(--vfix)) cover calc(100% + 15vh * var(--vfix));
+    }
+
+    @media (min-width: 769px) {
+      .psec__photo {
+        animation: psec-photo-in both, psec-photo-out linear forwards;
+        animation-timeline: --psec-card, --psec-card;
+        animation-timing-function: var(--ease-out-expo), linear;
+        animation-range:
+          cover var(--in-a) cover var(--in-b),
+          cover calc(100% - 15vh * var(--vfix)) cover calc(100% + 15vh * var(--vfix));
+      }
+    }
+    /* Phones and tablets: a shorter entry ramp, so nothing sits on screen
+       transparent for long after the roles row lets go. */
+    @media (max-width: 1024px) {
+      .psec { --ramp: 0.38; }
+    }
+  }
+}
+
+@keyframes psec-in {
+  from { opacity: 0; translate: 0 var(--rise); scale: 0.972; }
+  to   { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes psec-out {
+  from { opacity: 1; translate: 0 0; scale: 1; }
+  to   { opacity: 0; translate: 0 -56px; scale: 0.982; }
+}
+/* `none` at rest rather than blur(0), so nothing keeps a filter layer. */
+@keyframes psec-blur-in  { from { filter: blur(var(--blur)); } to { filter: none; } }
+@keyframes psec-blur-out { from { filter: none; } to { filter: blur(var(--blur)); } }
+@keyframes psec-photo-in  { from { translate: 0 20px; } to { translate: 0 0; } }
+@keyframes psec-photo-out { from { translate: 0 0; } to { translate: 0 -12px; } }
 
 /* ══════════════════════════════════════════════════════
    Community Preview Section

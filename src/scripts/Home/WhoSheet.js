@@ -1,3 +1,5 @@
+import { scrollDriven } from '../../lib/scroll-driven.js';
+
 /* ── Who-main page stack (Figma node 2663:12094) ────────────────────────
    Three full-width layers with staggered top edges — teal (back), yellow
    (middle), white (front) — all flush with the card's bottom edge. Teal's
@@ -181,6 +183,10 @@ function initWhoSheet(section) {
   raf = requestAnimationFrame(tick);
 }
 
-/* Why JS: spring physics — each layer integrates velocity toward a target
-   that follows scroll, which a CSS easing curve cannot model. */
-document.querySelectorAll('[data-who-sheet]').forEach((el) => initWhoSheet(el));
+/* Where the browser has scroll-driven animations the sheet is CSS ("Word
+   wheel and sheet, scrubbed by the scroll itself" in HomePage.css), with the
+   spring chain drawn as a stagger. This is the fallback for browsers without
+   them, and keeps the real springs. */
+if (!scrollDriven) {
+  document.querySelectorAll('[data-who-sheet]').forEach((el) => initWhoSheet(el));
+}

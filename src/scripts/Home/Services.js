@@ -1,5 +1,55 @@
 import { createBreakpointSwap } from '../../lib/breakpoint-swap.js';
 import { PHONE_PAN_TUNE, initPinnedPan } from '../../lib/pinned-pan.js';
+import { scrollDriven } from '../../lib/scroll-driven.js';
+
+/**
+ * Services, desktop, where the browser has scroll-driven animations: the deck
+ * itself is CSS ("The deck, scrubbed by the scroll itself" in HomePage.css),
+ * so all that is left here is which slide is current — the slide nearest the
+ * deck's position — which starts its photo's settle and makes it the one that
+ * takes the pointer. A class flip when that changes, read off the scroll; no
+ * per-frame writes.
+ *
+ * @param {HTMLElement} section  .services-section
+ */
+function initServicesCurrent(section) {
+  const slides = Array.from(section.querySelectorAll('[data-service-slide]'));
+  const n = slides.length;
+  if (!n) return undefined;
+  // The same runway the stylesheet builds (--svc-per-card), so the deck's
+  // position can be read off the section's own rect.
+  const tabletQuery = window.matchMedia('(max-width: 1024px)');
+  let current = -1;
+  let raf = 0;
+
+  const update = () => {
+    raf = 0;
+    const rect = section.getBoundingClientRect();
+    const screens = 1 + (n - 1) * (tabletQuery.matches ? 0.55 : 1);
+    const screen = rect.height / screens;
+    const t = rect.top > 0
+      ? Math.min(1, Math.max(0, screen - rect.top) / screen) - 1
+      : (Math.min(1, -rect.top / (rect.height - screen)) || 0) * (n - 1);
+    const index = Math.max(0, Math.min(n - 1, Math.round(t)));
+    if (index === current) return;
+    current = index;
+    slides.forEach((el, i) => {
+      el.classList.toggle('services-card__slide--active', i === index);
+      el.classList.toggle('services-card__slide--before', i < index);
+      el.classList.toggle('services-card__slide--after', i > index);
+    });
+  };
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+
+  update();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', schedule);
+  };
+}
 
 /**
  * Services, desktop: the scroll-scrubbed card train with inertial smoothing.
@@ -209,16 +259,18 @@ function initServicesDeck(section) {
 
 }
 
-/* Why JS: desktop scrubs the card train by scroll position with inertial
-   smoothing; phones pan a pinned row (lib/pinned-pan.js). The two variants
-   are different markup, stamped from their templates by breakpoint. */
+/* The two variants are different markup, stamped from their templates by
+   breakpoint. Desktop: the deck is CSS where the browser can scrub it
+   (initServicesCurrent), else the script scrubs it with inertial smoothing
+   (initServicesDeck). Phones pan a pinned row (lib/pinned-pan.js, which
+   makes the same choice). */
 document.querySelectorAll('[data-services]').forEach((section) => {
   const swap = createBreakpointSwap(section);
   let variant = null;
   const arm = () => {
     variant?.();
     variant = swap.isDesktop()
-      ? initServicesDeck(section)
+      ? (scrollDriven ? initServicesCurrent(section) : initServicesDeck(section))
       : initPinnedPan({
           track: section,
           sel: {

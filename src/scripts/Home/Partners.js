@@ -1,3 +1,5 @@
+import { scrollDriven } from '../../lib/scroll-driven.js';
+
 /**
  * Partners (final section): scroll-linked entry *and* exit. Each element owns
  * its animation window based on where it sits in the viewport, so it rises in
@@ -152,6 +154,9 @@ function initPartnersScrub(section) {
 
 }
 
-/* Why JS: every element's entry and exit is scrubbed by scroll position and
-   lerped for glide, beyond the Safari 15 floor's CSS. */
-document.querySelectorAll('[data-partners]').forEach((el) => initPartnersScrub(el));
+/* Where the browser has scroll-driven animations the entry and exit are CSS
+   ("Entry and exit, scrubbed by the scroll itself" in HomePage.css). This is
+   the fallback for browsers without them, lerped for glide. */
+if (!scrollDriven) {
+  document.querySelectorAll('[data-partners]').forEach((el) => initPartnersScrub(el));
+}

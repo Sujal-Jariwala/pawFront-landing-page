@@ -1,3 +1,5 @@
+import { scrollDriven } from '../../lib/scroll-driven.js';
+
 /**
  * The red highlight band is a gradient painted on each word and clipped to the
  * glyphs. Its stops are viewport offsets, so the gradient box must sit at the
@@ -182,13 +184,18 @@ function initWhoWheelGlide(header, sheet) {
   window.addEventListener('wheel', onWheel, { passive: false, capture: true });
 }
 
-/* Why JS: the highlight band needs each word's live distance from the top of
-   the screen (iOS has no background-attachment: fixed), the fade follows the
-   sheet below it, and the glide intercepts the wheel. */
+/* Where the browser has scroll-driven animations, the highlight band and the
+   fade are CSS ("Word wheel and sheet, scrubbed by the scroll itself" in
+   HomePage.css) and only the glide runs here: it steers wheel input, which
+   no stylesheet can. Elsewhere the band and the fade are driven from here,
+   from each word's live distance from the top of the screen (iOS has no
+   background-attachment: fixed) and the sheet's progress below it. */
 document.querySelectorAll('[data-who-wheel]').forEach((header) => {
   const sheet = document.querySelector('[data-who-sheet]');
   const cue = document.querySelector('[data-who-wheel-cue]');
-  initWhoWheelBand(header);
-  initWhoWheelFade(header, sheet, cue);
+  if (!scrollDriven) {
+    initWhoWheelBand(header);
+    initWhoWheelFade(header, sheet, cue);
+  }
   initWhoWheelGlide(header, sheet);
 });

@@ -17,6 +17,12 @@
  * height from it. That way the height reserved and the progress scrubbed
  * against can never disagree — see the note on .roles__track.
  *
+ * Where the browser has scroll-driven animations the motion itself is CSS
+ * ("The phone pan, scrubbed by the scroll itself" in HomePage.css), run in
+ * step with the scroll: this then only measures — on load, resize and font
+ * swap, never per frame — and publishes each card's scroll windows as custom
+ * properties, the way the who line does. Elsewhere it paints every frame.
+ *
  * @param {object}  o
  * @param {HTMLElement} o.track  the tall, scrollable section
  * @param {object}  o.sel        selectors, resolved inside the track
@@ -38,6 +44,8 @@ export const PHONE_PAN_TUNE = {
   // Just as the first card's top edge comes up over the bottom of the screen.
   ENTRY_AT: 0.82,
 };
+
+import { scrollDriven } from './scroll-driven.js';
 
 export function initPinnedPan({ track, sel, tune = {} }) {
   if (!track) return undefined;
@@ -167,6 +175,93 @@ export function initPinnedPan({ track, sel, tune = {} }) {
     rate = parseFloat(getComputedStyle(track).getPropertyValue(sel.rateVar)) || 1;
     track.style.setProperty(sel.travelVar, `${travel}px`);
   };
+
+  /* ── Composited: the CSS animates, this measures ─────────────────────
+     Only the variant both callers use (no lead-in, first card in place, no
+     rail, cue or media parallax) is written for CSS; anything else stays on
+     the per-frame path below.
+
+     Scroll offsets here are measured from the track's top reaching the top
+     of the screen (the timeline's exit-crossing 0%), where the pan starts.
+     The row then moves 1 / rate px per px of scroll for `travel * rate` and
+     holds. Every card value the per-frame path computes is piecewise linear
+     in that offset, so each linear piece is published as a window — two
+     offsets and the values at either end, clipped to the pan, since nothing
+     moves before it or after it. */
+  if (scrollDriven && !LEAD_IN && FIRST_IN_PLACE && !rail && !hint && !medias.some(Boolean)) {
+    const START_ = () => vpw * START_FRAC;
+    const piece = (prefix, el, ya, yb, va, vb, end) => {
+      const at = (y) => (yb === ya ? vb : va + (vb - va) * clamp01((y - ya) / (yb - ya)));
+      const a = Math.min(Math.max(ya, 0), end);
+      const b = Math.max(Math.min(Math.max(yb, 0), end), a + 1);
+      el.style.setProperty(`--${prefix}-a`, `${a.toFixed(1)}px`);
+      el.style.setProperty(`--${prefix}-b`, `${b.toFixed(1)}px`);
+      el.style.setProperty(`--${prefix}-0`, at(a).toFixed(4));
+      el.style.setProperty(`--${prefix}-1`, at(b).toFixed(4));
+    };
+    const publish = () => {
+      layout();
+      const end = travel * rate;
+      const reach = vpw * 0.62; // the focus lift's half-width, as in paint()
+      track.style.setProperty('--pan-shift', `${pan}px`);
+      track.style.setProperty('--pan-end', `${Math.max(1, end).toFixed(1)}px`);
+      track.style.setProperty('--pan-rise', `${RISE}px`);
+      track.style.setProperty('--pan-lift', `${LIFT}px`);
+      cards.forEach((card, i) => {
+        card.style.setProperty('--pan-i', i);
+        card.style.setProperty('--pan-tilt', `${TILT[i % TILT.length]}deg`);
+        // Rise: 0 as the card's left edge crosses START, 1 a SPAN later.
+        const y0 = rate * (lefts[i] - START_());
+        const y1 = rate * (lefts[i] - START_() + vpw * SPAN_FRAC);
+        if (i === 0) piece('pr', card, 0, 1, 1, 1, end); // already in its slot
+        else piece('pr', card, y0, y1, 0, 1, end);
+        // The deal-in lifts the share of the rise the card already had on
+        // arrival (none for the first, which only fades).
+        card.style.setProperty('--pg', i === 0 ? '0' : clamp01(-y0 / (y1 - y0)).toFixed(4));
+        // Lift: a tent, peaking as the card's centre crosses the focus mark.
+        const peak = rate * (lefts[i] + widths[i] / 2 - vpw * FOCUS);
+        piece('pu', card, peak - rate * reach, peak, 0, 1, end);
+        piece('pd', card, peak, peak + rate * reach, 0, 1, end);
+      });
+    };
+
+    track.setAttribute('data-pan-track', '');
+    row.setAttribute('data-pan-row', '');
+    cards.forEach((c) => c.setAttribute('data-pan-card', ''));
+    publish();
+
+    // The one-shot deal-in: as the section comes up the screen, the cards
+    // already in frame fade in on a stagger (the CSS times it).
+    const enter = () => {
+      if (track.getBoundingClientRect().top >= (stage.clientHeight || window.innerHeight) * ENTRY_AT) return;
+      stage.classList.add(sel.inClass);
+      track.setAttribute('data-pan-in', '');
+      window.removeEventListener('scroll', enter);
+    };
+    window.addEventListener('scroll', enter, { passive: true });
+    enter();
+
+    window.addEventListener('resize', publish);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(publish);
+
+    return () => {
+      window.removeEventListener('scroll', enter);
+      window.removeEventListener('resize', publish);
+      row.style.width = '';
+      track.style.removeProperty(sel.travelVar);
+      if (sel.availVar) track.style.removeProperty(sel.availVar);
+      ['--pan-shift', '--pan-end', '--pan-rise', '--pan-lift'].forEach((v) => track.style.removeProperty(v));
+      ['data-pan-track', 'data-pan-in'].forEach((a) => track.removeAttribute(a));
+      row.removeAttribute('data-pan-row');
+      stage.classList.remove(sel.inClass);
+      const props = ['--pan-i', '--pan-tilt', '--pg'];
+      ['pr', 'pu', 'pd'].forEach((k) => ['a', 'b', '0', '1'].forEach((x) => props.push(`--${k}-${x}`)));
+      cards.forEach((c) => {
+        c.removeAttribute('data-pan-card');
+        props.forEach((v) => c.style.removeProperty(v));
+      });
+    };
+  }
 
   const paint = (now) => {
     const first = !primed; primed = true;

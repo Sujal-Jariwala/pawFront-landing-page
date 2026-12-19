@@ -74,12 +74,12 @@ export default function Roles({ images }: Props) {
 
         <div className="roles__arc">
           <template data-bp="desktop">
-            <RoleCard name="Pet Sitter" color="#214843" image={petSitter} mobileImage={petSitterMobile} arcOffset={174} />
-            <RoleCard name="Pet Trainer" color="#321f0c" image={petTrainer} mobileImage={petTrainerMobile} arcOffset={81} />
-            <RoleCard name="Groomer" color="#1a1f1b" image={groomer} mobileImage={groomerMobile} arcOffset={0} />
-            <RoleCard name="Pet Shop" color="#3c273c" image={petShop} mobileImage={petShopMobile} arcOffset={0} />
-            <RoleCard name="Vet" color="#4b3a2c" image={vet} mobileImage={vetMobile} arcOffset={81} />
-            <RoleCard name="Pet Shelter" color="#2d3824" image={petShelter} mobileImage={petShelterMobile} arcOffset={174} />
+            <RoleCard name="Pet Sitter" index={0} color="#214843" image={petSitter} mobileImage={petSitterMobile} arcOffset={174} />
+            <RoleCard name="Pet Trainer" index={1} color="#321f0c" image={petTrainer} mobileImage={petTrainerMobile} arcOffset={81} />
+            <RoleCard name="Groomer" index={2} color="#1a1f1b" image={groomer} mobileImage={groomerMobile} arcOffset={0} />
+            <RoleCard name="Pet Shop" index={3} color="#3c273c" image={petShop} mobileImage={petShopMobile} arcOffset={0} />
+            <RoleCard name="Vet" index={4} color="#4b3a2c" image={vet} mobileImage={vetMobile} arcOffset={81} />
+            <RoleCard name="Pet Shelter" index={5} color="#2d3824" image={petShelter} mobileImage={petShelterMobile} arcOffset={174} />
           </template>
           <template data-bp="phone">
             <RoleCard name="Pet Sitter" color="#214843" image={petSitter} mobileImage={petSitterMobile} />

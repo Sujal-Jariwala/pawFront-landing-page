@@ -1,3 +1,5 @@
+import { scrollDriven } from '../../lib/scroll-driven.js';
+
 /**
  * Hero, mobile: the wash into the section below.
  *
@@ -193,7 +195,9 @@ function initHeroMobileWash(section) {
 
 }
 
-/* Why JS: the wash is scrubbed by scroll position (scroll-driven CSS
-   animations are too new for the Safari 15 floor), and its keyframes are
-   built from the measured screen size. */
-document.querySelectorAll('[data-hero-mobile]').forEach((el) => initHeroMobileWash(el));
+/* Where the browser has scroll-driven animations the wash is pure CSS (see
+   "the wash, scrubbed by the scroll itself" in HomePage.css). This is the
+   fallback for browsers without them: the same timeline, scrubbed from JS. */
+if (!scrollDriven) {
+  document.querySelectorAll('[data-hero-mobile]').forEach((el) => initHeroMobileWash(el));
+}
