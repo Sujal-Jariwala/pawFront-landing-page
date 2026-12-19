@@ -1,5 +1,3 @@
-import { scrollDriven } from '../../lib/scroll-driven.js';
-
 /**
  * Hero, mobile: the wash into the section below.
  *
@@ -197,7 +195,6 @@ function initHeroMobileWash(section) {
 
 /* Where the browser has scroll-driven animations the wash is pure CSS (see
    "the wash, scrubbed by the scroll itself" in HomePage.css). This is the
-   fallback for browsers without them: the same timeline, scrubbed from JS. */
-if (!scrollDriven) {
-  document.querySelectorAll('[data-hero-mobile]').forEach((el) => initHeroMobileWash(el));
-}
+   fallback for browsers without them: the same timeline, scrubbed from JS.
+   Loaded by ./ScrollFallback.js, and only in those browsers. */
+document.querySelectorAll('[data-hero-mobile]').forEach((el) => initHeroMobileWash(el));

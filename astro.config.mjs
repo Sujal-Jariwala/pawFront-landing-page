@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 import react from '@astrojs/react';
+import modulePreloadHints from './integrations/modulepreload-hints.mjs';
 
 export default defineConfig({
   site: 'https://test.pawfront.com',
@@ -35,5 +36,5 @@ export default defineConfig({
     },
   },
 
-  integrations: [react()],
+  integrations: [react(), modulePreloadHints()],
 });

@@ -1,5 +1,3 @@
-import { scrollDriven } from '../../lib/scroll-driven.js';
-
 /**
  * Partners (final section): scroll-linked entry *and* exit. Each element owns
  * its animation window based on where it sits in the viewport, so it rises in
@@ -156,7 +154,6 @@ function initPartnersScrub(section) {
 
 /* Where the browser has scroll-driven animations the entry and exit are CSS
    ("Entry and exit, scrubbed by the scroll itself" in HomePage.css). This is
-   the fallback for browsers without them, lerped for glide. */
-if (!scrollDriven) {
-  document.querySelectorAll('[data-partners]').forEach((el) => initPartnersScrub(el));
-}
+   the fallback for browsers without them, lerped for glide. Loaded by
+   ./ScrollFallback.js, and only in those browsers. */
+document.querySelectorAll('[data-partners]').forEach((el) => initPartnersScrub(el));
