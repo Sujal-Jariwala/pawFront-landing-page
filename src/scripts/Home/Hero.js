@@ -3,9 +3,9 @@
  *
  * The frame is pinned for --hm-wash of scroll and this scrubs a paused
  * timeline over that stretch. The four teal discs grow until they own the
- * screen, their tints resolving into one brand teal, the mascot is engulfed,
+ * screen, the lighter ones fading into the brand teal, the pets sink and fade,
  * and then the whole frame fades out over the line's stage, which by then is
- * already pinned underneath it with the line sliding in (--hm-overlap) — so
+ * already pinned underneath it with the line gliding in (--hm-overlap) — so
  * the teal dissolves straight into the next section with no empty beat
  * between them. Every keyframe at t=0 is the hero's own rest state.
  *
@@ -18,26 +18,13 @@
 function initHeroMobileWash(section) {
   const frame = section.querySelector('.hero-mobile__frame');
   const discs = Array.from(section.querySelectorAll('.hero-mobile__disc'));
-  const mascot = section.querySelector('.hero-mobile__mascot-img');
-  const spark = section.querySelector('.hero-mobile__spark');
+  const mascot = section.querySelector('.hero-mobile__mascot');
   if (!frame || discs.length < 4) return;
 
-  const TEAL = '#1ea7a5';
-  // The section's teal, fully transparent: fading the colour's alpha rather
-  // than to another colour lets the line's stage show through the section.
-  const TEAL_CLEAR = 'rgba(30, 167, 165, 0)';
-  // The frame starts fading the moment the teal has the whole screen
-  // (~660ms into the 900ms grow on a phone), not once the grow is done:
-  // waiting for the grow left a stretch of scroll on a flat teal screen
-  // with nothing moving. The discs keep growing under the fade. If these
-  // move, --hm-overlap in HomePage.css has to follow: it is the share of
-  // the runway from FADE_AT to the end, FADE_MS / (FADE_AT + FADE_MS).
-  const FADE_AT = 600;
-  const FADE_MS = 520;
-  const EASE_GROW = 'cubic-bezier(0.45, 0, 0.75, 0.55)';
-  const EASE_SOFT = 'cubic-bezier(0.33, 1, 0.68, 1)';
-  const EASE_SWALLOW = 'cubic-bezier(0.55, 0, 0.9, 0.35)';
-  const EASE_BLEACH = 'cubic-bezier(0.4, 0, 0.2, 1)';
+  // Track times are thousandths of the wash. The same tracks, at the same
+  // points, are in the scroll-driven block in HomePage.css: keep them in step.
+  const TOTAL = 1000;
+  const EASE_GROW = 'cubic-bezier(0.36, 0.02, 0.78, 0.62)'; // progress ^ 1.7
 
   // Read through the same query the stylesheet swaps on, so the two can
   // never disagree about which hero is on screen.
@@ -45,7 +32,6 @@ function initHeroMobileWash(section) {
   const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let anims = null;
-  let total = 0; // the built timeline's length, ms — taken from the tracks
   let washPx = 0;
   let painted = -1;
   let hidden = false;
@@ -74,51 +60,40 @@ function initHeroMobileWash(section) {
   const build = () => {
     const grown = coverScale();
     const built = [];
-    let end = 0;
     const play = (node, frames, opts) => {
       const a = node.animate(frames, { fill: 'both', ...opts });
       a.pause();
       a.currentTime = 0;
-      // Read back rather than tracked by hand, so retiming a track below
-      // can't leave the scrub mapping stale.
-      end = Math.max(end, a.effect.getComputedTiming().endTime || 0);
       built.push(a);
     };
 
     discs.forEach((d) => {
       play(d, [{ transform: 'scale(1)' }, { transform: `scale(${grown})` }],
-        { duration: 900, easing: EASE_GROW });
+        { duration: 620, easing: EASE_GROW });
     });
 
-    // The two lighter rings converge on the brand teal, so what ends up
-    // covering the frame is one flat colour and not a bullseye.
-    play(discs[2], [{ backgroundColor: '#23adab' }, { backgroundColor: TEAL }],
-      { duration: 520, delay: 180, easing: EASE_SOFT });
-    play(discs[3], [{ backgroundColor: '#5cc0be' }, { backgroundColor: TEAL }],
-      { duration: 520, delay: 180, easing: EASE_SOFT });
+    // The two lighter rings fade into the brand teal behind them, so what ends
+    // up covering the frame is one flat colour and not a bullseye.
+    discs.slice(2).forEach((d) => {
+      play(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 100 });
+    });
 
-    if (mascot) play(mascot, [{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: EASE_SWALLOW });
-    if (spark) play(spark, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: EASE_SWALLOW });
+    if (mascot) {
+      play(mascot, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 20 });
+      play(mascot, [{ transform: 'none' }, { transform: 'translateY(24px)' }], { duration: 300 });
+    }
 
-    // The teal does not bleach to a flat grey any more: the frame fades out,
-    // and what shows through is the line's stage, pinned underneath with
-    // the line already moving. The copy is under the discs by now, so the
-    // fade only ever reveals the next section. fill: 'forwards' matters —
-    // with 'both' the frame would be backfilled at opacity 1 regardless,
-    // but keeping it explicit matches the other late tracks.
+    // The frame fades out, and what shows through is the line's stage, pinned
+    // underneath with the line already moving. The copy is under the discs by
+    // now, so the fade only ever reveals the next section.
     play(frame, [{ opacity: 1 }, { opacity: 0 }],
-      { duration: FADE_MS, delay: FADE_AT, fill: 'forwards', easing: EASE_BLEACH });
+      { duration: 320, delay: 500, fill: 'forwards' });
 
-    // The frame is exactly one svh, but iOS' toolbar collapses as you
-    // scroll and the visible viewport grows past it. Carrying the same two
-    // colours on the section keeps the strip that opens up underneath the
-    // pinned frame from flashing white.
-    play(section, [{ backgroundColor: '#ffffff' }, { backgroundColor: TEAL }],
-      { duration: 260, easing: EASE_GROW });
-    play(section, [{ backgroundColor: TEAL }, { backgroundColor: TEAL_CLEAR }],
-      { duration: FADE_MS, delay: FADE_AT, fill: 'forwards', easing: EASE_BLEACH });
+    // The part of the frame that covers the strip iOS' collapsing toolbar
+    // opens underneath it: see the box-shadow in HomePage.css.
+    play(frame, [{ boxShadow: '0 200px 0 0 #ffffff' }, { boxShadow: '0 200px 0 0 #1ea7a5' }],
+      { duration: 220 });
 
-    total = end;
     anims = built;
   };
 
@@ -131,9 +106,7 @@ function initHeroMobileWash(section) {
       anims = null;
     }
     frame.classList.remove('is-washing');
-    total = 0;
     section.style.visibility = '';
-    section.style.backgroundColor = '';
     hidden = false;
     painted = -1;
   };
@@ -158,12 +131,11 @@ function initHeroMobileWash(section) {
     frame.classList.toggle('is-washing', p > 0);
     if (anims && p !== painted) {
       painted = p;
-      const t = p * total;
+      const t = p * TOTAL;
       anims.forEach((a) => { a.currentTime = t; });
     }
 
-    // Once the wash is done the frame and the section's ground are both
-    // fully transparent, so dropping the whole thing out is invisible — and
+    // Once the wash is done the frame is fully transparent, so dropping the whole thing out is invisible — and
     // it takes the section, not just the frame, out of hit-testing over the
     // line it overlaps.
     const hide = p >= 1;

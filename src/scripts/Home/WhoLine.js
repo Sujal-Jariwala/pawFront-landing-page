@@ -1,8 +1,10 @@
 /**
  * Who wheel, mobile: the horizontal line.
  *
- * The stage is pinned for exactly as long as the line needs to carry its last
- * letter off the left edge, plus a screen of hold. CSS owns both terms (see
+ * The stage pins while the hero's teal is still over it. The line glides in
+ * under the clearing teal and lands with "are you a" near the left edge, then
+ * scrolling on sweeps it until its last letter is off that edge, plus a screen
+ * of hold. CSS owns the terms (see
  * --h-travel / --h-screen in HomePage.css); the only thing measured here is
  * how wide the line came out. Where scroll-driven animations exist the CSS
  * owns the motion outright and this only feeds it measurements.
@@ -72,12 +74,14 @@ function initWhoLine(wrap) {
   // pace is set and the runway it reserves can never disagree with the
   // mapping this path scrubs against.
   let rate = 1;
+  let lead = 0;     // px of scroll the glide in takes, before the sweep starts
   let baseLeft = 0; // the line's untransformed left edge, in viewport px
   let vpw = 0;
   let fontPx = 16;
   let span = 1;
   let painted = null; // last translate written to the line
   let lastWidth = -1;
+  let lastHeight = -1;
   let active = false;
   let disposed = false;
   let raf;
@@ -98,6 +102,25 @@ function initWhoLine(wrap) {
     painted = null;
   };
 
+  // The glide in lasts from the stage pinning to the end of the hero's wash.
+  // Under reduced motion there is no wash and this comes out at 0.
+  const hero = document.querySelector('[data-hero-mobile]');
+  const measureLead = () => {
+    if (!hero) return 0;
+    const washEnd = hero.getBoundingClientRect().bottom
+      - hero.firstElementChild.getBoundingClientRect().height;
+    return Math.max(0, washEnd - wrap.getBoundingClientRect().top);
+  };
+
+  // The scroll, counted from the stage pinning, at which a letter whose centre
+  // rests at `off` is at `x` on screen. The glide in is vpw * (1 - t)^3 of
+  // offset over `lead`; after it the line moves 1px per `rate` px of scroll.
+  const scrollWhenAt = (off, x) => {
+    const right = x - off;
+    if (right > 0 && lead > 0) return lead * (1 - Math.cbrt(Math.min(1, right / vpw)));
+    return lead - right * rate;
+  };
+
   const measure = () => {
     const wasMobile = mobile;
     mobile = mobileMq.matches;
@@ -111,6 +134,7 @@ function initWhoLine(wrap) {
     // two are the line and the viewport in the same (unscaled) space.
     vpw = stage.clientWidth || window.innerWidth;
     travel = Math.max(0, line.offsetWidth - vpw);
+    lead = measureLead();
     rate = parseFloat(getComputedStyle(wrap).getPropertyValue('--h-rate')) || 1;
     baseLeft = line.getBoundingClientRect().left;
     fontPx = parseFloat(getComputedStyle(line).fontSize) || 16;
@@ -127,20 +151,12 @@ function initWhoLine(wrap) {
 
     wrap.style.setProperty('--h-travel', `${travel}px`);
 
-    // The same p as paintLetters() computes, re-expressed as the scroll
-    // offsets where it hits 0 and 1 so the compositor can sample it:
-    //   p = (vpw - (off - swept)) / span
-    // is 0 at swept = off - vpw and 1 one span later. Negative for the
-    // letters already on screen at rest, which is intended — that is what
-    // leaves them part-settled rather than snapping on the first frame.
+    // Where paintLetters() has p at 0 (crossing the right edge) and at 1 (one
+    // span further in), as scroll offsets the compositor can sample.
     if (composited) {
       letters.forEach((L) => {
-        // …and scaled by the rate, because these are scroll offsets on the
-        // same timeline the sweep is mapped onto: shortening that mapping
-        // without shortening these would leave every letter settling at the
-        // wrong point on the line.
-        L.el.style.setProperty('--l-from', `${(L.off - vpw) * rate}px`);
-        L.el.style.setProperty('--l-to', `${(L.off - vpw + span) * rate}px`);
+        L.el.style.setProperty('--l-from', `${scrollWhenAt(L.off, vpw)}px`);
+        L.el.style.setProperty('--l-to', `${scrollWhenAt(L.off, vpw - span)}px`);
       });
     }
 
@@ -183,8 +199,9 @@ function initWhoLine(wrap) {
     // hold past it is deliberate blank runway and the line just stays
     // parked, and the rate is what makes the line outrun the scroll.
     const runway = travel * rate;
-    const p = runway > 0 ? Math.max(0, Math.min(1, -wrapTop / runway)) : 0;
-    const tx = -p * travel;
+    const p = runway > 0 ? Math.max(0, Math.min(1, (-wrapTop - lead) / runway)) : 0;
+    const t = lead > 0 ? Math.max(0, Math.min(1, -wrapTop / lead)) : 1;
+    const tx = vpw * (1 - t) ** 3 - p * travel;
 
     if (tx !== painted) {
       painted = tx;
@@ -195,14 +212,17 @@ function initWhoLine(wrap) {
     if (!reducedMq.matches) paintLetters(baseLeft + tx);
   };
 
-  // Width-only: a phone fires `resize` every time the URL bar slides away,
+  // Not on every resize: a phone fires `resize` every time the URL bar slides away,
   // and re-reading ~60 letter offsets mid-scroll costs a forced reflow for
-  // a line whose width did not move. Height changes are CSS's problem here
-  // (the runway is sized in --svh), so they need nothing from us.
+  // a line whose width did not move. The stage's height is in --svh, which
+  // the toolbar doesn't change, so it only moves when `lead` really has.
   const remeasure = (force) => {
     if (disposed) return;
-    if (!force && window.innerWidth === lastWidth && mobileMq.matches === mobile) return;
+    const height = stage.clientHeight;
+    if (!force && window.innerWidth === lastWidth && height === lastHeight
+      && mobileMq.matches === mobile) return;
     lastWidth = window.innerWidth;
+    lastHeight = height;
     measure();
     if (mobile && !composited) paint();
   };

@@ -601,6 +601,22 @@
    until they own the screen and then bleach to the #f9f9fb the horizontal
    line below sits on. See the hero-mobile effect in HomePage.jsx.
    ══════════════════════════════════════════════════════ */
+[data-home] {
+  /* The pinned frame: one visible viewport, edge to edge and under the
+     floating nav — the Figma board's content area is the browser viewport
+     itself, chrome excluded, so the artwork runs to all four edges.
+     svh, not vh, so iOS' collapsing toolbar can't push the fold off-screen. */
+  --hm-frame: calc(100 * var(--svh) * var(--vfix));
+  /* Scroll runway the wash is scrubbed over: one screen, as in the approved
+     prototype. The page never rests inside it (scripts/Layout/WashRule.js). */
+  --hm-wash: var(--hm-frame);
+  /* How much of the wash the line below runs under: its last 58%. The line's
+     stage pins at 42% and the line glides in from there, a little before the
+     teal starts to clear at 50%, and lands exactly as the wash ends. Shared
+     with .who-hline-wrap, which times that glide by it. */
+  --hm-overlap: calc(0.58 * var(--hm-wash));
+}
+
 .hero-mobile {
   display: none;
   position: relative;
@@ -609,25 +625,7 @@
      Still below .who-main's 2. */
   z-index: 1;
   font-family: 'Poppins', sans-serif;
-  background: #ffffff;
 
-  /* The pinned frame: one visible viewport, edge to edge and under the
-     floating nav — the Figma board's content area is the browser viewport
-     itself, chrome excluded, so the artwork runs to all four edges.
-     svh, not vh, so iOS' collapsing toolbar can't push the fold off-screen. */
-  --hm-frame: calc(100 * var(--svh) * var(--vfix));
-  /* Scroll runway the wash is scrubbed over. The prototype runs it over 700px
-     of an 844px stage (0.85). Half a screen was tried and was too quick: the
-     discs filled the screen inside one flick and the motion was never seen.
-     The beat that used to follow it is closed by --hm-overlap below, not by
-     rushing the wash. */
-  --hm-wash: calc(0.9 * var(--hm-frame));
-  /* How much of the wash the line below runs under. The wash ends by fading
-     the frame out (FADE_MS of its FADE_AT + FADE_MS timeline in Hero.astro:
-     520 of 1120ms, 0.46 of the runway), and the line's stage starts pinning
-     right as that fade begins, so the teal dissolves onto a line that is
-     already sliding in instead of onto an empty screen. */
-  --hm-overlap: calc(0.5 * var(--hm-wash));
   /* How far the section below is pulled back up over the frame: one frame,
      so the handover is on screen rather than a screenful later, plus the
      overlap above. Zeroed with the wash under reduced motion. */
@@ -654,11 +652,11 @@
   height: var(--hm-frame);
   overflow: hidden;
   isolation: isolate;
-  /* Its own ground, not the section's. The section's is the fallback for the
-     strip that opens below this box when iOS' toolbar collapses, and it runs
-     ahead to teal within the first 260ms of the wash — showing through here
-     it would flood the frame with teal before a single disc had grown. */
   background: #ffffff;
+  /* The frame is exactly one svh, but iOS' toolbar collapses as you scroll and
+     the visible viewport grows past it. This continues the frame down over the
+     strip that opens there, and being part of the frame it fades with it. */
+  box-shadow: 0 200px 0 0 #ffffff;
 }
 
 /* ── artwork ─────────────────────────────────────────── */
@@ -674,9 +672,8 @@
 .hero-mobile__frame.is-washing .hero-mobile__art { z-index: 3; }
 
 /* Figma exports the four as flat SVG ellipses — no gradient, no texture — so
-   they are drawn as boxes here instead: the wash animates their fill as well
-   as their scale, and a background-color is the only version of that which
-   doesn't mean swapping assets mid-scroll.
+   they are drawn as boxes here instead, which stay sharp at any scale the
+   wash grows them to.
 
    Offsets are fractions of --hm-s rather than percentages because a
    percentage `bottom` resolves against the frame's height while the widths
@@ -919,7 +916,9 @@
   /* No wash, so no runway for it and no overlap to pull back: the hero is
      one plain screenful and the section below starts under it. The effect in
      HomePage.jsx reads the same query and never builds the timeline. */
-  .hero-mobile { --hm-wash: 0px; --hm-pull: 0px; }
+  [data-home] { --hm-wash: 0px; }
+  .hero-mobile { --hm-pull: 0px; }
+  .hero-mobile__frame { box-shadow: none; }
   .hero-mobile__disc,
   .hero-mobile__mascot-img,
   .hero-mobile__spark,
@@ -929,12 +928,10 @@
 
 /* ── the wash, scrubbed by the scroll itself ─────────────
    The frame pins for --hm-wash and the wash plays across exactly that
-   stretch. The section is --hm-frame + --hm-wash tall (1.9 frames), so the
-   pin runs from exit-crossing 0% (its top at the screen's top) to
-   0.9 / 1.9 = 47.368% of exit-crossing — independent of the screen size.
-   Inside that runway each track keeps the prototype's 1120ms timeline:
-   a track at a–b ms runs over exit-crossing (a/1120 × 47.368%) to
-   (b/1120 × 47.368%).
+   stretch. The section is --hm-frame + --hm-wash tall, two equal halves, so
+   the pin runs from exit-crossing 0% (its top at the screen's top) to 50% —
+   independent of the screen size. A track the prototype plays from a to b
+   (shares of the wash, 0–1) therefore runs over exit-crossing a/2 to b/2.
 
    The browser runs this off the main thread, so the pinned frame and the
    motion inside it can never drift a frame apart the way a scripted
@@ -956,19 +953,16 @@
         tan(atan2(calc(100vw * var(--vfix)), calc(0.69487 * var(--hm-s)))),
         tan(atan2(calc(2 * var(--hm-frame) - 0.50768 * var(--hm-s)), calc(0.70256 * var(--hm-s))))
       ));
-      animation: hm-wash-ground linear both, hm-wash-clear linear forwards, hm-wash-gone linear forwards;
-      animation-timeline: --hm, --hm, --hm;
-      animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55), cubic-bezier(0.4, 0, 0.2, 1), linear;
-      animation-range:
-        exit-crossing 0% exit-crossing 10.996%,
-        exit-crossing 25.376% exit-crossing 47.368%,
-        exit-crossing 47% exit-crossing 47.368%;
+      animation: hm-wash-gone linear forwards;
+      animation-timeline: --hm;
+      animation-range: exit-crossing 49.6% exit-crossing 50%;
     }
     .hero-mobile__frame {
-      animation: hm-wash-out linear forwards;
-      animation-timeline: --hm;
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-      animation-range: exit-crossing 25.376% exit-crossing 47.368%;
+      animation: hm-wash-ground linear both, hm-wash-out linear forwards;
+      animation-timeline: --hm, --hm;
+      animation-range:
+        exit-crossing 0% exit-crossing 11%,
+        exit-crossing 25% exit-crossing 41%;
     }
     /* Lifted over the copy as soon as the wash starts, so the growing teal
        swallows the text instead of sliding under it. */
@@ -977,55 +971,45 @@
       animation-timeline: --hm;
       animation-range: exit-crossing 0% exit-crossing 0.1%;
     }
+    /* The curve is the prototype's growth, progress ^ 1.7. */
     .hero-mobile__disc {
       animation: hm-wash-grow both, hm-disc-in 900ms var(--ease-out-expo) backwards;
       animation-timeline: --hm, auto;
-      animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55), var(--ease-out-expo);
-      animation-range: exit-crossing 0% exit-crossing 38.064%, normal;
+      animation-timing-function: cubic-bezier(0.36, 0.02, 0.78, 0.62), var(--ease-out-expo);
+      animation-range: exit-crossing 0% exit-crossing 31%, normal;
     }
     .hero-mobile__disc--1 { animation-delay: 0s, 80ms; }
     .hero-mobile__disc--2 { animation-delay: 0s, 170ms; }
-    /* The two lighter rings converge on the brand teal, so what ends up
-       covering the frame is one flat colour and not a bullseye. */
+    /* The two lighter rings fade into the brand teal behind them, so what ends
+       up covering the frame is one flat colour and not a bullseye. */
     .hero-mobile__disc--3,
     .hero-mobile__disc--4 {
-      animation: hm-wash-grow both, hm-wash-tint both, hm-disc-in 900ms var(--ease-out-expo) backwards;
+      animation: hm-wash-grow both, hm-wash-out both, hm-disc-in 900ms var(--ease-out-expo) backwards;
       animation-timeline: --hm, --hm, auto;
-      animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55), cubic-bezier(0.33, 1, 0.68, 1), var(--ease-out-expo);
+      animation-timing-function: cubic-bezier(0.36, 0.02, 0.78, 0.62), linear, var(--ease-out-expo);
       animation-range:
-        exit-crossing 0% exit-crossing 38.064%,
-        exit-crossing 7.613% exit-crossing 29.605%,
+        exit-crossing 0% exit-crossing 31%,
+        exit-crossing 5% exit-crossing 25%,
         normal;
     }
-    .hero-mobile__disc--3 { --hm-tint: #23adab; animation-delay: 0s, 0s, 260ms; }
-    .hero-mobile__disc--4 { --hm-tint: #5cc0be; animation-delay: 0s, 0s, 350ms; }
-    .hero-mobile__mascot-img {
-      animation: hm-wash-out both, hm-dog-in 1000ms var(--ease-spring) 330ms backwards;
-      animation-timeline: --hm, auto;
-      animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35), var(--ease-spring);
-      animation-delay: 0s, 330ms;
-      animation-range: exit-crossing 0% exit-crossing 15.226%, normal;
-    }
-    .hero-mobile__spark {
-      animation: hm-wash-out both, hm-spark-in 620ms var(--ease-spring) 900ms backwards;
-      animation-timeline: --hm, auto;
-      animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35), var(--ease-spring);
-      animation-delay: 0s, 900ms;
-      animation-range: exit-crossing 0% exit-crossing 10.996%, normal;
+    .hero-mobile__disc--3 { animation-delay: 0s, 0s, 260ms; }
+    .hero-mobile__disc--4 { animation-delay: 0s, 0s, 350ms; }
+    /* The pets and their spark sink and fade as one. */
+    .hero-mobile__mascot {
+      animation: hm-wash-out linear both, hm-wash-sink linear both;
+      animation-timeline: --hm, --hm;
+      animation-range:
+        exit-crossing 1% exit-crossing 12%,
+        exit-crossing 0% exit-crossing 15%;
     }
   }
 }
 
 @keyframes hm-wash-grow   { from { scale: 1; } to { scale: var(--hm-grow); } }
-@keyframes hm-wash-tint   { from { background-color: var(--hm-tint); } to { background-color: #1ea7a5; } }
 @keyframes hm-wash-out    { from { opacity: 1; } to { opacity: 0; } }
+@keyframes hm-wash-sink   { from { translate: 0 0; } to { translate: 0 24px; } }
 @keyframes hm-wash-lift   { from { z-index: 1; } to { z-index: 3; } }
-/* The section carries the same two colours, so the strip iOS' collapsing
-   toolbar opens up under the pinned frame never flashes white. It fades to
-   transparent rather than to another colour, so the line's stage shows
-   through it. */
-@keyframes hm-wash-ground { from { background-color: #ffffff; } to { background-color: #1ea7a5; } }
-@keyframes hm-wash-clear  { from { background-color: #1ea7a5; } to { background-color: rgba(30, 167, 165, 0); } }
+@keyframes hm-wash-ground { from { box-shadow: 0 200px 0 0 #ffffff; } to { box-shadow: 0 200px 0 0 #1ea7a5; } }
 /* Fully transparent by now, so dropping it out is invisible — and it takes
    the section out of hit-testing over the line it overlaps. */
 @keyframes hm-wash-gone   { to { visibility: hidden; } }
@@ -1142,7 +1126,9 @@
      sat blank for a stretch after "shelter?" left. --h-hold (2 screens) still
      outlasts the sheet's pin with this much overlap. */
   --h-gap: calc(1 * var(--h-screen));
-  height: calc(var(--h-screen) + var(--h-travel) * var(--h-rate) + var(--h-hold));
+  /* --hm-overlap is the stretch pinned under the teal while the line glides
+     in; the sweep only starts once the wash is over. */
+  height: calc(var(--h-screen) + var(--hm-overlap) + var(--h-travel) * var(--h-rate) + var(--h-hold));
   margin-bottom: calc(-1 * (var(--h-hold) + var(--h-gap)));
   /* Cancel main's 2rem inset — the line runs edge to edge. */
   width: calc(100% + 4rem);
@@ -1177,11 +1163,10 @@
   margin: 0;
   width: max-content;
   white-space: nowrap;
-  /* The stage starts pinning while the hero's teal is still fading out over
-     it (--hm-overlap), so the first ~quarter screen of lead runs under the
-     opaque teal, then "are you a" slides in from the right edge as the teal
-     dissolves, and is well on screen by the time the wash is gone. */
-  padding-left: calc(125vw * var(--vfix));
+  /* Where "are you a" lands: 19% in from the left edge. It glides there from a
+     full screen further right while the teal clears, and rests until the page
+     is scrolled on into the sweep. */
+  padding-left: calc(19vw * var(--vfix));
   /* 101vw, not 100 — the last letter has to clear the left edge completely
      with a hair to spare before the travel budget runs out. */
   padding-right: calc(101vw * var(--vfix));
@@ -1263,13 +1248,21 @@
 
   /* `contain`, on a target taller than the scrollport, runs from "top edge at
      the top of the screen" to "bottom edge at the bottom" — exactly the
-     stage's pinned stretch. Ending the range --h-travel * --h-rate into it
-     reproduces the mapping the JS path computes as -wrapTop / (travel * rate),
-     to the pixel: the same full sweep, over a shorter stretch of scroll. */
+     stage's pinned stretch. Its first --hm-overlap is the glide in under the
+     clearing teal (the curve is 1 - (1 - t)^3), and the sweep takes the next
+     --h-travel * --h-rate: the same mapping the JS path computes, to the
+     pixel. The two use different properties, so they simply add up. */
   .who-hline {
-    animation: who-hline-sweep linear both;
-    animation-timeline: --who-hline;
-    animation-range: contain 0px contain calc(var(--h-travel) * var(--h-rate));
+    animation: who-hline-sweep linear both, who-hline-enter cubic-bezier(0.3333, 1, 0.6667, 1) both;
+    animation-timeline: --who-hline, --who-hline;
+    animation-range:
+      contain var(--hm-overlap) contain calc(var(--hm-overlap) + var(--h-travel) * var(--h-rate)),
+      contain 0px contain var(--hm-overlap);
+  }
+
+  @keyframes who-hline-enter {
+    from { translate: calc(100vw * var(--vfix)) 0; }
+    to   { translate: 0 0; }
   }
 
   @keyframes who-hline-sweep {
@@ -1279,9 +1272,7 @@
 
   /* Each letter takes its own slice of the same timeline: --l-from is the
      scroll offset where it crosses the right edge, --l-to one settle-span
-     later. HomePage.jsx writes both from the measured layout. --l-from is
-     negative for the letters already on screen at rest, which is what leaves
-     them part-settled on the very first frame instead of snapping. */
+     later. WhoLine.js writes both from the measured layout. */
   .who-hline__ltr {
     /* ease-out-back — overshoots 1 and returns, which is the rock-back. */
     animation: who-hline-settle cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -1300,6 +1291,7 @@
   /* The sweep is how the words are read at all, so it stays; only the tilt is
      decoration and goes. Matches the JS path's reduced-motion behaviour. */
   @media (prefers-reduced-motion: reduce) {
+    .who-hline { animation-name: who-hline-sweep, none; }
     .who-hline__ltr { animation: none; }
   }
 }

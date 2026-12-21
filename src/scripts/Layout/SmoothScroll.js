@@ -1,3 +1,5 @@
+import { createWashRule } from './WashRule.js';
+
 /**
  * Premium momentum ("inertia") scrolling for the whole document.
  *
@@ -29,6 +31,9 @@
  *   - Horizontal wheels and ctrl+wheel (zoom) are left alone.
  *   - Keyboard / scrollbar / anchor scrolls run natively; we just resync so the
  *     coast doesn't yank the page back afterwards.
+ *
+ * In a phone-width window the homepage's teal wash is passed through but never
+ * rested in, the same as on touch: see ./WashRule.js.
  */
 function initSmoothScroll() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -51,6 +56,12 @@ function initSmoothScroll() {
   // Line-mode wheels (mostly Firefox) report a few "lines"; scale them up to
   // roughly match the ~100px/notch that pixel-mode browsers send.
   const LINE_TO_PX = 30;
+  // The wheel's version of "the finger is up": this long without an event (ms)
+  // before the wash rule may judge where the coast will stop.
+  const WHEEL_QUIET = 80;
+  // A trackpad goes on sending the tail of its own inertia after a carry has
+  // landed. Swallow it while it is unbroken (gaps under 100ms), this long.
+  const AFTER_CARRY = 400;
   // -------------------------------------------------------------------------
 
   // Kill the CSS smooth-scroll so it can't double-animate our per-frame
@@ -68,9 +79,14 @@ function initSmoothScroll() {
   // listener can tell our writes apart from outside scrolls.
   let driving = false;
 
+  const wash = createWashRule();
+  let lastWheel = 0;
+  let carriedAt = -Infinity;
+
   // Cache the scrollable range so the hot wheel path never reads layout.
   const refresh = () => {
     limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    wash.measure(limit);
   };
   refresh();
 
@@ -95,6 +111,23 @@ function initSmoothScroll() {
   };
 
   const tick = (now) => {
+    const rest = current
+      + Math.sign(velocity) * (Math.max(0, Math.abs(velocity) - STOP_VELOCITY) / FRICTION);
+    if (wash.carrying() || (now - lastWheel > WHEEL_QUIET && wash.take(current, velocity, rest))) {
+      current = wash.step(now);
+      window.scrollTo(0, current);
+      velocity = 0;
+      if (wash.carrying()) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      carriedAt = now;
+      driving = false;
+      rafId = null;
+      lastTime = 0;
+      return;
+    }
+
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
     lastTime = now;
 
@@ -114,7 +147,8 @@ function initSmoothScroll() {
 
     window.scrollTo(0, current);
 
-    if (Math.abs(velocity) < STOP_VELOCITY) {
+    // Slowing down inside the wash is not a stop; the next frames carry it out.
+    if (Math.abs(velocity) < STOP_VELOCITY && !wash.inside(current)) {
       velocity = 0;
       driving = false;
       rafId = null;
@@ -154,6 +188,11 @@ function initSmoothScroll() {
 
     e.preventDefault();
 
+    const now = performance.now();
+    const tail = now - carriedAt < AFTER_CARRY && now - lastWheel < 100;
+    lastWheel = now;
+    if (wash.carrying() || tail) return;
+
     let unit = 1;
     if (e.deltaMode === 1) unit = LINE_TO_PX;
     else if (e.deltaMode === 2) unit = window.innerHeight;
@@ -166,6 +205,7 @@ function initSmoothScroll() {
     if ((current <= 0 && delta < 0) || (current >= limit && delta > 0)) return;
 
     // Shove velocity in the scroll direction and cap it.
+    wash.aim(current, Math.sign(delta));
     velocity += delta * GAIN;
     velocity = Math.max(-MAX_VELOCITY, Math.min(MAX_VELOCITY, velocity));
     startLoop();
@@ -178,6 +218,15 @@ function initSmoothScroll() {
     if (driving) return;
     current = window.scrollY;
     velocity = 0;
+    wash.track(current);
+    wash.whenIdle(settle);
+  };
+
+  // The page at rest in the wash without a coast to steer.
+  const settle = () => {
+    if (driving || document.body.style.overflow === 'hidden') return;
+    current = window.scrollY;
+    if (wash.inside(current)) startLoop();
   };
 
   // Content/height can change without a window resize (images finishing
@@ -195,6 +244,7 @@ function initSmoothScroll() {
     driving = false;
     lastTime = 0;
     current = window.scrollY;
+    wash.cancel();
   };
 
   window.addEventListener('wheel', onWheel, { passive: false });
@@ -202,6 +252,8 @@ function initSmoothScroll() {
   window.addEventListener('resize', refresh);
   window.addEventListener('pawfront:halt-scroll', halt);
 
+  // A reload can restore the page mid-wash before this script is listening.
+  wash.whenIdle(settle);
 }
 
 /**
@@ -238,6 +290,9 @@ function initSmoothScroll() {
  *   - Touches inside a scrollable element (the open nav menu, any overflow
  *     panel) fall through to native scrolling.
  *   - Multi-touch (pinch-zoom) is never claimed.
+ *
+ * The one place it steers rather than follows is the homepage hero's teal
+ * wash, which the page passes through but never rests in: see ./WashRule.js.
  */
 function initTouchScrollDamping() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -317,8 +372,12 @@ function initTouchScrollDamping() {
   // from the other would then compare an epoch to a page uptime.
   let lastMoveAt = 0;
 
+  const wash = createWashRule();
+  let touching = false; // any finger down, whether or not we claimed it
+
   const refresh = () => {
     limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    wash.measure(limit);
   };
   refresh();
 
@@ -357,6 +416,18 @@ function initTouchScrollDamping() {
   };
 
   const tick = (now) => {
+    // Asked on every frame of a coast and not only at the release, so the
+    // hand-over always happens while the page is still moving.
+    const rest = current
+      + Math.sign(velocity) * (Math.max(0, Math.abs(velocity) - STOP_VELOCITY) / FRICTION);
+    if (wash.carrying() || wash.take(current, velocity, rest)) {
+      write(wash.step(now));
+      velocity = 0;
+      if (wash.carrying()) rafId = requestAnimationFrame(tick);
+      else stopLoop();
+      return;
+    }
+
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
     lastTime = now;
 
@@ -377,7 +448,8 @@ function initTouchScrollDamping() {
 
     write(next);
 
-    if (Math.abs(velocity) < STOP_VELOCITY) {
+    // Slowing down inside the wash is not a stop; the next frame carries it out.
+    if (Math.abs(velocity) < STOP_VELOCITY && !wash.inside(current)) {
       velocity = 0;
       driving = false;
       rafId = null;
@@ -399,12 +471,25 @@ function initTouchScrollDamping() {
     rafId = null;
     lastTime = 0;
     driving = false;
+    wash.cancel();
+  };
+
+  // The page at rest in the wash with no fling to steer: a slow release, a tap
+  // that caught the coast, a sideways swipe, a reload.
+  const settle = () => {
+    if (touching || driving || !phoneMq.matches) return;
+    if (document.body.style.overflow === 'hidden') return;
+    current = window.scrollY;
+    velocity = 0;
+    if (wash.inside(current)) startLoop();
   };
 
   const onTouchStart = (e) => {
+    touching = true;
     if (!phoneMq.matches) return;
     // Pinch-zoom and any other multi-touch belongs to the browser.
     if (e.touches.length !== 1) {
+      if (claimed) driving = false; // the drag this interrupts was ours
       tracking = false;
       claimed = false;
       return;
@@ -418,6 +503,9 @@ function initTouchScrollDamping() {
     // Whatever the coast was doing, the finger is the authority now.
     current = window.scrollY;
     velocity = 0;
+    // No direction given: a tap that catches the page inside the wash sends it
+    // on the way it was already going when it lifts.
+    wash.aim(current);
 
     tracking = true;
     claimed = false;
@@ -469,6 +557,8 @@ function initTouchScrollDamping() {
       // scroll and zero the velocity we had just built — which is a drag
       // that never flings.
       driving = true;
+      // This gesture's own direction from its first pixel, not the last one's.
+      wash.aim(current, Math.sign(startY - y));
       // Re-baseline past the axis-lock threshold but no further. Setting
       // lastY to the current y instead — which is the obvious thing, and what
       // this did — makes the delta below come out as exactly 0, so the frame
@@ -492,16 +582,19 @@ function initTouchScrollDamping() {
     lastMoveAt = performance.now();
 
     write(current + delta);
+    wash.track(current);
 
     const sample = delta / dt;
     velocity = velocity * (1 - VELOCITY_SMOOTHING) + sample * VELOCITY_SMOOTHING;
   };
 
-  const onTouchEnd = () => {
+  const onTouchEnd = (e) => {
+    touching = e.touches.length > 0;
     if (!tracking || !claimed) {
       tracking = false;
       claimed = false;
       innerScroller = null;
+      settle();
       return;
     }
     // Past this point either a coast starts or the page is at rest; both
@@ -516,6 +609,7 @@ function initTouchScrollDamping() {
     if (performance.now() - lastMoveAt > 90) {
       velocity = 0;
       driving = false;
+      settle();
       return;
     }
 
@@ -524,8 +618,10 @@ function initTouchScrollDamping() {
     if (Math.abs(velocity) < STOP_VELOCITY) {
       velocity = 0;
       driving = false;
+      settle();
       return;
     }
+    wash.aim(current, Math.sign(velocity));
     startLoop();
   };
 
@@ -536,6 +632,8 @@ function initTouchScrollDamping() {
     if (driving) return;
     current = window.scrollY;
     velocity = 0;
+    if (!touching) wash.track(current);
+    wash.whenIdle(settle);
   };
 
   const applyMode = () => {
@@ -558,6 +656,7 @@ function initTouchScrollDamping() {
   const onResize = () => {
     refresh();
     applyMode();
+    wash.whenIdle(settle);
   };
 
   window.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -568,6 +667,8 @@ function initTouchScrollDamping() {
   window.addEventListener('resize', onResize);
   if (phoneMq.addEventListener) phoneMq.addEventListener('change', applyMode);
 
+  // A reload can restore the page mid-wash before this script is listening.
+  wash.whenIdle(settle);
 }
 
 initSmoothScroll();
